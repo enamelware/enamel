@@ -116,14 +116,16 @@ class ReleaseRules(unittest.TestCase):
         line = next(l for l in text.splitlines() if "Every change apps would notice bumps `VERSION`" in l)
         self.assertIn("plain-language `CHANGELOG.md` entry", line)
         self.assertIn("what apps must change for any rename or removal", line)
-        self.assertIn("Releasing and tagging: `.claude/commands/next.md`, steps 6 and 9.", line)
+        # #41: a version is tagged only by the merge step, in step 0.
+        self.assertIn("Releasing and tagging: `.claude/commands/next.md`, step 6 and the merge step (step 0).", line)
 
     def test_next_md_holds_the_rules_moved_from_claude_md(self):
         text = read(".claude", "commands", "next.md")
         self.assertIn("A version counts as released only when its `CHANGELOG.md` entry is written", text)
         self.assertIn("its tag is pushed", text)
         self.assertIn("annotated tag named `v` plus the version", text)
-        self.assertIn("Work in progress on `main` never counts", text)
+        self.assertIn("Work on a branch or on `main` never counts", text)  # #41
+        self.assertIn("Never tag from a branch.", text)
         self.assertIn("One push per tag, never forced; a pushed tag is never moved or deleted", text)
         self.assertIn("Apps record a version and compare their copy with the files at its tag.", text)
 
@@ -132,15 +134,19 @@ class ReleaseRules(unittest.TestCase):
         self.assertIn("**Released means tagged.**", text)
         self.assertIn("only when its `CHANGELOG.md` entry is written and its tag is pushed", text)
         self.assertIn("says which apps should adopt it and when", text)
-        step9 = text[text.index("git merge --squash issue-N"):]
-        self.assertIn("**Tag the release**", step9)
-        self.assertIn("git tag -a v<version>", step9)
-        self.assertIn("one plain `git push origin v<version>`", step9)
-        self.assertIn("never forced", step9)
+        # #41: the tag is made by the merge step, after the pull request is merged and the
+        # pre-release check passes on main, and before clean-up; never from a build's step 9.
+        merge = text[text.index("### Merge step"):text.index("### Resume")]
+        self.assertIn("**Release**", merge)
+        self.assertIn("git tag -a v<version>", merge)
+        self.assertIn("one plain `git push origin v<version>`", merge)
+        self.assertIn("never forced", merge)
         self.assertNotRegex(text, r"push[^\n]*(--force|-f\b)[^\n]*tag")
-        # tagging comes after the merge is pushed, before clean-up
-        self.assertLess(step9.index("git push origin main"), step9.index("**Tag the release**"))
-        self.assertLess(step9.index("**Tag the release**"), step9.index("scripts/branch-done.sh"))
+        self.assertLess(merge.index("scripts/board.sh pr-merge"), merge.index("**Release**"))
+        self.assertLess(merge.index("pre-release check"), merge.index("git tag -a v<version>"))
+        self.assertLess(merge.index("**Release**"), merge.index("**Clean-up:** `scripts/branch-done.sh"))
+        step9 = text[text.index("9. **Open the pull request**"):text.index("10. **Move to Ready for testing**")]
+        self.assertNotIn("git tag", step9)
 
 
 class ReadmeForApps(unittest.TestCase):

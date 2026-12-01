@@ -2,12 +2,14 @@
 # Copyright (c) 2026 Mario Carabotta
 # SPDX-License-Identifier: MIT
 #
-# The one way /next changes the Kettle board and progress comments, so a
-# single narrow permission rule covers them (see CLAUDE.md, "How the work is done").
-# The Kettle board is shared with Kettle Video; this script only ever reads,
-# moves, labels or closes cards whose issue belongs to this repo (Enamel). The
-# repo and the board are read from .claude/board.json. Draft cards, which have
-# no issue behind them, are left out as well.
+# The one way /next changes the Kettle board, progress comments and pull
+# requests, so a single narrow permission rule covers them (see CLAUDE.md,
+# "How the work is done"). The Kettle board is shared with Kettle Video; this
+# script only ever reads, moves, labels or closes cards whose issue belongs to
+# this repo (Enamel), and only opens, merges or retargets this repo's pull
+# requests from issue branches. The repo and the board are read from
+# .claude/board.json. Draft cards, which have no issue behind them, are left
+# out as well.
 #
 #   scripts/board.sh list                     this repo's cards: number, status, labels, title
 #   scripts/board.sh add N                    put issue N on the board (no-op if there)
@@ -15,7 +17,24 @@
 #   scripts/board.sh label N add|remove NAME  add or remove a label on issue N
 #   scripts/board.sh progress N               print issue N's progress comment
 #   scripts/board.sh progress N FILE          create or update it from FILE
-#   scripts/board.sh close-done               close every open issue whose card is in Done
+#   scripts/board.sh close-done               close every open issue whose card is in Done,
+#                                             unless a pull request for it is still open
+#   scripts/board.sh prs                      open pull requests: number, branch, base, issues,
+#                                             and "merge" or what it waits for
+#   scripts/board.sh pr-open BASE N [M ...]   open the pull request for branch issue-N into
+#                                             BASE (main or issue-K), titled like issue N, its
+#                                             description "Refs #N" (and each bundled #M)
+#   scripts/board.sh pr-merge P "SUBJECT"     squash-merge pull request P into main as one
+#                                             commit SUBJECT, only if every card it refers
+#                                             to is in Done; then retarget the ones built on it
+#   scripts/board.sh pr-retarget issue-N      point the open pull requests built on issue-N
+#                                             at main, once issue-N's own pull request is merged
+#
+# A pull request names its issues with lines "Refs #N" (never "Closes", so
+# only the merge step closes issues). It is ready to merge when it goes into
+# main and every card it refers to is in Done; one built on another issue's
+# branch waits until that one is merged, and one whose issue is labelled
+# "restack" waits until its branch has been moved onto main (scripts/restack.sh).
 #
 # A progress comment starts with the line <!-- kettle-progress -->; FILE must
 # start with it too. There is only ever one per issue: it is edited in place.
@@ -99,6 +118,44 @@ sys.exit(1)
 ' "$NUMBER" "$OWNER"
 }
 
+# This repo's open pull requests from issue branches, as JSON.
+prs_json() {
+    gh pr list --repo "$REPO" --state open --limit 200 \
+        --json number,headRefName,baseRefName,body,title
+}
+
+# One line per open pull request from an issue branch: number, branch, base,
+# the issues it refers to, and "merge" or what it waits for. Reads the board's
+# card list from file $1 and the pull requests from file $2.
+pr_table() {
+    python3 -c '
+import json, re, sys
+repo = sys.argv[3]
+status, restack = {}, set()
+for item in json.load(open(sys.argv[1]))["items"]:
+    content = item.get("content") or {}
+    if content.get("repository") == repo and content.get("number"):
+        status[content["number"]] = item.get("status")
+        if "restack" in (item.get("labels") or []):
+            restack.add(content["number"])
+for pr in json.load(open(sys.argv[2])):
+    head, base = pr.get("headRefName") or "", pr.get("baseRefName") or ""
+    if not re.fullmatch(r"issue-[0-9]+", head):
+        continue  # not made by /next: never touched from here
+    issues = [int(n) for n in re.findall(r"(?mi)^\s*refs\s+#([0-9]+)\s*$", pr.get("body") or "")]
+    issues = list(dict.fromkeys(issues)) or [int(head.split("-")[1])]
+    if base != "main":
+        verdict = "waits for " + ("#" + base.split("-")[1] if re.fullmatch(r"issue-[0-9]+", base) else base)
+    elif restack.intersection(issues):
+        verdict = "waits: " + ", ".join("#%d restack onto main" % n for n in issues if n in restack)
+    else:
+        waiting = [n for n in issues if status.get(n) != "Done"]
+        verdict = "merge" if not waiting else "waits: " + ", ".join(
+            "#%d %s" % (n, status.get(n) or "not on the board") for n in waiting)
+    print(pr["number"], head, base, ",".join("#%d" % n for n in issues), verdict, sep="\t")
+' "$1" "$2" "$REPO"
+}
+
 progress_comment_id() {
     gh api "repos/$REPO/issues/$1/comments" --paginate \
         --jq ".[] | select(.body | startswith(\"$MARKER\")) | .id" | head -n 1
@@ -163,17 +220,26 @@ for item in json.load(sys.stdin)["items"]:
         ;;
     close-done)
         [ "$#" -eq 1 ] || fail "usage: board.sh close-done"
-        done_cards="$(items_json | python3 -c '
+        cards="$(mktemp)"; open_prs="$(mktemp)"
+        trap 'rm -f "$cards" "$open_prs"' EXIT
+        items_json > "$cards"
+        prs_json > "$open_prs"
+        done_cards="$(python3 -c '
 import json, sys
-repo = sys.argv[1]
-for item in json.load(sys.stdin)["items"]:
+repo = sys.argv[2]
+for item in json.load(open(sys.argv[1]))["items"]:
     content = item.get("content") or {}
     if content.get("repository") == repo and content.get("number") and item.get("status") == "Done":
         print(content["number"])
-' "$REPO")"
+' "$cards" "$REPO")"
         closed=0
         for n in $done_cards; do
             [ "$(gh issue view "$n" --repo "$REPO" --json state --jq .state)" = "OPEN" ] || continue
+            waiting="$(pr_table "$cards" "$open_prs" | awk -F'\t' -v n="#$n" '{ split($4, refs, ","); for (i in refs) if (refs[i] == n) { print $1; exit } }')"
+            if [ -n "$waiting" ]; then
+                echo "#$n left open: its pull request #$waiting is not merged yet"
+                continue
+            fi
             gh issue close "$n" --repo "$REPO" \
                 --comment "Closed by /next: its card is in Done but the issue was still open." >/dev/null
             echo "#$n closed (its card is in Done)"
@@ -181,7 +247,65 @@ for item in json.load(sys.stdin)["items"]:
         done
         echo "close-done: $closed closed"
         ;;
+    prs)
+        [ "$#" -eq 1 ] || fail "usage: board.sh prs"
+        cards="$(mktemp)"; open_prs="$(mktemp)"
+        trap 'rm -f "$cards" "$open_prs"' EXIT
+        items_json > "$cards"
+        prs_json > "$open_prs"
+        pr_table "$cards" "$open_prs"
+        ;;
+    pr-open)
+        [ "$#" -ge 3 ] || fail "usage: board.sh pr-open BASE N [M ...]"
+        base="$2"
+        [[ "$base" == main || "$base" =~ ^issue-[0-9]+$ ]] || fail "base must be main or an issue branch: $base"
+        shift 2
+        for n in "$@"; do issue_number "$n"; done
+        head="issue-$1"
+        [ "$base" != "$head" ] || fail "a branch can't go into itself"
+        existing="$(gh pr list --repo "$REPO" --state open --head "$head" --json url --jq '.[0].url')"
+        if [ -n "$existing" ]; then
+            echo "$existing (already open)"
+            exit 0
+        fi
+        title="$(gh issue view "$1" --repo "$REPO" --json title --jq .title)"
+        body="$(printf 'Refs #%s\n' "$@")"
+        body="$body
+
+Try it in the style guide launcher's \"Try a branch\": $head. It merges into main once its card is in Done."
+        gh pr create --repo "$REPO" --head "$head" --base "$base" --title "$title" --body "$body"
+        ;;
+    pr-merge)
+        [ "$#" -eq 3 ] || fail 'usage: board.sh pr-merge P "Refs #N: summary"'
+        issue_number "$2"
+        [[ "$3" =~ ^Refs\ \#[0-9]+ ]] || fail "the commit must start with Refs #N: $3"
+        cards="$(mktemp)"; open_prs="$(mktemp)"
+        trap 'rm -f "$cards" "$open_prs"' EXIT
+        items_json > "$cards"
+        prs_json > "$open_prs"
+        row="$(pr_table "$cards" "$open_prs" | awk -F'\t' -v p="$2" '$1 == p')"
+        [ -n "$row" ] || fail "#$2 is not an open pull request from an issue branch in this repo"
+        verdict="$(printf '%s' "$row" | cut -f5)"
+        [ "$verdict" = merge ] || fail "pull request #$2 is not ready to merge: $verdict"
+        head="$(printf '%s' "$row" | cut -f2)"
+        gh pr merge "$2" --repo "$REPO" --squash --subject "$3" --body "" >/dev/null
+        echo "pull request #$2 merged into main as: $3"
+        scripts/board.sh pr-retarget "$head"
+        ;;
+    pr-retarget)
+        [ "$#" -eq 2 ] || fail "usage: board.sh pr-retarget issue-N"
+        [[ "$2" =~ ^issue-[0-9]+$ ]] || fail "not an issue branch: $2"
+        state="$(gh pr list --repo "$REPO" --state merged --head "$2" --json number --jq 'length')"
+        [ "${state:-0}" -gt 0 ] || fail "$2 has no merged pull request yet"
+        moved=0
+        for p in $(gh pr list --repo "$REPO" --state open --base "$2" --json number --jq '.[].number'); do
+            gh pr edit "$p" --repo "$REPO" --base main >/dev/null
+            echo "pull request #$p now goes into main"
+            moved=$((moved + 1))
+        done
+        echo "pr-retarget: $moved moved"
+        ;;
     *)
-        fail "usage: board.sh list | add N | status N COLUMN | label N add|remove NAME | progress N [FILE] | close-done"
+        fail "usage: board.sh list | add N | status N COLUMN | label N add|remove NAME | progress N [FILE] | close-done | prs | pr-open BASE N [M ...] | pr-merge P SUBJECT | pr-retarget issue-N"
         ;;
 esac

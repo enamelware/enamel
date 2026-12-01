@@ -20,14 +20,15 @@ docs/index.html, docs/components.html, docs/motion.html and docs/resize.html are
 
 The workflow is the handbook's (operations and decisions skills); Enamel's details are in `.claude/commands/` and `.claude/agents/`, and [docs/how-this-repo-is-built.md](docs/how-this-repo-is-built.md) explains it for visitors.
 
-- Issues live in this repo and on the shared "Kettle" board (IDs in `.claude/board.json`). Board changes only through `scripts/board.sh`, which only reads, moves and labels this repo's cards, and closes the ones already in Done.
+- Issues live in this repo and on the shared "Kettle" board (IDs in `.claude/board.json`). Board and pull request changes only through `scripts/board.sh`, which only reads, moves and labels this repo's cards, opens and merges the pull requests of this repo's issue branches, and closes the ones already in Done.
+- **Testing before main** is the handbook's (operations skill). Here a branch is tried with the style guide launcher's "Try a branch". Enamel keeps no data of its own, so the handbook's rule on backing up data before trying a branch doesn't apply.
 - Checks only through `scripts/test.sh`, in two modes: `scripts/test.sh` (quick) runs the unit tests, the build and structure checks, and the device's Firefox only on the style guide pages the change touches, in full and reduced motion; `scripts/test.sh full` runs everything, including the complete style guide check in Firefox.
 - **Sizes** are the handbook's operations skill's. Here a screen is a component or a style guide page; Enamel's own files behind the S limits are the tokens file `tokens/enamel.css`, the style guide launcher and its local server `tools/serve.py`, and the licence files `LICENSE` and `NOTICE.md`; Enamel has no settings file, keeps no data of its own and copies in no files from elsewhere; regenerated files are the ones the build scripts write; and the issues of a series share a `series: <name>` label.
 - **Decide more, stop less.** "The design system" means this repo's own tokens and components; the details are in `.claude/commands/next.md`, "Decide or block".
   - Choices made without asking follow the handbook's three levels (its decisions skill, "Three levels"). Only a "decide and flag" choice gets an issue comment "Decided: <what>. Why: <one line>. To change it, reply on this issue." and the `decided` label; a plain "decide" gets neither.
   - Hard stops, the only reasons to stop, are the handbook's (its decisions skill), plus: copying anything of Valve's; adding, renaming or removing a token, component class, state attribute or script function the issue doesn't ask for; anything that could change, move or delete files outside the repo, or that a git revert can't undo; security; the issue and CLAUDE.md contradicting each other.
   - Design system changes are expected: everything here that uses a changed size, colour or component follows, and that is in scope. Never hardcode a size a token provides: read the token or measure the element.
-- Every change apps would notice bumps `VERSION` and adds a plain-language `CHANGELOG.md` entry, which says what apps must change for any rename or removal. Releasing and tagging: `.claude/commands/next.md`, steps 6 and 9.
+- Every change apps would notice bumps `VERSION` and adds a plain-language `CHANGELOG.md` entry, which says what apps must change for any rename or removal. Releasing and tagging: `.claude/commands/next.md`, step 6 and the merge step (step 0).
 - Idle work is paused: `/next all` stops when nothing is left to build, and test-writer and refactor-scout run only through `/tidy` (refactor-scout on Sonnet, or Opus with `/tidy deep`).
 - When asked to continue or change #N, read that issue and its comments with `gh` first.
 - The phrase "#N failed: <what happened>" (several issue numbers allowed) comments the feedback on the issue and moves it to More to do, without starting the fix.
@@ -38,7 +39,7 @@ The workflow is the handbook's (operations and decisions skills); Enamel's detai
 - Case-study and portfolio material never goes in this repo; it is kept outside it.
 - Scripts are kept in tools/; the workflow's small shell wrappers are in scripts/.
 - Do not rename, add or remove tokens or rules unless asked. If one seems missing, say so in the report instead.
-- Commit and push only as `/next` describes: issue branches and `main` on GitHub.
+- Commit and push only as `/next` describes: issue branches and their pull requests on GitHub, and `main` only in its merge step.
 - No file names a capture size or a device as the source of a value; the rest of the layout rule is DESIGN.md Part 2.
 - Verify your own work: the CSS parses; the page opens without errors; every token in enamel.css appears on the page and in DESIGN.md Part 1 with the same value; the page uses no colour that is not a token; running the DESIGN.md script twice changes nothing the second time.
 

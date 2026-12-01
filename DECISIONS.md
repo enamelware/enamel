@@ -4,6 +4,24 @@ A dated log of design decisions for the Enamel design system. Newest first.
 
 Kettle is the family of apps Enamel was built for; Kettle Video is the first of them and the first app built on Enamel.
 
+## 2026-12-01, nothing reaches main until it is tested (#41)
+
+**A build ends with an open pull request; moving the card to Done is what merges it.** Enamel follows the Enamelware handbook 1.2.0 ("Testing before main"). /next builds and checks an issue, opens a pull request whose description says `Refs #N` (never "Closes"), and moves the card to Ready for testing with nothing merged. The designer tries the branch with the launcher's "Try a branch" (#40). The merge step, first in every /next, merges what is in Done, then closes it. Chosen because `main` is what apps copy and what the published style guide shows, so only tested work belongs there.
+
+**Pull requests change only through the board script.** It opens, merges and retargets only this repo's pull requests from issue branches, and merges only when every card a pull request refers to is in Done. Reading pull requests is allowed directly; creating, merging, editing or closing one directly asks first. Chosen because one narrow rule then covers every change, and the Done check can't be skipped by mistake.
+
+**A bundle still lands as one commit per issue.** Its last issue's commit is made as a merge of the branch, holding that issue's work, so GitHub shows the bundle's pull request as merged without an extra commit.
+
+**A pull request built on another moves onto main without conflicts.** Once the one below it is squashed into `main`, its branch still holds that issue's work-in-progress commits, not the squashed commit, so a plain merge of `main` would conflict on every line both issues changed. `scripts/restack.sh` first takes the lower issue's final commit, then records the squashed commit as already included without changing any file (its files are exactly that final commit's, which the script checks), then merges the rest of `main`. Chosen because series and dependent issues usually change the same files, and tested work shouldn't bounce back over a conflict that isn't real.
+
+**A branch that couldn't be moved onto main is held back, never merged the plain way.** Its issue gets the `restack` label, which keeps its pull request out of the merge step's list. A stop that may go away (a push that failed) is tried again on the next run. A real conflict (the issue below changed after this one was built on it) sends the card to More to do, and the rework resolves it by hand. The resolved branch is then tested again. The designer chose this on #41.
+
+**When an approved issue can't be merged cleanly, it goes back, not forward.** A conflict that can only be fixed by changing what was tested sends the card back to Ready for testing. Quick checks that fail once `main` is brought in send it to More to do. Either way nothing is merged and the issue gets a comment headed "Not merged". A version whose pre-release check (the full check on `main`) fails stays merged but untagged until a fix passes. Chosen because apps only take tagged versions, so an untagged version reaches no app.
+
+**Idle work follows the same route.** /tidy's improvements are made one at a time on one branch, each with its own checks, and end as one pull request on the "tests" issue. An improvement that still fails its checks is taken back off the branch with a revert, never by rewriting history.
+
+**This issue itself was built and merged the old way.** Issues already merged and waiting in Ready for testing are only closed when they reach Done. The first issue built after #41 is the first real test of the new route.
+
 ## 2026-12-01, the launcher can show an issue's branch (#40)
 
 **Main opens first, and a branch is picked on a page of its own.** The launcher still opens the style guide on main, exactly as before. Pressing Enter in its window, or opening the "Try a branch" address it prints, opens a page listing the issue branches on GitHub as buttons; picking one fetches it and shows it. Chosen because main stays the default without an extra step on every start, and a page of buttons works with a controller where typing a name in a terminal doesn't. Nothing is fetched until a branch is picked, and only branches named like `issue-12` can be picked.

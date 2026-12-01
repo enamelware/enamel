@@ -52,8 +52,9 @@ class MovedIntoNext(unittest.TestCase):
         self.assertIn("never `rm`", STEP1)
 
     def test_issues_are_closed_only_by_the_housekeeping(self):
-        step0 = NEXT[NEXT.index("## 0. Housekeeping"):NEXT.index("## Steps")]
-        self.assertIn("Issues are closed only by this housekeeping, never otherwise.", step0)
+        # #41: the housekeeping is now part of the merge step, which closes issues after merging.
+        step0 = NEXT[NEXT.index("## 0. Merge step"):NEXT.index("## Steps")]
+        self.assertIn("Issues are closed only here, never otherwise.", step0)
 
     def test_no_interactive_prompt_and_the_time_limit(self):
         self.assertIn("never use the interactive question prompt", NEXT)
@@ -100,7 +101,7 @@ class ClaudeMdKeeps(unittest.TestCase):
 
     def test_the_board_and_checks_scripts(self):
         work = section(CLAUDE, "How the work is done")
-        self.assertIn("Board changes only through `scripts/board.sh`", work)
+        self.assertIn("Board and pull request changes only through `scripts/board.sh`", work)  # #41
         self.assertIn("Checks only through `scripts/test.sh`, in two modes", work)
         self.assertIn("`scripts/test.sh full` runs everything", work)
 

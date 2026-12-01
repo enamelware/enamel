@@ -54,22 +54,22 @@ class TheFullCheckRunsOnce(unittest.TestCase):
     def test_next_runs_it_once_in_step_9(self):
         text = read(".claude", "commands", "next.md")
         step6 = text[text.index("**Version and changelog.**"):text.index("8. **Independent checks**")]
-        step9 = text[text.index("9. **Merge into main**"):text.index("10. **Move to Ready for testing**")]
+        step9 = text[text.index("9. **Open the pull request**"):text.index("10. **Move to Ready for testing**")]  # #41
         self.assertNotIn("run `scripts/test.sh full`", step6)
         self.assertIn("the full check runs once, in step 9", step6)
         self.assertIn("**The full check**, on a `size:L` issue or when the change bumps `VERSION`", step9)
         self.assertIn("run `scripts/test.sh full` once", step9)
-        # It runs before the squash merge, on the branch's final code.
-        self.assertLess(step9.index("**The full check**"), step9.index("git merge --squash issue-N"))
+        # It runs before the pull request opens, on the branch's final code.
+        self.assertLess(step9.index("**The full check**"), step9.index("scripts/board.sh pr-open"))
 
     def test_next_says_when_it_runs(self):
         """#34: moved from CLAUDE.md; next.md's size table and the release check say the same."""
         text = read(".claude", "commands", "next.md")
-        self.assertIn("`scripts/test.sh full` once, run by you before merging", line_with(text, "| L |"))
+        self.assertIn("`scripts/test.sh full` once, run by you before the pull request opens", line_with(text, "| L |"))
         self.assertIn("The full check also runs before any `VERSION` bump", text)
         self.assertIn("Every issue runs quick before it is merged; quick aims to finish in under 2 minutes", text)
         release = text[text.index("**Release check**"):text.index("**Idle work**")]
-        self.assertIn("if anything was merged", release)
+        self.assertIn("if the run's merge step merged anything", release)
         self.assertIn("no `VERSION` may be bumped until full passes again", release)
 
 

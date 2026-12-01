@@ -1,6 +1,6 @@
 ---
 name: test-checker
-description: Checks that one Enamel issue's acceptance points are covered by tests that would fail if the feature broke, adds missing tests (test files only, never app code), runs the quick suite, and returns PASS or FAIL. Never runs the full check: the builder runs it once before merging. Used by /next before reviewer on size:L issues only, and by /tidy.
+description: Checks that one Enamel issue's acceptance points are covered by tests that would fail if the feature broke, adds missing tests (test files only, never app code), runs the quick suite, and returns PASS or FAIL. Never runs the full check: the builder runs it once before the pull request goes to testing. Used by /next before reviewer on size:L issues only, and by /tidy.
 tools: Read, Grep, Glob, Bash, Write, Edit
 disallowedTools: NotebookEdit, Agent
 hooks:
@@ -42,7 +42,7 @@ For an issue labelled `refactor`, the acceptance point is "behaviour unchanged" 
 
 ## Run
 
-Never run the full check (`scripts/test.sh full`): the builder runs it once, before merging (the handbook's operations skill, "Sizes").
+Never run the full check (`scripts/test.sh full`): the builder runs it once, before the pull request goes to testing (the handbook's operations skill, "Sizes").
 
 1. The quick suite: `scripts/test.sh`. It checks the style guide pages the change touches in the device's Firefox. If it says the code already passed (the builder ran it on this exact code), that result counts: don't force it again with `--again`. If you added or changed a test, the code is different and it runs again by itself.
 2. Any `tests/*_check.py` script for the code this change touches (and any you wrote). Skip one only if it cannot run here, and say why.

@@ -46,9 +46,39 @@ elif args[:2] == ["project", "item-edit"]:
 elif args[:2] == ["project", "item-add"]:
     log("add " + args[args.index("--url") + 1])
 elif args[:2] == ["issue", "view"]:
-    print("OPEN")
+    if "title" in args:
+        print("Title of issue " + args[2])
+    else:
+        print("OPEN")
 elif args[:2] == ["issue", "close"]:
     log("close " + args[2])
+elif args[:2] == ["pr", "list"]:
+    # Open pull requests from prs.json, merged ones from merged.json; --head and --base filter.
+    state = args[args.index("--state") + 1] if "--state" in args else "open"
+    prs = json.loads(planted("merged.json" if state == "merged" else "prs.json") or "[]")
+    for flag, key in (("--head", "headRefName"), ("--base", "baseRefName")):
+        if flag in args:
+            prs = [p for p in prs if p.get(key) == args[args.index(flag) + 1]]
+    jq = args[args.index("--jq") + 1] if "--jq" in args else None
+    if jq == ".[0].url":
+        print(prs[0]["url"] if prs else "")
+    elif jq == "length":
+        print(len(prs))
+    elif jq == ".[].number":
+        print("\n".join(str(p["number"]) for p in prs))
+    elif jq is None:
+        print(json.dumps(prs))
+    else:
+        sys.exit("fake gh: unexpected --jq " + jq)
+elif args[:2] == ["pr", "create"]:
+    log("create " + args[args.index("--head") + 1] + " into " + args[args.index("--base") + 1]
+        + " title=" + args[args.index("--title") + 1] + " body=" + args[args.index("--body") + 1].replace("\n", "|"))
+    print("https://github.com/example/enamel/pull/99")
+elif args[:2] == ["pr", "merge"]:
+    log("merge " + args[2] + " " + " ".join(a for a in args[3:] if a.startswith("--") and a != "--repo")
+        + " subject=" + args[args.index("--subject") + 1])
+elif args[:2] == ["pr", "edit"]:
+    log("retarget " + args[2] + " to " + args[args.index("--base") + 1])
 else:
     sys.stderr.write("fake gh: unexpected call " + " ".join(args) + "\n")
     sys.exit(3)
@@ -78,7 +108,9 @@ def issue_cards(*cards):
     return {"data": {"repository": {"issue": {"projectItems": {"nodes": nodes}}}}}
 
 
-class BoardScript(unittest.TestCase):
+class BoardHarness(unittest.TestCase):
+    """A copy of the board script in a temporary folder, with the stand-in gh. No tests of its own."""
+
     def setUp(self):
         self.dir = tempfile.mkdtemp(prefix="enamel-board-")
         self.addCleanup(shutil.rmtree, self.dir, True)
@@ -112,6 +144,9 @@ class BoardScript(unittest.TestCase):
         with open(path, encoding="utf-8") as f:
             return f.read().splitlines()
 
+
+
+class BoardScript(BoardHarness):
     # A card found through the issue when the board's list doesn't have it yet.
 
     def test_lagging_list_finds_the_card_through_the_issue(self):
