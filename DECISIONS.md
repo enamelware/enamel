@@ -4,6 +4,14 @@ A dated log of design decisions for the Enamel design system. Newest first.
 
 Kettle is the family of apps Enamel was built for; Kettle Video is the first of them and the first app built on Enamel.
 
+## 2026-12-01, the launcher can show an issue's branch (#40)
+
+**Main opens first, and a branch is picked on a page of its own.** The launcher still opens the style guide on main, exactly as before. Pressing Enter in its window, or opening the "Try a branch" address it prints, opens a page listing the issue branches on GitHub as buttons; picking one fetches it and shows it. Chosen because main stays the default without an extra step on every start, and a page of buttons works with a controller where typing a name in a terminal doesn't. Nothing is fetched until a branch is picked, and only branches named like `issue-12` can be picked.
+
+**The branch copy is one folder next to the repo folder, named after it with "-try-branch" (`enamel-try-branch`).** It is made the first time a branch is picked and reused after that. A folder of that name the launcher didn't make is left alone, with a message. Chosen because the issue asks for one copy outside the repo folder, and a fixed, plainly named folder beside it is easy to find and to remove. The repo folder's branch and files are never changed; git only records the copy inside the repo's own history folder.
+
+**The strip is a bar across the bottom of every page, in the warning yellow.** It names the branch and its commit, says "Not main", and holds "Try another branch" and "Back to main". It is added as each page is sent, so it can't reach a committed file or GitHub Pages, and the left menu stops above it. Chosen because the bottom edge is free on every page, and the warning colour reads as "not the real thing" without looking like part of the design system.
+
 ## 2026-11-25, decisions follow the handbook's three levels (#36)
 
 **Only decisions worth the designer's look are flagged.** Until now every choice made without asking got a "Decided:" comment and the `decided` label, so routine choices (how code is arranged, which test cases to write, how a doc is worded) hid the few the designer may want to change. Enamel now follows the three levels of the Enamelware handbook's decisions skill: a plain **decide** is just made, with a `DECISIONS.md` line only if a future reader would ask "why?"; a **decide and flag** choice (a default the spec didn't give, a small visible detail needed to meet the spec, a source that disagrees with a recorded decision) keeps the comment and the label; **escalate** is the hard stops, unchanged. Chosen because the label is only useful when it points at what matters, and because Enamel's rules should follow the handbook rather than restate it differently.

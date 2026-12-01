@@ -55,6 +55,8 @@ To work on Enamel, open the style guide with the Enamel style guide launcher, ne
 
 The launcher is a shortcut called "Enamel style guide". It runs `tools/serve.py`, which serves this repo to the same machine only (127.0.0.1) and opens the page in the browser. Closing the launcher's terminal window stops the server.
 
+The launcher can also show an issue's branch before it reaches `main`: press Enter in its window (or open the "Try a branch" address it prints) and pick a branch. The branch is shown from one separate copy in a folder next to the repo folder, brought up to the branch's latest pushed commit each time it is picked, and every page then carries a strip naming the branch. "Back to main" shows the repo folder again. The repo folder, its branch and its files never change, so apps that copy Enamel from it never see a branch. Branches fetched before can still be tried offline.
+
 Without the launcher, anyone with a copy of the repo can do the same: run `python3 tools/serve.py` from the repo's folder (Python 3, nothing to install) and open the page it prints if no browser opens by itself. `python3 tools/serve.py --no-open` only serves and prints the address. Ctrl+C stops it.
 
 The pages are served rather than opened as files because a sandboxed Firefox (for example a Flatpak install) can't read `tokens/enamel.css` from a page opened as a file, so a double-clicked page shows up unstyled.
