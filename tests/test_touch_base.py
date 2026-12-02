@@ -78,8 +78,8 @@ class Stylesheet(unittest.TestCase):
         self.assertEqual(decls(CSS, "::-webkit-scrollbar")["display"], "none")
 
     def test_lists_and_shelves_pan_by_finger(self):
-        self.assertEqual(decls(CSS, ".en-rows")["touch-action"], "pan-y")
-        self.assertIn("pan-x pan-y", [d.get("touch-action") for d in all_decls(CSS, ".en-shelf")])
+        self.assertEqual(decls(CSS, ".en-rows")["touch-action"], "pan-y pinch-zoom")
+        self.assertIn("pan-x pan-y pinch-zoom", [d.get("touch-action") for d in all_decls(CSS, ".en-shelf")])
 
     def test_pointer_hidden_only_by_the_switch(self):
         d = decls(CSS, ':root[data-en-pointer="hidden"], :root[data-en-pointer="hidden"] *')

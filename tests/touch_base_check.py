@@ -14,7 +14,8 @@ In each browser, on the Components page:
   - the Base section's list and shelf, and the guide's own menu, scroll with
     no scrollbar and none of their width or height taken by one;
   - moving the focus to the last row or tile scrolls it fully into view;
-  - lists pan up and down by finger, shelves sideways and up and down;
+  - lists pan up and down by finger, shelves sideways and up and down, and a
+    pinch still zooms over both;
   - data-en-pointer="hidden" on <html> hides the pointer over rows, tiles,
     text and text fields, and nothing hides it without the switch.
 
@@ -106,8 +107,8 @@ MEASURE = r"""
   seen.scrolled = { list: list.scrollTop, shelf: shelf.scrollLeft };
 
   // Drag to scroll.
-  if (cs(list.querySelector('.en-rows')).touchAction !== 'pan-y') fail(`a list has touch-action ${cs(list.querySelector('.en-rows')).touchAction}`);
-  if (cs(shelf).touchAction !== 'pan-x pan-y') fail(`a shelf has touch-action ${cs(shelf).touchAction}`);
+  if (cs(list.querySelector('.en-rows')).touchAction !== 'pan-y pinch-zoom') fail(`a list has touch-action ${cs(list.querySelector('.en-rows')).touchAction}`);
+  if (cs(shelf).touchAction !== 'pan-x pan-y pinch-zoom') fail(`a shelf has touch-action ${cs(shelf).touchAction}`);
 
   // The pointer switch.
   const parts = [[lastRow, 'a row'], [lastTile, 'a tile'], [plain, 'plain text'], [input, 'a text field'],

@@ -10,7 +10,7 @@ Kettle is the family of apps Enamel was built for; Kettle Video is the first of 
 
 **The long-press menu is stopped by the behaviour script, for touch only.** A stylesheet can't stop it in Firefox or Chromium, so the script cancels the menu when the press came from a finger or a pen, outside text fields and marked text. A mouse's right click is left alone, for people who use a mouse on purpose. Without the script, only the menu may still appear.
 
-**A shelf pans both ways.** A finger drag along a shelf scrolls it sideways, and a drag up or down on it still scrolls the page, so a page of shelves never traps the finger. A swipe past a shelf's end stops at the shelf.
+**A shelf pans both ways.** A finger drag along a shelf scrolls it sideways, and a drag up or down on it still scrolls the page, so a page of shelves never traps the finger. A swipe past a shelf's end stops at the shelf. A two-finger pinch still zooms over lists and shelves, for people who need a closer look.
 
 **The pointer switch only hides.** `data-en-pointer="hidden"` on `<html>` hides the pointer and changes nothing else. When to set and clear it belongs to the app, which knows whether the controller or the mouse is in use.
 

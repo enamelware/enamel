@@ -170,7 +170,7 @@ Link `tokens/enamel.css`, then `components/enamel-components.css`. For the picke
 - Every page that links the components stylesheet behaves like part of the device, not a web page, in four ways:
   - **No selecting.** A long press, a drag or a double tap selects nothing, and there is no tap flash. With the behaviour script, a long press on a touchscreen opens no browser menu either (a mouse's right click is left alone). Text fields stay selectable, with their cursor and copy and paste, and so does anything marked `data-en-selectable`, such as a path a person may want to copy.
   - **No visible scrollbars.** Scrollable areas show none, in Firefox and in Chromium browsers. They still scroll by finger, by moving the focus (the focused element scrolls into view, its focus style fully shown), and with a wheel or trackpad.
-  - **Drag to scroll.** A finger drag on a list (`.en-rows`) moves it up and down, and on a shelf (`.en-shelf`) sideways, instead of selecting. A swipe past a shelf's end doesn't carry on to the page behind it.
+  - **Drag to scroll.** A finger drag on a list (`.en-rows`) moves it up and down, and on a shelf (`.en-shelf`) sideways, instead of selecting. A two-finger pinch still zooms. A swipe past a shelf's end doesn't carry on to the page behind it.
   - **A switch to hide the pointer.** `data-en-pointer="hidden"` on `<html>` hides the mouse pointer; clicks and taps still work. Enamel only provides the switch: each app decides when to set it, for example while the controller is in use, and removes it when the mouse moves.
 - Motion: none.
 

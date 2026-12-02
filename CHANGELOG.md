@@ -19,7 +19,7 @@ A touch-friendly base for every page that uses Enamel (#42), so apps behave like
 Added (visual):
 - No selecting: across the page, text and elements can't be selected, and there is no tap flash. Text fields and anything marked `data-en-selectable` stay selectable. The behaviour script also stops the browser's menu on a long press on a touchscreen, outside text fields and marked text; a mouse's right click is unchanged.
 - No visible scrollbars, in Firefox and in Chromium browsers. Scrolling still works by finger, by moving the focus, and with a wheel or trackpad.
-- Drag to scroll: `.en-rows` takes a finger drag up and down and `.en-shelf` sideways (and up and down, for the page), instead of selecting; a swipe past a shelf's end doesn't carry on to the page.
+- Drag to scroll: `.en-rows` takes a finger drag up and down and `.en-shelf` sideways (and up and down, for the page), instead of selecting, while a two-finger pinch still zooms; a swipe past a shelf's end doesn't carry on to the page.
 - `data-en-pointer="hidden"` on `<html>` hides the mouse pointer. Clicks and taps still work.
 - DESIGN.md has a new "Base" entry in Part 3, and the Components page a new "Base" section, first in its menu, with a list and a shelf that scroll, text that can't be selected beside text marked selectable, and a switch that hides the pointer.
 

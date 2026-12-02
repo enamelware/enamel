@@ -117,7 +117,7 @@ input, textarea, [contenteditable]:not([contenteditable="false"]), [data-en-sele
 :root, :root * { scrollbar-width: none; }
 ::-webkit-scrollbar { display: none; }
 /* Drag to scroll: a finger drag on a list moves it up and down, and on a shelf
-   sideways (or the page up and down), instead of selecting or zooming; see the
+   sideways (or the page up and down), instead of selecting; a pinch still zooms. See the
    list (c) and the shelf (d) below. */
 /* The pointer switch: data-en-pointer="hidden" on <html> hides the mouse
    pointer. Clicks and taps still work. Each app decides when to set it. */
@@ -268,7 +268,7 @@ input, textarea, [contenteditable]:not([contenteditable="false"]), [data-en-sele
   margin: 0;
   padding: 0;
   list-style: none;
-  touch-action: pan-y;                 /* a finger drag scrolls it up and down (Base) */
+  touch-action: pan-y pinch-zoom;      /* a finger drag scrolls it up and down; a pinch still zooms (Base) */
 }
 .en-row {
   display: flex;
@@ -415,7 +415,7 @@ input, textarea, [contenteditable]:not([contenteditable="false"]), [data-en-sele
   scroll-padding: var(--en-c-shelf-room);
   overflow-x: auto;
   overscroll-behavior-x: contain;      /* a swipe past its end stops here (Base) */
-  touch-action: pan-x pan-y;           /* a finger drag scrolls it sideways, or the page up and down (Base) */
+  touch-action: pan-x pan-y pinch-zoom; /* a finger drag scrolls it sideways, or the page up and down; a pinch still zooms (Base) */
   container-type: inline-size;
 }
 
