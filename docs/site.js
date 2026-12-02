@@ -2,7 +2,8 @@
 // runs the accent, motion and lighter fallback switches. The current page is already marked in
 // the HTML, so the menu works without this; without it the guide shows the
 // default accent and follows the device's motion setting.
-// It also runs the demos on the Motion page. Plain JavaScript, no libraries.
+// It also runs the demos on the Motion page and the Components page's live
+// examples, including the pointer switch. Plain JavaScript, no libraries.
 (function () {
   var menu = document.currentScript.previousElementSibling;
   var root = document.documentElement;
@@ -166,6 +167,14 @@
       d.setAttribute("role", "img");
       d.setAttribute("aria-label", "New");
       tab.appendChild(d);
+      return;
+    }
+    var pointer = t.closest("[data-pointer-switch]");
+    if (pointer) {
+      var hide = pointer.getAttribute("aria-pressed") !== "true";
+      if (hide) root.setAttribute("data-en-pointer", "hidden");
+      else root.removeAttribute("data-en-pointer");
+      pointer.setAttribute("aria-pressed", String(hide));
       return;
     }
     var controls = t.closest("[data-demo-controls]");

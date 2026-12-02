@@ -228,8 +228,27 @@ TOAST_BUTTONS = (f'<template id="site-info-icon">{INFO_ICON}</template>'
                  '<button class="en-button" data-toast="hide">Hide it</button></div>')
 
 
+# The Base section's examples: a list taller than its box, and a shelf wider.
+SCROLL_ROWS = ["Orchard Weather", "Copper Tide Rising", "Driftwood", "Lighthouse Keepers of the Long Winter",
+               "Salt and Cedar", "The Quiet Ferry", "Paper Lanterns", "North of the Mill"]
+BASE_LIST = ('<div class="site-scroller">\n  <ul class="en-rows">\n'
+             + "\n".join(f'    <li><button class="en-row">{t}</button></li>' for t in SCROLL_ROWS)
+             + '\n  </ul>\n</div>')
+BASE_SHELF = ('<div class="en-shelf">\n'
+              + "\n".join(indent(tile(t, v)) for t, v in [
+                  ("Copper Tide Rising", 34), ("Driftwood · Episode 5", 18), ("Orchard Weather · Part 1", 11),
+                  ("Salt and Cedar", 62), ("The Quiet Ferry", 5), ("Paper Lanterns", 80)])
+              + "\n</div>")
+POINTER_SWITCH = ('<p class="site-note">Try it: the switch below sets <code>data-en-pointer="hidden"</code> on this '
+                  'page. The pointer disappears over the whole guide while clicks still work; click the same switch, '
+                  'or press it with the keyboard, to bring it back.</p>\n'
+                  '<div class="en-rows"><div class="en-row">Hide the pointer'
+                  ' <button class="en-toggle" aria-pressed="false" aria-label="Hide the pointer"'
+                  ' data-pointer-switch></button></div></div>')
+
 # What moves in each component, one line each, shown under its purpose.
 MOTION = {
+    'base': 'Motion: none. A focused element is scrolled into view by the browser, as usual.',
     'hintbar': 'Motion: none. The hint bar never moves.',
     'tabs': "Motion: the selected pill's background and text colour fade over --en-motion-medium; a new dot fades in over --en-motion-medium.",
     'row': 'Motion: on focus the background and text colours fade over --en-motion-fast, and back again when focus leaves.',
@@ -255,6 +274,21 @@ MOTION = {
 
 # (id, menu title, purpose, note, examples)
 SECTIONS = [
+    ("base", "Base",
+     "How every page that uses Enamel behaves under a finger: nothing gets selected by a long press, a drag or a "
+     "double tap, and there is no tap flash or long-press menu; scrollable areas show no scrollbar; lists and "
+     "shelves scroll when dragged; and one switch hides the mouse pointer.",
+     "It comes with the components stylesheet; nothing needs adding. Text fields stay selectable, and so does "
+     "anything marked data-en-selectable, such as a path a person may want to copy. The list and the shelf below "
+     "scroll by finger, with the wheel or trackpad, and when the focus moves through them, with no scrollbar. To "
+     "hide the pointer, an app sets data-en-pointer=\"hidden\" on <html>, for example while the controller is in "
+     "use, and removes it when the mouse moves; clicks and taps still work.", [
+        ex("A list that scrolls", BASE_LIST, wide=True, copy=True),
+        ex("A shelf that scrolls sideways", BASE_SHELF, wide=True, copy=True),
+        ex("Text that can't be selected", '<p>Copper Tide Rising, 1995. Watched to 1 h 12 min.</p>', "start"),
+        ex("Text marked selectable", '<p data-en-selectable>SD card › Films › Copper Tide Rising.mkv</p>',
+           "start", copy=True),
+     ]),
     ("hintbar", "Hint bar",
      "The black bar along the bottom of the screen that shows which controller button does what.", "", [
         ex("Default", '''
@@ -538,6 +572,7 @@ SECTIONS = [
 
 # Live demos after a section's examples, run by components/enamel-components.js.
 EXTRA = {
+    "base": POINTER_SWITCH,
     "picker": '<p class="site-note">Try it:</p>' + open_buttons("try") + "\n" + live_pickers("try"),
     "toast": '<p class="site-note">Try it:</p>' + TOAST_BUTTONS,
 }

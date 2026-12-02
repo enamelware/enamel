@@ -2,6 +2,27 @@
 
 Each version of Enamel, newest first. Apps copy a version and re-sync after a new one; check the entry before updating. A version is released only once its entry is written and its git tag (for example `v0.6.0`) is pushed; each entry says which apps should adopt it and when. "Visual" means things look or move differently; no existing name changed unless the entry says so.
 
+## 0.14.0, 2026-12-02 (visual)
+
+A touch-friendly base for every page that uses Enamel (#42), so apps behave like part of a handheld rather than a web page: nothing gets selected by a long press, a drag or a double tap; scrollable areas show no scrollbar; lists and shelves scroll when dragged by a finger; and one switch hides the mouse pointer. These were listed in Enamel's "Gaps found by the apps", #7.
+
+**Renamed or removed: none.** No token, component class, component variable, or script function or event was renamed or removed. Two state attributes are new: `data-en-selectable` and `data-en-pointer`.
+
+**Who should adopt it, and when:** Kettle Video, through its own issue to bring in Enamel 0.14.0, whenever it next re-syncs; it should check its screens for text a person needs to copy before it does. Other apps the same.
+
+**What each app must do to pick it up:**
+- Re-sync the three main files.
+- Text selection and scrollbars are gone everywhere once it does. Mark with `data-en-selectable` anything a person should still be able to select or copy, such as a file path: `<p data-en-selectable>SD card › Films</p>`. Text fields stay selectable without it.
+- To hide the mouse pointer, for example while the controller is in use, add this one line where the app notices the controller, and remove the attribute when the mouse moves: `document.documentElement.setAttribute("data-en-pointer", "hidden");`
+- Nothing else: lists and shelves already scroll by finger and by focus.
+
+Added (visual):
+- No selecting: across the page, text and elements can't be selected, and there is no tap flash. Text fields and anything marked `data-en-selectable` stay selectable. The behaviour script also stops the browser's menu on a long press on a touchscreen, outside text fields and marked text; a mouse's right click is unchanged.
+- No visible scrollbars, in Firefox and in Chromium browsers. Scrolling still works by finger, by moving the focus, and with a wheel or trackpad.
+- Drag to scroll: `.en-rows` takes a finger drag up and down and `.en-shelf` sideways (and up and down, for the page), instead of selecting; a swipe past a shelf's end doesn't carry on to the page.
+- `data-en-pointer="hidden"` on `<html>` hides the mouse pointer. Clicks and taps still work.
+- DESIGN.md has a new "Base" entry in Part 3, and the Components page a new "Base" section, first in its menu, with a list and a shelf that scroll, text that can't be selected beside text marked selectable, and a switch that hides the pointer.
+
 ## 0.13.1, 2026-11-17
 
 Wording only (#23, #24): the documents, the style guide and the comments are now written in the project's voice for a visitor reading the public repo, and nothing in them points to a private place. Nothing looks or moves differently, every token keeps its value, and every rule, decision, version and date means what it did.
