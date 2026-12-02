@@ -4,6 +4,22 @@ A dated log of design decisions for the Enamel design system. Newest first.
 
 Kettle is the family of apps Enamel was built for; Kettle Video is the first of them and the first app built on Enamel.
 
+## 2026-12-02, the app artwork kit (0.15.0, #44)
+
+**The hero keeps its left half and its bottom quarter clear.** Steam lays an app's logo over the hero on the left or at the bottom, depending on the page, so nothing but the ground (its colour, the faint speckle and the faint top light) goes there. The plate sits in the top right, cropped off the right edge.
+
+**The logo's wordmark stays inside the middle four fifths.** Steam scales and places the logo itself, so a margin of a tenth on every side keeps the letters off the edges wherever it lands.
+
+**The icon is the plate alone on a transparent ground.** The same file serves as the app-menu icon, where a square of page colour around the plate would show as a dark box.
+
+**The files are named capsule.png, wide-capsule.png, hero.png, logo.png and icon.png.** Plain names matching the page's captions, so an app can see at a glance which upload each one is.
+
+**The example uses the system font.** Enamel ships no third-party font, so the invented example app (LANTERN RADIO, with a plain diamond as its motif) leaves the font out and the kit falls back to the system font, in bold. An app's own font file and its licence stay in the app's repo.
+
+**Steam's artwork sizes are an exception to the 4px rule, for these images only.** They are image sizes Steam sets, not screen sizes, so the check that no file names a screen size allows exactly these five, read from the kit itself.
+
+**App artwork is a page in the style guide menu.** It is linked from the Components page as the issue asks, and also listed in the menu like every other page, so it can be found from anywhere in the guide.
+
 ## 2026-12-02, a touch-friendly base (0.14.0, #42)
 
 **Every page that links the components stylesheet selects nothing, shows no scrollbars and scrolls by finger.** Text fields stay selectable, and anything an app marks with `data-en-selectable`. Chosen because apps would otherwise each fix this their own way, and a selected word or a desktop scrollbar makes an app read as a web page.

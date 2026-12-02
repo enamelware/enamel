@@ -18,7 +18,7 @@ All tokens live in [`tokens/enamel.css`](tokens/enamel.css), in one `:root` bloc
 ## Using it in an app
 
 1. Copy `tokens/enamel.css` and `DESIGN.md` into the app.
-2. Note the copied version (from [`VERSION`](VERSION), currently 0.14.0) next to them, for example in a comment at the top of the copied CSS or in the app's README.
+2. Note the copied version (from [`VERSION`](VERSION), currently 0.15.0) next to them, for example in a comment at the top of the copied CSS or in the app's README.
 3. Link `enamel.css` before the app's own styles. Use only the Group C tokens, and follow the rules in `DESIGN.md`.
 4. To use the components, also copy [`components/enamel-components.css`](components/enamel-components.css) and link it after `enamel.css`.
 5. For the picker dialog and the toast, also copy [`components/enamel-components.js`](components/enamel-components.js) and load it after the stylesheets. Apps with their own key handling should read the "Behaviour script" part of `DESIGN.md`.
@@ -61,13 +61,14 @@ Without the launcher, anyone with a copy of the repo can do the same: run `pytho
 
 The pages are served rather than opened as files because a sandboxed Firefox (for example a Flatpak install) can't read `tokens/enamel.css` from a page opened as a file, so a double-clicked page shows up unstyled.
 
-It has five pages, with the same left menu on each:
+It has six pages, with the same left menu on each:
 
 - [`docs/overview.html`](docs/overview.html), the overview (written by hand).
 - [`docs/index.html`](docs/index.html), the token reference: every token with its value, a sample and where it came from, plus contrast results and the rules.
 - [`docs/components.html`](docs/components.html), the Components page: every component in every state, with the HTML to copy.
 - [`docs/motion.html`](docs/motion.html), the Motion page: every motion token with a demo, focus moving along tiles and rows, working controls, and the same focus demo in reduced motion.
 - [`docs/resize.html`](docs/resize.html), the Resize page: every component in a frame that resizes by dragging its corner, and a row of fixed frames from the smallest supported box to very wide, each labelled by its width.
+- [`docs/artwork.html`](docs/artwork.html), the App artwork page: the five Steam library images the app artwork kit renders, shown for an invented example app with the safe areas drawn over them, what an app provides and the one command that renders its set.
 
 Each page's menu is written with that page already marked, so it works without scripts. The menu's layout is in `docs/site.css`; `docs/site.js` marks the section in view while scrolling, runs the accent and motion switches at the bottom of the menu, and runs the Motion page demos.
 
@@ -80,7 +81,7 @@ Each page's menu is written with that page already marked, so it works without s
 - `LICENSE` and `NOTICE.md`: the licence and the notice that goes with it.
 - `tools/`: scripts (system Python, standard library only).
   - `build_design_md.py` regenerates the token tables in `DESIGN.md`.
-  - `build_styleguide.py` regenerates `docs/index.html`, `docs/components.html` (whose examples live in `components_page.py`), `docs/motion.html` (from `motion_page.py`) and `docs/resize.html` (from `resize_page.py`), writes the left menu into `docs/overview.html` between its menu markers, and writes the version from `VERSION` into the header comments of the two stylesheets.
+  - `build_styleguide.py` regenerates `docs/index.html`, `docs/components.html` (whose examples live in `components_page.py`), `docs/motion.html` (from `motion_page.py`), `docs/resize.html` (from `resize_page.py`) and `docs/artwork.html` (from `artwork_page.py`, with the example images it renders with `build_artwork.py`), writes the left menu into `docs/overview.html` between its menu markers, and writes the version from `VERSION` into the header comments of the two stylesheets.
   - `check_guide.py` checks the style guide and components: pages, menu, colours, sizes, contrast and motion, and that nothing in the tokens, components, style guide, `DESIGN.md` or this README names a device, an aspect ratio or a screen size. With `browser_check.py` it also loads every page in the device's Firefox, in full and in reduced motion.
   - `release_check.py`, run by `check_guide.py`, fails if anything that would be published holds Steam's own names or anything personal (personal paths, email addresses, Steam IDs, secrets); it allows a GitHub noreply address. Its public-text check also fails on what the "Public writing" rule in `CLAUDE.md` rules out and a pattern can find: home folder paths, "owner" wording, the old account name, the commit form of that noreply address (the one git records as a commit's author), claude.ai links, and links to private repos or the private planning board.
   - `serve.py` serves the repo locally and opens the style guide (used by the launcher).

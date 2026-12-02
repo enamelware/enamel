@@ -130,7 +130,8 @@ class Docs(unittest.TestCase):
 
 class Release(unittest.TestCase):
     def test_version_and_entry(self):
-        self.assertEqual(read("VERSION").strip(), "0.14.0")
+        # VERSION said 0.14.0 when this shipped; later versions keep the entry.
+        self.assertGreaterEqual(tuple(map(int, read("VERSION").strip().split("."))), (0, 14, 0))
         log = read("CHANGELOG.md")
         entry = log.split("## 0.14.0, ", 1)[1].split("\n## ", 1)[0]
         self.assertIn("(visual)", entry.splitlines()[0])

@@ -67,6 +67,7 @@ from serve import Handler
 import old_names
 import release_check
 import build_speckle as speckle
+import build_artwork as artwork
 
 DOCS = os.path.join(en.ROOT, "docs")
 COMPONENTS = os.path.join(en.ROOT, "components", "enamel-components.css")
@@ -599,8 +600,10 @@ def check_accents():
 # is tied to one). What is checked and what is left alone was agreed on #2:
 # tokens/, components/, every style guide page and its styles in docs/ (the
 # Overview page included), DESIGN.md and README.md are checked; the history,
-# the workflow files and NOTICE.md are not. The trademark line and the tile frame's 16:9
-# picture shape are always allowed. The patterns look for screen sizes and
+# the workflow files and NOTICE.md are not. The trademark line, the tile frame's 16:9
+# picture shape and the five sizes of Steam's library artwork (#44, from
+# tools/build_artwork.py, written "600 by 900") are always allowed: they are
+# image sizes Steam sets, not screens. The patterns look for screen sizes and
 # ratios, not any number: a contrast ratio (4.5:1), a font weight (800), a
 # time (19:15, 0:00) or a fraction in calc() (17 / 15) is not one.
 SCREEN_FILES = ["tokens/*", "components/*", "docs/*", "DESIGN.md", "README.md"]
@@ -621,7 +624,7 @@ SCREEN_PATTERNS = [
     ("aspect ratio", "ratio", re.compile(r"(?<![\w-])aspect-ratio\s*:\s*(" + NUM + r")(?:\s*/\s*(" + NUM + r"))?")),
     ("screen query", None, re.compile(r"(?:min-|max-)(?:device-)?aspect-ratio\b|\bdevice-(?:width|height|aspect-ratio)"
                                 r"\s*:|\borientation\s*:\s*(?:portrait|landscape)\b")),
-    ("screen size", None, re.compile(r"(?<![\w.#-])(\d{3,4})\s*(?:px\s*)?(?:x|×|by)\s*(\d{3,4})(?:\s*px)?(?!\w|\.\d)", re.I)),
+    ("screen size", "artwork", re.compile(r"(?<![\w.#-])(\d{3,4})\s*(?:px\s*)?(?:x|×|by)\s*(\d{3,4})(?:\s*px)?(?!\w|\.\d)", re.I)),
     ("screen size", None, re.compile(r"\b(?:480|576|720|1080|1440|2160|4320)[pi]\b|\b(?:4K|5K|8K|Full HD|QHD|WQHD|UHD|"
                                r"WXGA|XGA|SVGA|VGA)\b")),
     ("screen size", None, re.compile(r"\b" + NUM + r"\s*-?\s*inch(?:es)?\b|\b" + NUM + r"(?:\"|″)\s*(?:screens?|displays?)",
@@ -670,6 +673,9 @@ def screen_mentions(text):
                     if value not in SCREEN_RATIOS:
                         value = None
                 if value is None or tile_frame_shape(text, m, value):
+                    continue
+            elif test == "artwork":  # a Steam library artwork size is an image's size, not a screen's
+                if tuple(int(g) for g in groups) in set(artwork.SIZES.values()):
                     continue
             elif test == "dimension":  # "at 1280", or a px media query, at a common screen width or height
                 if round(groups[0]) not in SCREEN_DIMENSIONS and round(groups[0] + 0.02) not in SCREEN_DIMENSIONS:
