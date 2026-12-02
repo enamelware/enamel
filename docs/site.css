@@ -263,7 +263,7 @@ body { padding-left: var(--site-menu-width); }
 .site-art figcaption { color: var(--en-text-soft); font-size: var(--en-text-small); }
 .site-art__frame { position: relative; border-radius: var(--en-radius); overflow: hidden; }
 .site-art--logo .site-art__frame, .site-art--icon .site-art__frame { background: var(--en-surface-raised); }
-.site-art--icon .site-art__frame { justify-self: start; max-width: var(--site-state-width); }
+.site-art--icon .site-art__frame { max-width: var(--site-state-width); }
 .site-art__frame img { display: block; width: 100%; height: auto; }
 .site-safe {
   position: absolute;
