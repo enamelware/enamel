@@ -244,9 +244,10 @@ class Renderer:
                 f.write(f'<?xml version="1.0"?><fontconfig><dir>{esc(fonts)}</dir>'
                         f'<cachedir>{esc(os.path.join(self.dir, "cache"))}</cachedir></fontconfig>')
             self.env["FONTCONFIG_FILE"] = conf
-            family = subprocess.run([tool("fc-scan"), "--format", "%{family[0]}", inputs["font"]],
-                                    capture_output=True, text=True, check=True).stdout.strip()
-            if not family:
+            scan = subprocess.run([tool("fc-scan"), "--format", "%{family[0]}", inputs["font"]],
+                                  capture_output=True, text=True)
+            family = scan.stdout.strip()
+            if scan.returncode or not family:
                 raise ArtworkError(f"{inputs['font']}: fc-scan found no font in it")
             self.family, self.weight = family, "normal"
         else:
