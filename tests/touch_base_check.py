@@ -56,7 +56,7 @@ MEASURE = r"""
   const plain = [...sec.querySelectorAll('p')].find(p => p.textContent.startsWith('Copper Tide Rising, 1995'));
   const marked = sec.querySelector('p[data-en-selectable]');
   const input = document.createElement('input'), area = document.createElement('textarea');
-  input.value = 'Copper Tide Rising'; area.value = 'Salt and Cedar';
+  input.value = 'Copper Tide Rising'; area.value = 'Quiet Harbour';
   marked.after(input, area);
 
   // No selecting, except text fields, marked text and the guide's code.

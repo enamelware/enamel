@@ -4,7 +4,7 @@ Each version of Enamel, newest first. Apps copy a version and re-sync after a ne
 
 ## 0.14.0, 2026-12-02 (visual)
 
-A touch-friendly base for every page that uses Enamel (#42), so apps behave like part of a handheld rather than a web page: nothing gets selected by a long press, a drag or a double tap; scrollable areas show no scrollbar; lists and shelves scroll when dragged by a finger; and one switch hides the mouse pointer. These were listed in Enamel's "Gaps found by the apps", #7.
+A touch-friendly base for every page that uses Enamel (#42), so apps behave like part of the device rather than a web page: nothing gets selected by a long press, a drag or a double tap; scrollable areas show no scrollbar; lists and shelves scroll when dragged by a finger; and one switch hides the mouse pointer. These were listed in Enamel's "Gaps found by the apps", #7.
 
 **Renamed or removed: none.** No token, component class, component variable, or script function or event was renamed or removed. Two state attributes are new: `data-en-selectable` and `data-en-pointer`.
 

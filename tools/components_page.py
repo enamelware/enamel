@@ -230,14 +230,14 @@ TOAST_BUTTONS = (f'<template id="site-info-icon">{INFO_ICON}</template>'
 
 # The Base section's examples: a list taller than its box, and a shelf wider.
 SCROLL_ROWS = ["Orchard Weather", "Copper Tide Rising", "Driftwood", "Lighthouse Keepers of the Long Winter",
-               "Salt and Cedar", "The Quiet Ferry", "Paper Lanterns", "North of the Mill"]
+               "Lantern Street", "Quiet Harbour", "The Glasshouse Year", "North of the Orchard"]
 BASE_LIST = ('<div class="site-scroller">\n  <ul class="en-rows">\n'
              + "\n".join(f'    <li><button class="en-row">{t}</button></li>' for t in SCROLL_ROWS)
              + '\n  </ul>\n</div>')
 BASE_SHELF = ('<div class="en-shelf">\n'
               + "\n".join(indent(tile(t, v)) for t, v in [
                   ("Copper Tide Rising", 34), ("Driftwood · Episode 5", 18), ("Orchard Weather · Part 1", 11),
-                  ("Salt and Cedar", 62), ("The Quiet Ferry", 5), ("Paper Lanterns", 80)])
+                  ("Lantern Street", 62), ("Quiet Harbour", 5), ("The Glasshouse Year", 80)])
               + "\n</div>")
 POINTER_SWITCH = ('<p class="site-note">Try it: the switch below sets <code>data-en-pointer="hidden"</code> on this '
                   'page. The pointer disappears over the whole guide while clicks still work; click the same switch, '
@@ -283,8 +283,8 @@ SECTIONS = [
      "scroll by finger, with the wheel or trackpad, and when the focus moves through them, with no scrollbar. To "
      "hide the pointer, an app sets data-en-pointer=\"hidden\" on <html>, for example while the controller is in "
      "use, and removes it when the mouse moves; clicks and taps still work.", [
-        ex("A list that scrolls", BASE_LIST, wide=True, copy=True),
-        ex("A shelf that scrolls sideways", BASE_SHELF, wide=True, copy=True),
+        ex("A list that scrolls", BASE_LIST, wide=True),
+        ex("A shelf that scrolls sideways", BASE_SHELF, wide=True),
         ex("Text that can't be selected", '<p>Copper Tide Rising, 1995. Watched to 1 h 12 min.</p>', "start"),
         ex("Text marked selectable", '<p data-en-selectable>SD card › Films › Copper Tide Rising.mkv</p>',
            "start", copy=True),
