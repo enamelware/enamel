@@ -4,6 +4,18 @@ A dated log of design decisions for the Enamel design system. Newest first.
 
 Kettle is the family of apps Enamel was built for; Kettle Video is the first of them and the first app built on Enamel.
 
+## 2026-12-02, a touch-friendly base (0.14.0, #42)
+
+**Every page that links the components stylesheet selects nothing, shows no scrollbars and scrolls by finger.** Text fields stay selectable, and anything an app marks with `data-en-selectable`. Chosen because apps would otherwise each fix this their own way, and a selected word or a desktop scrollbar makes an app read as a web page.
+
+**The long-press menu is stopped by the behaviour script, for touch only.** A stylesheet can't stop it in Firefox or Chromium, so the script cancels the menu when the press came from a finger or a pen, outside text fields and marked text. A mouse's right click is left alone, for people who use a mouse on purpose. Without the script, only the menu may still appear.
+
+**A shelf pans both ways.** A finger drag along a shelf scrolls it sideways, and a drag up or down on it still scrolls the page, so a page of shelves never traps the finger. A swipe past a shelf's end stops at the shelf. A two-finger pinch still zooms over lists and shelves, for people who need a closer look.
+
+**The pointer switch only hides.** `data-en-pointer="hidden"` on `<html>` hides the pointer and changes nothing else. When to set and clear it belongs to the app, which knows whether the controller or the mouse is in use.
+
+**The style guide keeps its code selectable.** Its own stylesheet makes `code` and `pre` selectable, since visitors copy token names and HTML from it; everything else in the guide follows the base like an app.
+
 ## 2026-12-01, nothing reaches main until it is tested (#41)
 
 **A build ends with an open pull request; moving the card to Done is what merges it.** Enamel follows the Enamelware handbook 1.2.0 ("Testing before main"). /next builds and checks an issue, opens a pull request whose description says `Refs #N` (never "Closes"), and moves the card to Ready for testing with nothing merged. The designer tries the branch with the launcher's "Try a branch" (#40). The merge step, first in every /next, merges what is in Done, then closes it. Chosen because `main` is what apps copy and what the published style guide shows, so only tested work belongs there.

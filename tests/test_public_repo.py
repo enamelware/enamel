@@ -112,7 +112,7 @@ class Wording(unittest.TestCase):
 # interface labels, or when it is a folder path made of the folder names.
 INVENTED_TITLES = {"Copper Tide Rising", "Driftwood", "Orchard Weather", "Lighthouse Keepers of the Long Winter",
                    "Lantern Street", "Quiet Harbour", "The Glasshouse Year", "North of the Orchard", "Ember"}
-UI_LABELS = {"Keep screen awake", "Keep screen awake while a video is paused", "Library", "Videos"}
+UI_LABELS = {"Keep screen awake", "Keep screen awake while a video is paused", "Library", "Videos", "Hide the pointer"}
 FOLDER_NAMES = {"SD card", "Internal storage", "Videos", "Films", "Films from the family", "Series", "Old"}
 LABEL = re.compile(r'class="en-(?:row|tile__title)"[^>]*>([^<]*)<')
 

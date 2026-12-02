@@ -9,9 +9,13 @@
   --site-content-width: 73.75rem;  /* page content, same as the token reference */
   --site-state-width: 15rem;       /* smallest example box on the Components page */
   --site-screen-height: 27.5rem;   /* an example drawn as a whole screen (picker, toast) */
-  --site-scroller-height: 18.75rem; /* the scrolling list under the action bar demo */
+  --site-scroller-height: 18.75rem; /* the scrolling lists in the Base section and under the action bar demo */
   --site-resize-width: 45rem;      /* a resizable frame on the Resize page, before it is dragged */
 }
+
+/* Visitors copy token names and HTML from the guide, so its code stays
+   selectable, as data-en-selectable keeps text selectable in an app. */
+code, pre { -webkit-user-select: text; user-select: text; }
 
 /* Left menu: fixed, full height, scrolls on its own. */
 body { padding-left: var(--site-menu-width); }
@@ -28,7 +32,6 @@ body { padding-left: var(--site-menu-width); }
   overflow-y: auto;
   padding-bottom: var(--en-space-gutter);
   background: var(--en-surface-raised);
-  scrollbar-color: var(--en-surface-control) var(--en-surface-raised);
   font-family: var(--en-font);
   line-height: var(--en-line-height);
 }
@@ -240,6 +243,5 @@ body { padding-left: var(--site-menu-width); }
   gap: var(--en-space-gutter);
   overflow-x: auto;
   padding: var(--en-space-tight) var(--en-space-tight) var(--en-space-gap);
-  scrollbar-color: var(--en-surface-control) var(--en-surface-page);
 }
 .site-frame { flex: none; gap: var(--en-space-gap); }
