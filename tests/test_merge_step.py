@@ -218,10 +218,7 @@ class PullRequestPermissions(unittest.TestCase):
             self.assertTrue(self.matches("allow", command), command)
             self.assertEqual(self.matches("ask", command), [], command)
 
-    def test_changing_a_pull_request_directly_asks(self):
-        for command in ("gh pr create --base main", "gh pr merge 12 --squash", "gh pr edit 12 --base main",
-                        "gh pr close 12", "gh pr comment 12 --body x", "gh pr review 12 --approve"):
-            self.assertTrue(self.matches("ask", command), command)
+    # Changing a pull request directly is refused: tests/test_pr_refused.py (issue #46).
 
     def test_no_broad_pull_request_rule(self):
         for kind in ("allow", "ask", "deny"):
