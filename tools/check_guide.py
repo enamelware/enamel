@@ -67,11 +67,12 @@ from serve import Handler
 import old_names
 import release_check
 import build_speckle as speckle
+import build_artwork as artwork
 
 DOCS = os.path.join(en.ROOT, "docs")
 COMPONENTS = os.path.join(en.ROOT, "components", "enamel-components.css")
 SITE_CSS = os.path.join(DOCS, "site.css")
-PAGES = ["overview.html", "index.html", "components.html", "motion.html", "resize.html"]
+PAGES = ["overview.html", "index.html", "components.html", "motion.html", "resize.html", "artwork.html"]
 FETCH = [f"docs/{p}" for p in PAGES] + ["docs/site.css", "docs/site.js", "components/enamel-components.js",
                                          "components/enamel-components.css", "tokens/enamel.css"]
 
@@ -319,7 +320,7 @@ def check_generated():
         old, new = sg.stamp_version(path, prefix, version)
         if old != new:
             fail(f"{os.path.relpath(path, en.ROOT)}: header version is not {version}")
-    print(f"Generated: token reference, Components, Motion and Resize pages up to date; both stylesheets and the script say version {version}")
+    print(f"Generated: token reference, Components, Motion, Resize and App artwork pages up to date; both stylesheets and the script say version {version}")
 
 
 def check_menu():
@@ -583,7 +584,7 @@ def check_accents():
             if not ok:
                 fail(f"accent check: {a['name']}, {what}: {value:.2f} (needs {need:g})")
     named_re = re.compile(r"--en-accent-(?:%s)\b" % "|".join(re.escape(a["name"]) for a in named))
-    paths = [COMPONENTS, SITE_CSS] + [os.path.join(DOCS, p) for p in ("overview.html", "components.html", "resize.html")]
+    paths = [COMPONENTS, SITE_CSS] + [os.path.join(DOCS, p) for p in ("overview.html", "components.html", "resize.html", "artwork.html")]
     for path in paths:
         for m in named_re.finditer(read(path)):
             fail(f"{os.path.relpath(path, en.ROOT)} names a specific accent: {m.group(0)}")
@@ -599,8 +600,10 @@ def check_accents():
 # is tied to one). What is checked and what is left alone was agreed on #2:
 # tokens/, components/, every style guide page and its styles in docs/ (the
 # Overview page included), DESIGN.md and README.md are checked; the history,
-# the workflow files and NOTICE.md are not. The trademark line and the tile frame's 16:9
-# picture shape are always allowed. The patterns look for screen sizes and
+# the workflow files and NOTICE.md are not. The trademark line, the tile frame's 16:9
+# picture shape and the five sizes of Steam's library artwork (#44, from
+# tools/build_artwork.py, written "600 by 900") are always allowed: they are
+# image sizes Steam sets, not screens. The patterns look for screen sizes and
 # ratios, not any number: a contrast ratio (4.5:1), a font weight (800), a
 # time (19:15, 0:00) or a fraction in calc() (17 / 15) is not one.
 SCREEN_FILES = ["tokens/*", "components/*", "docs/*", "DESIGN.md", "README.md"]
@@ -621,7 +624,7 @@ SCREEN_PATTERNS = [
     ("aspect ratio", "ratio", re.compile(r"(?<![\w-])aspect-ratio\s*:\s*(" + NUM + r")(?:\s*/\s*(" + NUM + r"))?")),
     ("screen query", None, re.compile(r"(?:min-|max-)(?:device-)?aspect-ratio\b|\bdevice-(?:width|height|aspect-ratio)"
                                 r"\s*:|\borientation\s*:\s*(?:portrait|landscape)\b")),
-    ("screen size", None, re.compile(r"(?<![\w.#-])(\d{3,4})\s*(?:px\s*)?(?:x|×|by)\s*(\d{3,4})(?:\s*px)?(?!\w|\.\d)", re.I)),
+    ("screen size", "artwork", re.compile(r"(?<![\w.#-])(\d{3,4})\s*(?:px\s*)?(?:x|×|by)\s*(\d{3,4})(?:\s*px)?(?!\w|\.\d)", re.I)),
     ("screen size", None, re.compile(r"\b(?:480|576|720|1080|1440|2160|4320)[pi]\b|\b(?:4K|5K|8K|Full HD|QHD|WQHD|UHD|"
                                r"WXGA|XGA|SVGA|VGA)\b")),
     ("screen size", None, re.compile(r"\b" + NUM + r"\s*-?\s*inch(?:es)?\b|\b" + NUM + r"(?:\"|″)\s*(?:screens?|displays?)",
@@ -670,6 +673,9 @@ def screen_mentions(text):
                     if value not in SCREEN_RATIOS:
                         value = None
                 if value is None or tile_frame_shape(text, m, value):
+                    continue
+            elif test == "artwork":  # a Steam library artwork size is an image's size, not a screen's
+                if tuple(int(g) for g in groups) in set(artwork.SIZES.values()):
                     continue
             elif test == "dimension":  # "at 1280", or a px media query, at a common screen width or height
                 if round(groups[0]) not in SCREEN_DIMENSIONS and round(groups[0] + 0.02) not in SCREEN_DIMENSIONS:
@@ -912,7 +918,8 @@ def check_motion_static():
 # means the frame checks (components in frames, the smallest box, the
 # Resize page) run too.
 BUILDERS = {"tools/build_styleguide.py": ["index.html"], "tools/components_page.py": ["components.html"],
-            "tools/motion_page.py": ["motion.html"], "tools/resize_page.py": ["resize.html"]}
+            "tools/motion_page.py": ["motion.html"], "tools/resize_page.py": ["resize.html"],
+            "tools/artwork_page.py": ["artwork.html"], "tools/build_artwork.py": ["artwork.html"]}
 
 
 def changed_files():

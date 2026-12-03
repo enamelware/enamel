@@ -2,6 +2,25 @@
 
 Each version of Enamel, newest first. Apps copy a version and re-sync after a new one; check the entry before updating. A version is released only once its entry is written and its git tag (for example `v0.6.0`) is pushed; each entry says which apps should adopt it and when. "Visual" means things look or move differently; no existing name changed unless the entry says so.
 
+## 0.15.0, 2026-12-02 (feature)
+
+The app artwork kit (#44): every Enamelware app's Steam library artwork, rendered from a few inputs the app keeps, so the apps match each other and Enamel without anyone designing five images by hand. Nothing apps already use looks or moves differently.
+
+**Renamed or removed: none.** No token, component class, state attribute, component variable, or script function or event was renamed, removed or added.
+
+**Who should adopt it, and when:** any app that needs its Steam library artwork, Kettle Video and Kettle Storage included, whenever it chooses, through its own issue. Apps that don't use it need to change nothing.
+
+**What an app provides,** in one inputs file in its own repo (for example `artwork.json`): its name and its medium (the wordmark's two lines), a motif SVG (the symbol on the plate), and optionally its wordmark font file with the font's licence, colour overrides, an output folder and a speckle seed. Anything left out is Enamel's.
+
+**The one command,** run from an Enamel folder: `python3 tools/build_artwork.py path/to/artwork.json`. It writes capsule.png (600 by 900), wide-capsule.png (920 by 430), hero.png (3840 by 1240), logo.png (1280 by 720, transparent) and icon.png (256 by 256, also the app-menu icon) into the folder the inputs file names. It uses only what is already installed (rsvg-convert, and fc-scan for a font's name), never installs a font, and says so and stops if a tool is missing.
+
+Added:
+- `tools/build_artwork.py`, the render script. Every default colour comes from the tokens; the speckle is seeded, so the same inputs always give the same files.
+- A new style guide page, App artwork, linked from the Components page and the menu: the five images for an invented example app, the safe areas over the hero and the logo, what an app provides and the steps.
+
+Rules (DESIGN.md):
+- Steam's library artwork sizes are an exception to the rule that every size is a multiple of 4, for the kit's images only. A new "App artwork" section describes the kit.
+
 ## 0.14.0, 2026-12-02 (visual)
 
 A touch-friendly base for every page that uses Enamel (#42), so apps behave like part of the device rather than a web page: nothing gets selected by a long press, a drag or a double tap; scrollable areas show no scrollbar; lists and shelves scroll when dragged by a finger; and one switch hides the mouse pointer. These were listed in Enamel's "Gaps found by the apps", #7.

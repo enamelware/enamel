@@ -632,6 +632,8 @@ or on <code>data-focused="true"</code>. A press from a controller is <code>data-
 <p class="site-note">The examples are shown side by side to compare states, so several look focused at once.
 In an app, only one element shows focus at a time. The examples move as they would in an app; the
 <a href="motion.html">Motion page</a> has working demos.</p>
+<p class="site-note">An app's Steam library artwork, in the same look, comes from the app artwork kit: see the
+<a href="artwork.html">App artwork page</a>.</p>
 {body}
 </main>
 <footer class="site-footer">Enamel is not affiliated with Valve. Steam and Steam Deck are trademarks of Valve Corporation.</footer>

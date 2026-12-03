@@ -39,9 +39,12 @@ import json, os, re, subprocess
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-# The style guide's own image files, as repo paths. There are none: the
-# speckle is an SVG written into tokens/enamel.css by tools/build_speckle.py.
-ASSETS = set()
+# The style guide's own image files, as repo paths: the App artwork page's
+# invented example app (#44), its motif drawn here and its five images
+# rendered by tools/build_artwork.py. Nothing else; the speckle is an SVG
+# written into tokens/enamel.css by tools/build_speckle.py.
+ASSETS = {"docs/artwork/example/motif.svg"} | {
+    f"docs/artwork/example/{kind}.png" for kind in ("capsule", "wide-capsule", "hero", "logo", "icon")}
 IMAGE_EXT = (".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp", ".avif", ".heic", ".tif", ".tiff", ".ico", ".svg")
 LOCAL_FILES = (".claude/settings.local.json", "CLAUDE.local.md")
 NOREPLY = re.compile(r"\d+\+enamelware@users\.noreply\.github\.com$")
@@ -236,6 +239,8 @@ def problems(root=ROOT):
         if rel.lower().endswith(IMAGE_EXT) and rel not in ASSETS:
             found.append(f"{rel}: an image that is not one of the style guide's own assets")
             continue
+        if rel in ASSETS and not rel.lower().endswith(".svg"):
+            continue  # one of the style guide's own pictures; an SVG is text and is still read
         try:
             with open(os.path.join(root, rel), encoding="utf-8") as f:
                 text = f.read()

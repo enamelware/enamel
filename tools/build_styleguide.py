@@ -1,7 +1,8 @@
 """Build the Enamel style guide: docs/index.html (the token reference, from
 tokens/enamel.css), docs/components.html (from tools/components_page.py),
-docs/motion.html (from tools/motion_page.py) and docs/resize.html (from
-tools/resize_page.py), and write the left menu into the hand-written
+docs/motion.html (from tools/motion_page.py), docs/resize.html (from
+tools/resize_page.py) and docs/artwork.html (from tools/artwork_page.py), and
+write the left menu into the hand-written
 docs/overview.html.
 
 The page links ../tokens/enamel.css and styles itself with --en- tokens only
@@ -34,12 +35,14 @@ import enamel_tokens as en
 import components_page
 import motion_page
 import resize_page
+import artwork_page
 
 DOCS = os.path.join(en.ROOT, "docs")
 OUT = os.path.join(DOCS, "index.html")
 COMPONENTS_OUT = os.path.join(DOCS, "components.html")
 MOTION_OUT = os.path.join(DOCS, "motion.html")
 RESIZE_OUT = os.path.join(DOCS, "resize.html")
+ARTWORK_OUT = os.path.join(DOCS, "artwork.html")
 OVERVIEW = os.path.join(DOCS, "overview.html")  # hand-written; gets the menu between markers
 COMPONENTS_CSS = os.path.join(en.ROOT, "components", "enamel-components.css")
 COMPONENTS_JS = os.path.join(en.ROOT, "components", "enamel-components.js")
@@ -123,6 +126,7 @@ MENU_PAGES = [
     ("components.html", "Components", components_page.MENU_SECTIONS),
     ("motion.html", "Motion", motion_page.MENU_SECTIONS),
     ("resize.html", "Resize", resize_page.MENU_SECTIONS),
+    ("artwork.html", "App artwork", artwork_page.MENU_SECTIONS),
 ]
 
 CONTRAST_FG = ["--en-accent", "--en-text-strong", "--en-text", "--en-text-soft", "--en-text-muted"]
@@ -503,7 +507,35 @@ def other_pages(version):
     """The generated pages besides the token reference, as (path, text)."""
     return [(COMPONENTS_OUT, components_page.page(menu(version, "components.html"))),
             (MOTION_OUT, motion_page.page(menu(version, "motion.html"), en.load())),
-            (RESIZE_OUT, resize_page.page(menu(version, "resize.html")))]
+            (RESIZE_OUT, resize_page.page(menu(version, "resize.html"))),
+            (ARTWORK_OUT, artwork_page.page(menu(version, "artwork.html")))]
+
+
+def example_artwork():
+    """Render the App artwork page's example images again, so they follow the
+    tokens; each file is only rewritten when it changed. Without the renderer
+    they are left as they are, and the build says so."""
+    import tempfile
+    try:
+        with tempfile.TemporaryDirectory(prefix="enamel-example-") as tmp:
+            artwork_page.ba.render(artwork_page.EXAMPLE_INPUTS, tmp)
+            for kind in artwork_page.ba.SIZES:
+                path = os.path.join(DOCS, artwork_page.EXAMPLE, f"{kind}.png")
+                with open(os.path.join(tmp, f"{kind}.png"), "rb") as f:
+                    new = f.read()
+                old = None
+                if os.path.exists(path):
+                    with open(path, "rb") as f:
+                        old = f.read()
+                name = os.path.relpath(path, en.ROOT)
+                if new != old:
+                    with open(path, "wb") as f:
+                        f.write(new)
+                    print(f"{name} updated")
+                else:
+                    print(f"{name} already up to date")
+    except artwork_page.ba.ArtworkError as err:
+        print(f"docs/{artwork_page.EXAMPLE}: example artwork not rendered: {err}")
 
 
 def main():
@@ -521,6 +553,7 @@ def main():
     with open(OVERVIEW, encoding="utf-8") as f:
         old = f.read()
     write(OVERVIEW, put_menu(old, menu(version, "overview.html"), "overview.html"), old)
+    example_artwork()
     for fg, bg, r, text, graphics in results:
         print(f"  {fg:18} on {bg:22} {r:5.2f}:1  text {text:4}  graphics {graphics}")
 
