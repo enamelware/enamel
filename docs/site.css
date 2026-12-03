@@ -245,3 +245,38 @@ body { padding-left: var(--site-menu-width); }
   padding: var(--en-space-tight) var(--en-space-tight) var(--en-space-gap);
 }
 .site-frame { flex: none; gap: var(--en-space-gap); }
+
+/* App artwork page. The images keep their own shape and shrink to fit; the
+   capsule, wide capsule and icon share a row when there is room, the hero and
+   the logo take the whole width. The safe areas are outlines over the image,
+   placed in percentages by tools/artwork_page.py from the numbers the render
+   script keeps clear. The logo and icon are transparent, so they sit on the
+   raised grey. */
+.site-arts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--site-state-width), 1fr));
+  gap: var(--en-space-gutter);
+  align-items: start;
+}
+.site-art { display: flex; flex-direction: column; gap: var(--en-space-tight); margin: 0; min-width: 0; }
+.site-art--hero, .site-art--logo { grid-column: 1 / -1; }
+.site-art figcaption { color: var(--en-text-soft); font-size: var(--en-text-small); }
+.site-art__frame { position: relative; border-radius: var(--en-radius); overflow: hidden; }
+.site-art--logo .site-art__frame, .site-art--icon .site-art__frame { background: var(--en-surface-raised); }
+.site-art--icon .site-art__frame { max-width: var(--site-state-width); }
+.site-art__frame img { display: block; width: 100%; height: auto; }
+.site-safe {
+  position: absolute;
+  box-sizing: border-box;
+  border: var(--en-focus-ring-width) dashed var(--en-accent);
+}
+.site-safe__name {
+  position: absolute;
+  left: var(--en-space-tight);
+  top: var(--en-space-tight);
+  padding: 0 var(--en-space-tight);
+  border-radius: var(--en-radius);
+  background: var(--en-surface-bar);
+  color: var(--en-text-strong);
+  font-size: var(--en-text-caps);
+}
