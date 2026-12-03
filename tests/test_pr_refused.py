@@ -26,7 +26,9 @@ API_WRITES = (
     "gh api --method PUT repos/example/enamel/pulls/12/merge",
     "gh api repos/example/enamel/pulls/12/merge --method PUT",
     "gh api repos/example/enamel/pulls -f head=issue-1 -f base=main -f title=x",
+    "gh api -f title=x repos/example/enamel/pulls",
     "gh api repos/example/enamel/pulls -F draft=true",
+    "gh api -F draft=true repos/example/enamel/pulls",
     "gh api repos/example/enamel/pulls/12/reviews --input review.json",
     "gh api --input body.json repos/example/enamel/pulls",
 )
