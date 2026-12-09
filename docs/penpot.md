@@ -278,3 +278,23 @@ Left out, because Penpot has no place for them: the motion tokens (Group D), the
 ## Keeping it in step
 
 The file is not built by a script. After each Enamel release, every token or component that changed is changed in Penpot the same way, its flags are checked, and this page is updated with it. Then the file is published again as a shared library, and a .penpot export goes with the release.
+
+### The .penpot export
+
+The export is made by a tool, through Penpot's own API:
+
+```
+python3 tools/penpot_export.py
+```
+
+It writes `exports/enamel-design-system-<version>.penpot`, named after the version in `VERSION`, for example `enamel-design-system-0.17.0.penpot`. The `exports` folder is ignored by git, so an export is never committed. The tool checks the export before keeping it: Penpot must be able to import it again, and it must hold the same pages as the file. The file is chosen by its id, kept in one place at the top of the tool, so renaming it in Penpot changes nothing.
+
+The export is then attached to the version's GitHub release by hand.
+
+```
+python3 tools/penpot_export.py --check
+```
+
+says whether the export for the current version is there and was made after the file last changed in Penpot. It flags a missing export, and one older than the file, which means the file changed after the export was made and the export should be made again.
+
+**The access token.** The tool signs in to Penpot with an access token (in Penpot: Your account, Access tokens), read from the environment variable `PENPOT_ACCESS_TOKEN`. The token is never kept in the repo, printed or written to a file; set it only in the terminal that runs the tool. When it is missing, the tool says so and stops without writing anything, and the check can still flag a missing export but can't tell whether one is up to date. If Penpot refuses the token, it has expired or been removed: make a new one. `PENPOT_URL` points the tool at another Penpot server than design.penpot.app.

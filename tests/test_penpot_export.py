@@ -1,0 +1,297 @@
+# Copyright (c) 2026 Mario Carabotta
+# SPDX-License-Identifier: MIT
+"""Issue #52: the Penpot export tool, tools/penpot_export.py. Runs it against
+a small stand-in for Penpot's API on this machine (nothing leaves it) and
+checks:
+
+  - without the token it stops with its plain message and writes nothing,
+    both for the export and for the check's freshness part;
+  - with the token it writes exports/enamel-design-system-<VERSION>.penpot,
+    a zip with a manifest that holds the file's pages, both when Penpot sends
+    the file directly and when it sends an event stream with a link;
+  - an export whose pages differ from the file, or that isn't a zip, is not
+    kept, and nothing is left behind;
+  - the check flags a missing export and one older than the Penpot file, and
+    passes a newer one;
+  - the token appears in no output and no written file, nor in any tracked
+    file; the file id is kept in one place and the exports folder is ignored;
+  - the docs describe the tool, the check and the hand attachment.
+
+    scripts/test.sh unit tests.test_penpot_export
+"""
+import contextlib, io, json, os, subprocess, sys, tempfile, threading, time, unittest, zipfile
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from unittest import mock
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import penpot_export as pe  # noqa: E402
+
+FAKE_KEY = "invented-token-5f2c9a71d3"
+FILE_ID = "00000000-0000-0000-0000-000000000052"
+PAGES = ["Read me", "Overview", "Token reference", "Components", "Resize", "App artwork"]
+
+
+def read(*parts):
+    with open(os.path.join(ROOT, *parts), encoding="utf-8") as f:
+        return f.read()
+
+
+def penpot_zip(pages=PAGES):
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        z.writestr("manifest.json", json.dumps({"type": "penpot/export-files", "version": 1}))
+        z.writestr(f"files/{FILE_ID}.json", json.dumps({"id": FILE_ID, "name": "Enamel - Design System"}))
+        for i, name in enumerate(pages):
+            z.writestr(f"files/{FILE_ID}/pages/p{i}.json", json.dumps({"id": f"p{i}", "name": name}))
+    return buf.getvalue()
+
+
+class FakePenpot:
+    """A stand-in for Penpot's API: get-file, export-binfile and the asset link."""
+
+    def __init__(self):
+        self.changed = "2026-12-01T10:00:00.000Z"
+        self.export = penpot_zip()
+        self.stream = True
+        self.seen = []
+        fake = self
+
+        class Handler(BaseHTTPRequestHandler):
+            def log_message(self, *args):
+                pass
+
+            def _send(self, code, kind, body):
+                self.send_response(code)
+                self.send_header("Content-Type", kind)
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def _signed_in(self):
+                fake.seen.append((self.path, self.headers.get("Authorization")))
+                if self.headers.get("Authorization") != f"Token {FAKE_KEY}":
+                    self._send(401, "application/json", b'{"type":"authentication"}')
+                    return False
+                return True
+
+            def do_POST(self):
+                body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+                if not self._signed_in():
+                    return
+                if self.path == "/api/rpc/command/get-file":
+                    assert body == {"id": FILE_ID}, body
+                    info = {"id": FILE_ID, "name": "Enamel - Design System", "modifiedAt": fake.changed,
+                            "data": {"pages": [f"p{i}" for i in range(len(PAGES))],
+                                     "pagesIndex": {f"p{i}": {"name": n} for i, n in enumerate(PAGES)}}}
+                    self._send(200, "application/json", json.dumps(info).encode())
+                elif self.path == "/api/rpc/command/export-binfile":
+                    assert body["fileId"] == FILE_ID, body
+                    if fake.stream:
+                        events = ('event: progress\ndata: {"section":"export"}\n\n'
+                                  'event: end\ndata: "~r/assets/by-id/abc"\n\n')
+                        self._send(200, "text/event-stream", events.encode())
+                    else:
+                        self._send(200, "application/octet-stream", fake.export)
+                else:
+                    self._send(404, "application/json", b"{}")
+
+            def do_GET(self):
+                if self.path == "/assets/by-id/abc" and self._signed_in():
+                    self._send(200, "application/zip", fake.export)
+
+        self.server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        self.url = f"http://127.0.0.1:{self.server.server_address[1]}"
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+
+    def close(self):
+        self.server.shutdown()
+        self.server.server_close()
+
+
+class Tool(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.penpot = FakePenpot()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.penpot.close()
+
+    def setUp(self):
+        self.penpot.changed = "2026-12-01T10:00:00.000Z"
+        self.penpot.export = penpot_zip()
+        self.penpot.stream = True
+        self.penpot.seen.clear()
+        tmp =tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.out = os.path.join(tmp.name, "exports")
+        patches = [mock.patch.object(pe, "EXPORTS", self.out), mock.patch.object(pe, "FILE_ID", FILE_ID),
+                   mock.patch.dict(os.environ, {pe.URL_VAR: self.penpot.url}, clear=False)]
+        for p in patches:
+            p.start()
+            self.addCleanup(p.stop)
+        os.environ.pop(pe.TOKEN_VAR, None)
+        repo_exports = os.path.join(ROOT, "exports")
+        if not os.path.exists(repo_exports):
+            self.addCleanup(lambda: self.assertFalse(os.path.exists(repo_exports),
+                                                     "a test wrote into the repo's exports folder"))
+
+    def run_main(self, *args, token=None):
+        env = {pe.TOKEN_VAR: token} if token else {}
+        out, err = io.StringIO(), io.StringIO()
+        with mock.patch.dict(os.environ, env), contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = pe.main(list(args))
+        return code, out.getvalue() + err.getvalue()
+
+    def target(self):
+        return pe.export_path(pe.version(), self.out)
+
+    def written(self):
+        found = []
+        for folder, _, files in os.walk(os.path.dirname(self.out)):
+            found += [os.path.join(folder, f) for f in files]
+        return found
+
+    def test_no_token_stops_plainly_and_writes_nothing(self):
+        code, said = self.run_main()
+        self.assertEqual(code, 1)
+        self.assertIn(f"{pe.TOKEN_VAR} is not set", said)
+        self.assertIn("Nothing was written", said)
+        self.assertEqual(self.written(), [])
+        self.assertEqual(self.penpot.seen, [], "nothing should be sent without a token")
+
+    def test_no_token_from_the_command_line_either(self):
+        env = {k: v for k, v in os.environ.items() if k != pe.TOKEN_VAR}
+        run = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "penpot_export.py")],
+                             capture_output=True, text=True, env=env, cwd=ROOT)
+        self.assertEqual(run.returncode, 1)
+        self.assertIn(f"{pe.TOKEN_VAR} is not set", run.stderr)
+
+    def test_export_from_an_event_stream(self):
+        code, said = self.run_main(token=FAKE_KEY)
+        self.assertEqual(code, 0, said)
+        self.assert_good_export(said)
+
+    def test_export_sent_directly(self):
+        self.penpot.stream = False
+        code, said = self.run_main(token=FAKE_KEY)
+        self.assertEqual(code, 0, said)
+        self.assert_good_export(said)
+
+    def assert_good_export(self, said):
+        path = self.target()
+        self.assertTrue(os.path.basename(path).startswith("enamel-design-system-"))
+        self.assertTrue(path.endswith(f"-{pe.version()}.penpot"))
+        self.assertEqual(self.written(), [path], "only the export is written")
+        self.assertTrue(zipfile.is_zipfile(path))
+        self.assertEqual(pe.export_pages(path), PAGES)
+        self.assertIn("Pages: " + ", ".join(PAGES), said)
+        self.assertIn("by hand", said)
+        self.assert_token_hidden(said)
+
+    def test_wrong_pages_are_not_kept(self):
+        self.penpot.export = penpot_zip(PAGES[:-1])
+        code, said = self.run_main(token=FAKE_KEY)
+        self.assertEqual(code, 1)
+        self.assertIn("aren't the file's pages", said)
+        self.assertEqual(self.written(), [])
+
+    def test_not_a_zip_is_not_kept(self):
+        self.penpot.export = b"not a penpot file"
+        code, said = self.run_main(token=FAKE_KEY)
+        self.assertEqual(code, 1)
+        self.assertIn("isn't a .penpot file", said)
+        self.assertEqual(self.written(), [])
+
+    def test_refused_token_is_plain_and_hidden(self):
+        code, said = self.run_main(token=FAKE_KEY + "-wrong")
+        self.assertEqual(code, 1)
+        self.assertIn("refused the access token", said)
+        self.assertNotIn(FAKE_KEY, said)
+        self.assertEqual(self.written(), [])
+
+    def test_unreachable_penpot_is_plain(self):
+        with mock.patch.dict(os.environ, {pe.URL_VAR: "http://127.0.0.1:9"}):
+            code, said = self.run_main(token=FAKE_KEY)
+        self.assertEqual(code, 1)
+        self.assertIn("can't be reached", said)
+        self.assert_token_hidden(said)
+
+    def test_missing_file_id_stops(self):
+        with mock.patch.object(pe, "FILE_ID", ""):
+            code, said = self.run_main(token=FAKE_KEY)
+        self.assertEqual(code, 1)
+        self.assertIn("FILE_ID", said)
+        self.assertEqual(self.written(), [])
+
+    def test_check_flags_a_missing_export(self):
+        code, said = self.run_main("--check", token=FAKE_KEY)
+        self.assertEqual(code, 1)
+        self.assertIn("Missing", said)
+        code, said = self.run_main("--check")
+        self.assertEqual(code, 1, "a missing export is flagged even without the token")
+
+    def test_check_flags_an_older_export_and_passes_a_newer_one(self):
+        self.assertEqual(self.run_main(token=FAKE_KEY)[0], 0)
+        code, said = self.run_main("--check", token=FAKE_KEY)
+        self.assertEqual(code, 0, said)
+        self.assertIn("Up to date", said)
+        self.penpot.changed = time.strftime("%Y-%m-%dT%H:%M:%S.000Z", time.gmtime(time.time() + 3600))
+        code, said = self.run_main("--check", token=FAKE_KEY)
+        self.assertEqual(code, 1, said)
+        self.assertIn("Out of date", said)
+        self.assert_token_hidden(said)
+
+    def test_check_without_token_cannot_tell(self):
+        os.makedirs(self.out)
+        with open(self.target(), "wb") as f:
+            f.write(penpot_zip())
+        code, said = self.run_main("--check")
+        self.assertEqual(code, 2)
+        self.assertIn(f"{pe.TOKEN_VAR} is not set", said)
+
+    def assert_token_hidden(self, said):
+        self.assertNotIn(FAKE_KEY, said)
+        for path in self.written():
+            with open(path, "rb") as f:
+                self.assertNotIn(FAKE_KEY.encode(), f.read(), path)
+
+
+class Repo(unittest.TestCase):
+    def test_tool_reads_the_token_only_from_the_environment(self):
+        source = read("tools", "penpot_export.py")
+        self.assertIn('TOKEN_VAR = "PENPOT_ACCESS_TOKEN"', source)
+        self.assertNotRegex(source, r"Token [A-Za-z0-9_-]{16,}")
+        self.assertNotIn("print(token", source)
+
+    def test_no_token_in_tracked_files(self):
+        files = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True).stdout.split()
+        for rel in files:
+            if rel == "tests/test_penpot_export.py":
+                continue
+            try:
+                text = read(rel)
+            except (UnicodeDecodeError, FileNotFoundError, IsADirectoryError):
+                continue
+            self.assertNotIn(FAKE_KEY, text, rel)
+            self.assertNotRegex(text, r"PENPOT_ACCESS_TOKEN\s*=\s*\S", rel)
+
+    def test_file_id_lives_in_one_place(self):
+        source = read("tools", "penpot_export.py")
+        self.assertEqual(len([l for l in source.splitlines() if l.startswith("FILE_ID = ")]), 1)
+
+    def test_exports_folder_is_ignored(self):
+        self.assertIn("exports/", read(".gitignore").splitlines())
+
+    def test_docs_describe_the_tool(self):
+        penpot = read("docs", "penpot.md").split("## Keeping it in step", 1)[1]
+        for words in ("tools/penpot_export.py", "--check", "by hand", "PENPOT_ACCESS_TOKEN"):
+            self.assertIn(words, penpot)
+        built = read("docs", "how-this-repo-is-built.md")
+        self.assertIn("tools/penpot_export.py", built)
+        self.assertIn("--check", built)
+
+
+if __name__ == "__main__":
+    unittest.main()

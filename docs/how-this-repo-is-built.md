@@ -61,6 +61,10 @@ The quick checks run the unit tests, rebuild the generated pages to see nothing 
 
 A failed check sends the issue back to the builder; after two rounds of fixes that still fail, the issue is blocked with an explanation. An issue that turns out bigger than its label is moved up a size and takes the bigger path. Small neighbouring issues in the same area are built together on one branch and one pull request, which merges once all their cards are in Done, and the issues of a series get one more review of their combined change once the last one is built.
 
+## The Penpot export
+
+Enamel's Penpot file, described in [penpot.md](penpot.md), goes with each release as a .penpot export that anyone can open in Penpot. `tools/penpot_export.py` makes it through Penpot's API, signed in with an access token that is read from the environment and never kept in the repo, and names it after the version. `tools/penpot_export.py --check` flags a version whose export is missing, or older than the last change to the Penpot file. For now the export is attached to the GitHub release by hand. This is the one Enamel tool that talks to an outside service, and it is not part of the automated checks.
+
 ## The decision log
 
 [`DECISIONS.md`](../DECISIONS.md) records why things are the way they are: each real design decision, with its date and reason. The "Decided" comments on issues are the day-to-day record; the ones that shape the design system are copied into the log. [`CHANGELOG.md`](../CHANGELOG.md) records what changed in each version, and which apps should adopt it and when.
