@@ -4,6 +4,8 @@ Enamel is a design system for controller-first apps that feel at home in Steam's
 
 Tokens live in `tokens/enamel.css`. Components live in `components/enamel-components.css`, with one small behaviour script, `components/enamel-components.js`, for the picker dialog and the toast. The style guide has six pages: `docs/overview.html` (overview), `docs/index.html` (token reference), `docs/components.html` (components), `docs/motion.html` (motion), `docs/resize.html` (every component in frames that resize, and at fixed widths) and `docs/artwork.html` (the app artwork kit, see "App artwork" below).
 
+For designing screens in Penpot, a kit with the same tokens and the components onboarding uses is described in [docs/penpot.md](docs/penpot.md), with what Penpot cannot show.
+
 Licence: MIT (see `LICENSE` and `NOTICE.md`); the Enamel and Kettle names and the Kettle wordmark are not covered.
 
 ## Part 1: Tokens
