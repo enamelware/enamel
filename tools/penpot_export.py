@@ -5,6 +5,7 @@
     python3 tools/penpot_export.py           make the export for this version
     python3 tools/penpot_export.py --check   is this version's export there, and
                                              newer than the file's last change?
+    --out FOLDER                             another folder than exports/
 
 The export is made through Penpot's own API and written to
 exports/enamel-design-system-<VERSION>.penpot (the exports folder is ignored
@@ -32,7 +33,7 @@ EXPORTS = os.path.join(ROOT, "exports")
 NAME = "enamel-design-system"
 
 # "Enamel - Design System" in the Enamelware team's Enamel project. Not a secret.
-FILE_ID = ""
+FILE_ID = "7d5e2cb5-c062-80eb-8009-100d6be6e6af"
 
 TOKEN_VAR = "PENPOT_ACCESS_TOKEN"
 URL_VAR = "PENPOT_URL"
@@ -240,14 +241,15 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description="Export the Enamel - Design System file from Penpot.")
     parser.add_argument("--check", action="store_true",
                         help="check that this version's export is there and newer than the file")
+    parser.add_argument("--out", metavar="FOLDER", help="the folder for the export (default: exports)")
     args = parser.parse_args(argv)
     token = _token()
     if args.check:
-        code, message = check()
+        code, message = check(args.out)
         print(_hide(message, token))
         return code
     try:
-        path, info = make_export()
+        path, info = make_export(args.out)
     except PenpotError as e:
         print(_hide(str(e), token), file=sys.stderr)
         return 1

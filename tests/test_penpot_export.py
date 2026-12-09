@@ -6,6 +6,8 @@ checks:
 
   - without the token it stops with its plain message and writes nothing,
     both for the export and for the check's freshness part;
+  - every test writes only to a temporary folder, never to the repo's
+    exports folder (--out picks the folder from the command line);
   - with the token it writes exports/enamel-design-system-<VERSION>.penpot,
     a zip with a manifest that holds the file's pages, both when Penpot sends
     the file directly and when it sends an event stream with a link;
@@ -109,6 +111,16 @@ class FakePenpot:
         self.server.server_close()
 
 
+REPO_EXPORTS = os.path.join(ROOT, "exports")
+_HAD_EXPORTS = os.path.exists(REPO_EXPORTS)
+
+
+def tearDownModule():
+    """The tests write only to temporary folders: a run must not leave an exports folder in the repo."""
+    if not _HAD_EXPORTS and os.path.exists(REPO_EXPORTS):
+        raise AssertionError("a test wrote into the repo's exports folder")
+
+
 class Tool(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -123,7 +135,7 @@ class Tool(unittest.TestCase):
         self.penpot.export = penpot_zip()
         self.penpot.stream = True
         self.penpot.seen.clear()
-        tmp =tempfile.TemporaryDirectory()
+        tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.out = os.path.join(tmp.name, "exports")
         patches = [mock.patch.object(pe, "EXPORTS", self.out), mock.patch.object(pe, "FILE_ID", FILE_ID),
@@ -132,10 +144,6 @@ class Tool(unittest.TestCase):
             p.start()
             self.addCleanup(p.stop)
         os.environ.pop(pe.TOKEN_VAR, None)
-        repo_exports = os.path.join(ROOT, "exports")
-        if not os.path.exists(repo_exports):
-            self.addCleanup(lambda: self.assertFalse(os.path.exists(repo_exports),
-                                                     "a test wrote into the repo's exports folder"))
 
     def run_main(self, *args, token=None):
         env = {pe.TOKEN_VAR: token} if token else {}
@@ -163,10 +171,19 @@ class Tool(unittest.TestCase):
 
     def test_no_token_from_the_command_line_either(self):
         env = {k: v for k, v in os.environ.items() if k != pe.TOKEN_VAR}
-        run = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "penpot_export.py")],
-                             capture_output=True, text=True, env=env, cwd=ROOT)
+        run = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "penpot_export.py"), "--out", self.out],
+                             capture_output=True, text=True, env=env, cwd=os.path.dirname(self.out))
         self.assertEqual(run.returncode, 1)
         self.assertIn(f"{pe.TOKEN_VAR} is not set", run.stderr)
+        self.assertEqual(self.written(), [])
+
+    def test_out_folder_from_the_command_line(self):
+        other = os.path.join(os.path.dirname(self.out), "elsewhere")
+        with mock.patch.object(pe, "EXPORTS", os.path.join(os.path.dirname(self.out), "default")):
+            code, said = self.run_main("--out", other, token=FAKE_KEY)
+            self.assertEqual(code, 0, said)
+            self.assertEqual(self.written(), [pe.export_path(pe.version(), other)])
+            self.assertEqual(self.run_main("--check", "--out", other, token=FAKE_KEY)[0], 0)
 
     def test_export_from_an_event_stream(self):
         code, said = self.run_main(token=FAKE_KEY)
@@ -280,6 +297,9 @@ class Repo(unittest.TestCase):
     def test_file_id_lives_in_one_place(self):
         source = read("tools", "penpot_export.py")
         self.assertEqual(len([l for l in source.splitlines() if l.startswith("FILE_ID = ")]), 1)
+        self.assertRegex(pe.FILE_ID, r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
+        self.assertEqual(sum(text.count(pe.FILE_ID) for text in (source, read("docs", "penpot.md"),
+                                                                  read("docs", "how-this-repo-is-built.md"))), 1)
 
     def test_exports_folder_is_ignored(self):
         self.assertIn("exports/", read(".gitignore").splitlines())
