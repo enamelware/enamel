@@ -12,7 +12,8 @@ checks:
     a zip with a manifest that holds the file's pages, both when Penpot sends
     the file directly and when it sends an event stream with a link;
   - an export whose pages differ from the file, that holds no readable pages,
-    or that isn't a zip, is not kept, and nothing is left behind;
+    that has a corrupted page, or that isn't a zip, is not kept, and nothing
+    is left behind;
   - the check flags a missing export and one older than the Penpot file, and
     passes a newer one;
   - the token appears in no output and no written file, nor in any tracked
@@ -235,6 +236,20 @@ class Tool(unittest.TestCase):
                 self.assertIn("can't be read, so it wasn't kept", said)
                 self.assertNotIn("Traceback", said)
                 self.assertEqual(self.written(), [])
+
+    def test_corrupted_page_is_not_kept(self):
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w", zipfile.ZIP_STORED) as z:
+            z.writestr("manifest.json", "{}")
+            z.writestr(f"files/{FILE_ID}/pages/p0.json", '{"name": "Read me"}')
+        data = buf.getvalue()
+        self.assertEqual(data.count(b"Read me"), 1)
+        self.penpot.export = data.replace(b"Read me", b"Read mX")
+        code, said = self.run_main(token=FAKE_KEY)
+        self.assertEqual(code, 1)
+        self.assertIn("can't be read, so it wasn't kept", said)
+        self.assertNotIn("Traceback", said)
+        self.assertEqual(self.written(), [])
 
     def test_not_a_zip_is_not_kept(self):
         self.penpot.export = b"not a penpot file"

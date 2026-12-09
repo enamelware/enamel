@@ -27,7 +27,7 @@ checks itself: it must be a zip with a manifest (the form Penpot's import
 reads), and its pages must be the file's pages; a real import isn't tried.
 Standard library only.
 """
-import argparse, datetime, json, os, re, sys, tempfile, urllib.error, urllib.parse, urllib.request, zipfile
+import argparse, datetime, json, os, re, sys, tempfile, urllib.error, urllib.parse, urllib.request, zipfile, zlib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EXPORTS = os.path.join(ROOT, "exports")
@@ -181,7 +181,7 @@ def export_pages(path):
             if re.fullmatch(r"files/[^/]+/pages/[^/]+\.json", entry):
                 try:
                     page = json.loads(z.read(entry).decode("utf-8"))
-                except (ValueError, UnicodeDecodeError):
+                except (ValueError, UnicodeDecodeError, zipfile.BadZipFile, zlib.error, EOFError):
                     raise PenpotError("One of the export's pages can't be read, so it wasn't kept.")
                 if not isinstance(page, dict):
                     raise PenpotError("One of the export's pages can't be read, so it wasn't kept.")
