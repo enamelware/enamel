@@ -23,8 +23,9 @@ design.penpot.app.
 The check exits 0 when the export for the version in VERSION is there and was
 made after the file last changed in Penpot, 1 when it is missing or older, and
 2 when it can't tell (no token, or Penpot can't be reached). The export also
-checks itself: Penpot's import reads a zip with a manifest, and its pages must
-be the file's pages. Standard library only.
+checks itself: it must be a zip with a manifest (the form Penpot's import
+reads), and its pages must be the file's pages; a real import isn't tried.
+Standard library only.
 """
 import argparse, datetime, json, os, re, sys, tempfile, urllib.error, urllib.parse, urllib.request, zipfile
 
@@ -170,17 +171,24 @@ def download_export(token, file_id):
 
 
 def export_pages(path):
-    """The page names inside a .penpot export, or None if it holds none that can be read."""
+    """The page names inside a .penpot export. Raises PenpotError when it holds none that can be read."""
     names = []
     with zipfile.ZipFile(path) as z:
         files = z.namelist()
         if "manifest.json" not in files:
-            raise PenpotError("The export has no manifest, so Penpot couldn't import it.")
+            raise PenpotError("The export has no manifest, so Penpot couldn't import it, and it wasn't kept.")
         for entry in files:
             if re.fullmatch(r"files/[^/]+/pages/[^/]+\.json", entry):
-                page = json.loads(z.read(entry).decode("utf-8"))
+                try:
+                    page = json.loads(z.read(entry).decode("utf-8"))
+                except (ValueError, UnicodeDecodeError):
+                    raise PenpotError("One of the export's pages can't be read, so it wasn't kept.")
+                if not isinstance(page, dict):
+                    raise PenpotError("One of the export's pages can't be read, so it wasn't kept.")
                 names.append(page.get("name", ""))
-    return names or None
+    if not names:
+        raise PenpotError("No pages could be read in the export, so it wasn't kept.")
+    return names
 
 
 def make_export(out=None, file_id=None):
@@ -203,7 +211,7 @@ def make_export(out=None, file_id=None):
         if not zipfile.is_zipfile(temp):
             raise PenpotError("Penpot's export isn't a .penpot file, so it wasn't kept.")
         pages = export_pages(temp)
-        if pages is not None and sorted(pages) != sorted(info["pages"]):
+        if sorted(pages) != sorted(info["pages"]):
             raise PenpotError("The export's pages aren't the file's pages, so it wasn't kept: "
                               f"{', '.join(pages)} instead of {', '.join(info['pages'])}.")
         os.replace(temp, target)

@@ -11,8 +11,8 @@ checks:
   - with the token it writes exports/enamel-design-system-<VERSION>.penpot,
     a zip with a manifest that holds the file's pages, both when Penpot sends
     the file directly and when it sends an event stream with a link;
-  - an export whose pages differ from the file, or that isn't a zip, is not
-    kept, and nothing is left behind;
+  - an export whose pages differ from the file, that holds no readable pages,
+    or that isn't a zip, is not kept, and nothing is left behind;
   - the check flags a missing export and one older than the Penpot file, and
     passes a newer one;
   - the token appears in no output and no written file, nor in any tracked
@@ -213,6 +213,28 @@ class Tool(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("aren't the file's pages", said)
         self.assertEqual(self.written(), [])
+
+    def test_manifest_without_pages_is_not_kept(self):
+        self.penpot.export = penpot_zip([])
+        code, said = self.run_main(token=FAKE_KEY)
+        self.assertEqual(code, 1)
+        self.assertIn("No pages could be read", said)
+        self.assertNotIn("Pages:", said)
+        self.assertEqual(self.written(), [])
+
+    def test_unreadable_page_is_not_kept(self):
+        for bad in (b"{not json", b"\xff\xfe\x00broken", b"[]"):
+            with self.subTest(page=bad):
+                buf = io.BytesIO()
+                with zipfile.ZipFile(buf, "w") as z:
+                    z.writestr("manifest.json", "{}")
+                    z.writestr(f"files/{FILE_ID}/pages/p0.json", bad)
+                self.penpot.export = buf.getvalue()
+                code, said = self.run_main(token=FAKE_KEY)
+                self.assertEqual(code, 1)
+                self.assertIn("can't be read, so it wasn't kept", said)
+                self.assertNotIn("Traceback", said)
+                self.assertEqual(self.written(), [])
 
     def test_not_a_zip_is_not_kept(self):
         self.penpot.export = b"not a penpot file"
