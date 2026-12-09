@@ -297,4 +297,22 @@ python3 tools/penpot_export.py --check
 
 says whether the export for the current version is there and was made after the file last changed in Penpot. It flags a missing export, and one older than the file, which means the file changed after the export was made and the export should be made again.
 
-**The access token.** The tool signs in to Penpot with an access token (in Penpot: Your account, Access tokens), read from the environment variable `PENPOT_ACCESS_TOKEN`. The token is never kept in the repo, printed or written to a file; set it only in the terminal that runs the tool. When it is missing, the tool says so and stops without writing anything, and the check can still flag a missing export but can't tell whether one is up to date. If Penpot refuses the token, it has expired or been removed: make a new one. `PENPOT_URL` points the tool at another Penpot server than design.penpot.app.
+**The access token.** The tool signs in to Penpot with an access token, read from the environment variable `PENPOT_ACCESS_TOKEN`; "Set up the token" below says how to make and set it. When it is missing, the tool says so, says where to make one, and stops without writing anything; the check can still flag a missing export but can't tell whether one is up to date. If Penpot refuses the token, it has expired or been removed: make a new one. `PENPOT_URL` points the tool at another Penpot server than design.penpot.app.
+
+### Set up the token
+
+1. **Make the token** in Penpot › Your account › Integrations › Personal access tokens. Give it a name that says what it is for, such as "Enamel export", and copy it: Penpot shows it only once.
+2. **Set it for every new terminal.** On SteamOS the terminal (Konsole) runs bash, which reads the file `.bashrc` in the home folder each time a terminal opens. Add this line at the end of that file, with the token in place of the dots:
+
+   ```
+   export PENPOT_ACCESS_TOKEN="..."
+   ```
+
+   Then open a new terminal. `.bashrc` is in the home folder, outside the repo, and it stays there through SteamOS updates.
+3. **Or set it for one run only**, by putting it in front of the command. Nothing is kept once the command ends:
+
+   ```
+   PENPOT_ACCESS_TOKEN="..." python3 tools/penpot_export.py
+   ```
+
+**Keep the token private.** It signs in as the person who made it. It never goes in the repo (not in a file, a commit, an issue or a comment) and never in a chat, Claude Code's included: it is set in the terminal by hand. The tool never prints it or writes it anywhere. If a token is ever seen by someone else, remove it in the same place in Penpot and make a new one.

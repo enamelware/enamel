@@ -14,8 +14,9 @@ by hand.
 
 The file is chosen by its id (FILE_ID below, the one place it is kept), not by
 its name, so renaming it in Penpot changes nothing here. The tool signs in
-with a Penpot access token (Penpot: Your account, Access tokens), read from
-the environment variable PENPOT_ACCESS_TOKEN. The token is never kept in the
+with a Penpot access token, read from the environment variable
+PENPOT_ACCESS_TOKEN; TOKEN_PLACE below says where in Penpot to make one, and
+docs/penpot.md, "Set up the token", how to set it. The token is never kept in the
 repo, never printed and never written anywhere: without it the tool says so
 and stops, having written nothing. PENPOT_URL picks another Penpot server than
 design.penpot.app.
@@ -41,8 +42,9 @@ URL_VAR = "PENPOT_URL"
 DEFAULT_URL = "https://design.penpot.app"
 TIMEOUT = 120
 
-NO_TOKEN = (f"No Penpot access token: {TOKEN_VAR} is not set. Make one in Penpot (Your account, "
-            f"Access tokens) and set it in this terminal only, then run this again. Nothing was written.")
+TOKEN_PLACE = "Penpot › Your account › Integrations › Personal access tokens"
+NO_TOKEN = (f"No Penpot access token: {TOKEN_VAR} is not set. Make one in {TOKEN_PLACE}, "
+            f"set it as docs/penpot.md \"Set up the token\" says, then run this again. Nothing was written.")
 NO_FILE_ID = ("The id of the \"Enamel - Design System\" file isn't filled in yet: set FILE_ID in "
               "tools/penpot_export.py. Nothing was written.")
 
@@ -91,7 +93,8 @@ def _request(url, token, body=None, accept="application/json"):
         except (ValueError, AttributeError):
             pass
         if e.code in (401, 403):
-            raise PenpotError(f"Penpot refused the access token ({e.code}). Make a new one and try again.")
+            raise PenpotError(f"Penpot refused the access token ({e.code}). Make a new one in {TOKEN_PLACE} "
+                              "and try again.")
         raise PenpotError(_hide(f"Penpot answered {e.code}" + (f" ({detail})" if detail else "") + ".", token))
     except (urllib.error.URLError, OSError) as e:
         reason = getattr(e, "reason", e)
@@ -230,7 +233,8 @@ def check(out=None, file_id=None):
         return 1, f"Missing: no Penpot export for {ver} ({rel}). Make it with python3 tools/penpot_export.py."
     token = _token()
     if not token:
-        return 2, f"{rel} is there, but whether it is up to date can't be told: {TOKEN_VAR} is not set."
+        return 2, (f"{rel} is there, but whether it is up to date can't be told: {TOKEN_VAR} is not set. "
+                   f"Make a token in {TOKEN_PLACE}.")
     file_id = FILE_ID if file_id is None else file_id
     if not file_id:
         return 2, NO_FILE_ID.replace(" Nothing was written.", "")

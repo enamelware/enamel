@@ -4,8 +4,9 @@
 a small stand-in for Penpot's API on this machine (nothing leaves it) and
 checks:
 
-  - without the token it stops with its plain message and writes nothing,
-    both for the export and for the check's freshness part;
+  - without the token it stops with its plain message, which says where in
+    Penpot to make one, and writes nothing, both for the export and for the
+    check's freshness part;
   - every test writes only to a temporary folder, never to the repo's
     exports folder (--out picks the folder from the command line);
   - with the token it writes exports/enamel-design-system-<VERSION>.penpot,
@@ -18,7 +19,10 @@ checks:
     passes a newer one;
   - the token appears in no output and no written file, nor in any tracked
     file; the file id is kept in one place and the exports folder is ignored;
-  - the docs describe the tool, the check and the hand attachment.
+  - the docs describe the tool, the check and the hand attachment, and say
+    how to set up the token (made where the tool's message says; set for every
+    new terminal on SteamOS, or for one run; never in the repo or a chat).
+    The docs' examples hold only a "..." placeholder for the token.
 
     scripts/test.sh unit tests.test_penpot_export
 """
@@ -166,6 +170,7 @@ class Tool(unittest.TestCase):
         code, said = self.run_main()
         self.assertEqual(code, 1)
         self.assertIn(f"{pe.TOKEN_VAR} is not set", said)
+        self.assertIn("Penpot › Your account › Integrations › Personal access tokens", said)
         self.assertIn("Nothing was written", said)
         self.assertEqual(self.written(), [])
         self.assertEqual(self.penpot.seen, [], "nothing should be sent without a token")
@@ -176,6 +181,7 @@ class Tool(unittest.TestCase):
                              capture_output=True, text=True, env=env, cwd=os.path.dirname(self.out))
         self.assertEqual(run.returncode, 1)
         self.assertIn(f"{pe.TOKEN_VAR} is not set", run.stderr)
+        self.assertIn("Penpot › Your account › Integrations › Personal access tokens", run.stderr)
         self.assertEqual(self.written(), [])
 
     def test_out_folder_from_the_command_line(self):
@@ -304,6 +310,7 @@ class Tool(unittest.TestCase):
         code, said = self.run_main("--check")
         self.assertEqual(code, 2)
         self.assertIn(f"{pe.TOKEN_VAR} is not set", said)
+        self.assertIn(pe.TOKEN_PLACE, said)
 
     def assert_token_hidden(self, said):
         self.assertNotIn(FAKE_KEY, said)
@@ -329,7 +336,8 @@ class Repo(unittest.TestCase):
             except (UnicodeDecodeError, FileNotFoundError, IsADirectoryError):
                 continue
             self.assertNotIn(FAKE_KEY, text, rel)
-            self.assertNotRegex(text, r"PENPOT_ACCESS_TOKEN\s*=\s*\S", rel)
+            # Only the docs' placeholder, "...", may follow the variable's name.
+            self.assertNotRegex(text, r'PENPOT_ACCESS_TOKEN\s*=\s*(?!"\.\.\."(?:\s|$))\S', rel)
 
     def test_file_id_lives_in_one_place(self):
         source = read("tools", "penpot_export.py")
@@ -348,6 +356,19 @@ class Repo(unittest.TestCase):
         built = read("docs", "how-this-repo-is-built.md")
         self.assertIn("tools/penpot_export.py", built)
         self.assertIn("--check", built)
+
+    def test_docs_say_how_to_set_up_the_token(self):
+        self.assertIn('docs/penpot.md "Set up the token"', pe.NO_TOKEN)
+        section = read("docs", "penpot.md").split("### Set up the token\n", 1)[1].split("\n#", 1)[0]
+        self.assertIn(pe.TOKEN_PLACE, section)
+        self.assertIn("SteamOS", section)
+        self.assertIn("`.bashrc` in the home folder", section)
+        self.assertIn('export PENPOT_ACCESS_TOKEN="..."', section)
+        self.assertIn("every new terminal", section)
+        self.assertIn('PENPOT_ACCESS_TOKEN="..." python3 tools/penpot_export.py', section)
+        self.assertIn("one run only", section)
+        self.assertIn("never goes in the repo", section)
+        self.assertIn("never in a chat", section)
 
 
 if __name__ == "__main__":
