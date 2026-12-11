@@ -8,8 +8,8 @@
   top of DECISIONS.md says what Kettle is; tools/serve.py and the README give
   the reason (a sandboxed Firefox, for example a Flatpak install) instead of
   describing one machine;
-- the renamed CLAUDE.md sections ("How the work is done", "Reports to the
-  designer") are what every workflow file and script points to, so no
+- the renamed CLAUDE.md sections ("Workflow in this repo", "Reports to the
+  designer") are what the docs and the checks script point to, so no
   instruction points to a section that is gone;
 - every release and decision keeps its version and date: each CHANGELOG
   heading and each DECISIONS.md date from the v0.13.0 tag is still there, in
@@ -87,24 +87,19 @@ class AddedScope(unittest.TestCase):
         self.assertRegex(intro, r"(?i)\bapps\b")
 
 
-WORKFLOW = [os.path.join(".claude", d, name)
-            for d in ("commands", "agents") if os.path.isdir(os.path.join(ROOT, ".claude", d))
-            for name in sorted(os.listdir(os.path.join(ROOT, ".claude", d))) if name.endswith(".md")]
-POINTING = WORKFLOW + ["CLAUDE.md", "README.md", "docs/how-this-repo-is-built.md",
-                       "scripts/board.sh", "scripts/test.sh"]
+POINTING = ["CLAUDE.md", "README.md", "docs/how-this-repo-is-built.md", "scripts/test.sh"]
 
 
 class SectionNames(unittest.TestCase):
     def test_claude_md_has_the_new_sections(self):
         headings = re.findall(r"^## (.+)$", read("CLAUDE.md"), re.M)
-        for name in ("Who uses this", "How the work is done", "Hard rules", "Public writing",
+        for name in ("Who uses this", "Workflow in this repo", "Hard rules", "Public writing",
                      "Reports to the designer"):
             self.assertIn(name, headings)
         self.assertNotIn("How we work", headings)
         self.assertNotIn("How to talk to me", headings)
 
     def test_nothing_points_to_an_old_section_name(self):
-        self.assertGreaterEqual(len(WORKFLOW), 6)
         for rel in POINTING:
             with self.subTest(rel=rel):
                 text = read(rel)
@@ -114,19 +109,17 @@ class SectionNames(unittest.TestCase):
     def test_every_quoted_claude_md_section_exists(self):
         """A section named next to CLAUDE.md (CLAUDE.md "X", or CLAUDE.md (..., "X", ...)) is a heading there."""
         headings = set(re.findall(r"^## (.+)$", read("CLAUDE.md"), re.M))
-        # Bullet names inside "How the work is done" that the workflow also quotes.
+        # Bullet names inside "Workflow in this repo" that the workflow also quotes.
         headings |= set(re.findall(r"^- \*\*(.+?)\.?\*\*", read("CLAUDE.md"), re.M))
         checked = 0
         for rel in POINTING:
             for line in read(rel).splitlines():
                 for m in re.finditer(r"CLAUDE\.md[^.\n]{0,160}", line):
                     for name in re.findall(r'"([A-Z][A-Za-z ,\']{3,40})"', m.group(0)):
-                        if name in ("Gaps found by the apps",) or name.startswith("Decided"):
-                            continue
                         checked += 1
                         with self.subTest(rel=rel, name=name):
                             self.assertIn(name, headings, f"{rel} points to a CLAUDE.md section that isn't there")
-        self.assertGreater(checked, 5)
+        self.assertGreater(checked, 0)
 
 
 class History(unittest.TestCase):

@@ -1,0 +1,81 @@
+{
+  "name": "Enamel",
+  "repo": "enamelware/enamel",
+  "board": {
+    "owner": "enamelware",
+    "projectNumber": 1,
+    "projectId": "PVT_kwHOE_uqXM4BlN30",
+    "projectUrl": "https://github.com/users/enamelware/projects/1",
+    "statusFieldId": "PVTSSF_lAHOE_uqXM4BlN30zhj7lIo",
+    "statusOptions": {
+      "Drafted": "25f1359e",
+      "Ready for dev": "9d33cf13",
+      "Building": "2f6cc339",
+      "More to do": "69813a3e",
+      "Ready for testing": "d5d91dee",
+      "Done": "56b81ba4"
+    }
+  },
+  "decisionLog": "DECISIONS.md",
+  "research": {
+    "sites": ["design.penpot.app", "help.penpot.app", "github.com", "raw.githubusercontent.com"]
+  },
+  "agents": {
+    "builder": {
+      "writes": ["."]
+    },
+    "finisher": {
+      "writes": ["docs", "README.md", "CHANGELOG.md", "DECISIONS.md", "DESIGN.md", "MIGRATION.md"]
+    },
+    "reviewer": {
+      "reads": ["DESIGN.md", "CHANGELOG.md"],
+      "writes": ["tests", "tools", "scripts", "README.md", "CHANGELOG.md", "DECISIONS.md", "DESIGN.md"]
+    },
+    "test-checker": {
+      "reads": ["DESIGN.md"],
+      "writes": ["tests"]
+    },
+    "test-writer": {
+      "reads": ["DESIGN.md"],
+      "writes": ["tests", "README.md", "DESIGN.md"]
+    },
+    "refactor-scout": {
+      "reads": ["DESIGN.md", "DECISIONS.md"],
+      "code": ["tokens", "components", "tools", "scripts"]
+    }
+  },
+  "releases": {
+    "by": "merge-step",
+    "versionFile": "VERSION",
+    "changelog": "CHANGELOG.md",
+    "tagMessage": "Enamel {version}, {date}",
+    "bumpWhen": "apps would notice the change: any token, component, rule or script change",
+    "afterRelease": "",
+    "afterReleaseNote": "Empty for now. Enamel will add a command, as its own issue, that runs tools/penpot_export.py and attaches the export to the GitHub release."
+  },
+  "otherRepo": {
+    "name": "Kettle Video",
+    "repo": "enamelware/kettle-video",
+    "folder": "kettle-video",
+    "role": "downstream",
+    "draftBringIn": false
+  },
+  "designSystem": {
+    "name": "Enamel",
+    "repo": "enamelware/enamel"
+  },
+  "design": {
+    "penpotFile": "Enamel - Explorations"
+  },
+  "tryBranch": {
+    "how": "the Enamel style guide launcher's \"Try a branch\", pick {branch}, then \"Back to main\" when you're done",
+    "commandsIn": "the folder \"enamel-try-branch\", next to this repo's folder: the launcher's copy of the branch",
+    "pullRequestLine": "Try it in the style guide launcher's \"Try a branch\": {branch}. It merges into main once its card is in Done."
+  },
+  "testingComment": {
+    "extra": []
+  },
+  "tidy": {
+    "smokeCheck": "see every page of the style guide as before"
+  }
+}

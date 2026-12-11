@@ -9,7 +9,7 @@ that ordinary Enamel text and the public repo's own address pass, see that
 the few explained exceptions hold only for the exact lines their reason
 covers (#24 narrowed them), see that every finding fails now that the
 rewrite in the project voice (#24) has cleared the old text, and see that
-CLAUDE.md, the reviewer, /draft and the README carry the rule. Planted
+CLAUDE.md and the README carry the rule. Planted
 values are built from parts, so this file passes the check itself.
 
     scripts/test.sh unit tests.test_public_text
@@ -49,6 +49,7 @@ NOT_FINDINGS = [
     '"repo": "' + rc.ACCOUNT + '/enamel"',
     '"repo": "' + rc.ACCOUNT + '/handbook"',                       # the public handbook (#28)
     "https://github.com/" + rc.ACCOUNT + "/handbook",
+    "https://github.com/" + rc.ACCOUNT + "/kettle-" + "video",         # public too (#66)
     '"' + "own" + 'er": "' + rc.ACCOUNT + '"',                       # a settings key, not the wording
     "Kettle Video copies Enamel's files into its vendor/enamel/ folder.",
     "The designer chose coral; Enamel uses it as the default accent.",
@@ -67,7 +68,7 @@ def planted_findings(rel, line):
 class Planted(unittest.TestCase):
     def test_each_kind_is_caught(self):
         for what, line in PLANTED:
-            for rel in ("README.md", "docs/how-this-repo-is-built.md", "CLAUDE.md", ".claude/commands/next.md"):
+            for rel in ("README.md", "docs/how-this-repo-is-built.md", "CLAUDE.md", ".claude/example.md"):
                 with self.subTest(rel=rel, line=line):
                     found = planted_findings(rel, line)
                     self.assertTrue(any(f.startswith(f"{rel} line 2: {what} (") for f in found),
@@ -90,12 +91,13 @@ class Planted(unittest.TestCase):
 
 
 SETTINGS = {"permissions": {
-    "allow": ["Read(./**)", "Bash(git log *)"],
+    "allow": ["Read(./**)", "Read(" + HOME + ".claude/plugins/**)", "Bash(git log *)"],
     "deny": ["Bash(sudo *)", "Read(" + HOME + ".ssh/**)", "Edit(" + HOME + ".ssh/**)", "Read(" + HOME + ".config/gh/**)",
              "Read(" + HOME + ".claude/.credentials.json)", "Read(" + HOME + ".git-credentials)",
              "Read(" + HOME + ".netrc)", "Read(" + HOME + ".gnupg/**)"]}}
-BOARD = {"owner": rc.ACCOUNT, "repo": rc.ACCOUNT + "/enamel", "projectNumber": 1,
-         "projectUrl": "https://github.com/" + "users/" + rc.ACCOUNT + "/projects/1"}
+BOARD = {"repo": rc.ACCOUNT + "/enamel", "board": {
+    "owner": rc.ACCOUNT, "projectNumber": 1,
+    "projectUrl": "https://github.com/" + "users/" + rc.ACCOUNT + "/projects/1"}}
 
 
 def json_findings(rel, data):
@@ -107,29 +109,32 @@ def json_findings(rel, data):
 class Exceptions(unittest.TestCase):
     def test_each_exception_says_why(self):
         self.assertEqual(set(rc.PUBLIC_TEXT_ALLOWED), {(".claude/settings.json", rc.HOME_PATH),
-                                                     (".claude/board.json", rc.BOARD_LINK)})
+                                                     (".claude/enamelware.json", rc.BOARD_LINK)})
         for key, (why, lines) in rc.PUBLIC_TEXT_ALLOWED.items():
             with self.subTest(key=key):
                 self.assertGreater(len(why), 40, "each exception says why it is needed")
                 self.assertTrue(callable(lines))
 
-    def test_the_secret_folder_deny_rules_pass(self):
+    def test_the_secret_folder_and_plugin_rules_pass(self):
         self.assertEqual(json_findings(".claude/settings.json", SETTINGS), [])
 
     def test_the_board_address_passes(self):
-        self.assertEqual(json_findings(".claude/board.json", BOARD), [])
+        self.assertEqual(json_findings(".claude/enamelware.json", BOARD), [])
 
     def test_the_same_text_elsewhere_is_caught(self):
-        for rel in ("README.md", ".claude/commands/next.md", ".claude/board.json", "docs/how-this-repo-is-built.md"):
+        for rel in ("README.md", ".claude/example.md", ".claude/enamelware.json", "docs/how-this-repo-is-built.md"):
             with self.subTest(rel=rel):
-                self.assertEqual(len(json_findings(rel, SETTINGS)), 7, "every deny rule is a home folder path")
+                self.assertEqual(len(json_findings(rel, SETTINGS)), 8, "every one of those rules is a home folder path")
         self.assertEqual(len(json_findings(".claude/settings.json", BOARD)), 1)
 
     def test_other_home_folder_paths_in_the_settings_are_caught(self):
-        """#24: the settings exception covers only the deny rules for the secret folders."""
+        """#24: the settings exception covers only the deny rules for the secret folders
+        (and, since #66, the allow rule for the plugin folder)."""
         for where, rule in (("allow", "Read(" + HOME + "Videos/**)"),
                             ("deny", "Read(" + HOME + "Development/example-app/**)"),
                             ("ask", "Edit(" + HOME + ".ssh/**)"),
+                            ("ask", "Read(" + HOME + ".claude/plugins/**)"),
+                            ("allow", "Read(" + HOME + ".claude/**)"),
                             ("deny", "Bash(cat " + HOME + ".ssh/id_rsa)")):
             with self.subTest(where=where, rule=rule):
                 data = json.loads(json.dumps(SETTINGS))
@@ -139,11 +144,11 @@ class Exceptions(unittest.TestCase):
                 self.assertIn(rc.HOME_PATH, found[0])
         with Folder() as d:
             d.write(".claude/settings.json", json.dumps(SETTINGS, indent=2) + "\n// see " + HOME + "notes.md\n")
-            self.assertEqual(len(rc.public_text(d.root)[0]), 8, "a file that isn't valid settings allows nothing")
+            self.assertEqual(len(rc.public_text(d.root)[0]), 9, "a file that isn't valid settings allows nothing")
 
     def test_other_board_links_in_the_board_settings_are_caught(self):
         data = dict(BOARD, notes="https://github.com/" + "users/" + rc.ACCOUNT + "/projects/2")
-        found = json_findings(".claude/board.json", data)
+        found = json_findings(".claude/enamelware.json", data)
         self.assertEqual(len(found), 1, found)
         self.assertIn(rc.BOARD_LINK, found[0])
 
@@ -187,7 +192,7 @@ class TheRepo(unittest.TestCase):
 
     def test_it_reads_claude_md_and_the_workflow_files(self):
         files = set(rc.published_files())
-        for rel in ("CLAUDE.md", ".claude/commands/next.md", ".claude/agents/reviewer.md", ".claude/settings.json",
+        for rel in ("CLAUDE.md", ".claude/enamelware.json", ".claude/settings.json",
                     "README.md", "docs/how-this-repo-is-built.md", "DECISIONS.md", "CHANGELOG.md"):
             self.assertIn(rel, files)
 
@@ -238,32 +243,10 @@ class TheRule(unittest.TestCase):
         self.assertTrue(rule, "CLAUDE.md has no \"Public writing\" section")
         for words in ('"Enamel uses…"', '"Chosen because…"', '"I", "we", "you"', "Steam Deck (SteamOS)",
                       "Retroid Pocket Nova (Armada)", "Example content is always invented",
-                      "the headings in `.claude/commands/draft.md` (step 4)",
+                      "/enamelware:draft's headings",
                       "Testing comments and reports", "Past commits are never rewritten",
                       "docs/how-this-repo-is-built.md", "tools/release_check.py", "The reviewer checks every change"):
             self.assertIn(words, rule)
-
-    def test_the_issue_headings_are_in_the_draft_command(self):
-        """#30, #34: the issue headings live in the draft command, which writes them; CLAUDE.md points there."""
-        draft = read(".claude/commands/draft.md")
-        step4 = draft[draft.index("4. **Write each issue**"):draft.index("5. **Create and place**")]
-        for heading in ("Problem", "Why it matters", "Proposal", "Watch for", "Done when",
-                        "Checked automatically by Claude Code", "Manual checks on the reference devices"):
-            with self.subTest(heading=heading):
-                self.assertIn(f"**{heading}**", step4)
-        self.assertIn("**Watch for** (part of the proposal)", step4)
-
-    def test_the_reviewer_points_to_it(self):
-        text = read(".claude/agents/reviewer.md")
-        self.assertIn('**Public writing.**', text)
-        self.assertIn('`CLAUDE.md` "Public writing"', text)
-
-    def test_draft_writes_public_tickets(self):
-        text = read(".claude/commands/draft.md")
-        self.assertIn('CLAUDE.md "Public writing"', text)
-        for heading in ("**Problem**", "**Why it matters**", "**Proposal**", "**Done when**",
-                        "**Manual checks on the reference devices**"):
-            self.assertIn(heading, text)
 
     def test_the_readme_links_the_page(self):
         self.assertIn("(docs/how-this-repo-is-built.md)", read("README.md"))
@@ -271,8 +254,8 @@ class TheRule(unittest.TestCase):
     def test_the_page_explains_the_workflow(self):
         page = read("docs/how-this-repo-is-built.md")
         for words in ("Claude Code", "designer", "The board itself is private", "**Drafted**", "**Ready for dev**",
-                      "**Building**", "**More to do**", "**Ready for testing**", "**Done**", "**/draft**",
-                      "**/next**", "**/tidy**", "**reviewer**", "**test-checker**", "**test-writer**",
+                      "**Building**", "**More to do**", "**Ready for testing**", "**Done**", "**/enamelware:draft**",
+                      "**/enamelware:next**", "**/enamelware:tidy**", "**builder**", "**fixer**", "**finisher**", "**reviewer**", "**test-checker**", "**test-writer**",
                       "**refactor-scout**", "| S |", "| M |", "| L |", "DECISIONS.md"):
             self.assertIn(words, page)
 
@@ -281,7 +264,8 @@ class TheRule(unittest.TestCase):
         for link in re.findall(r"\]\(([^)]+)\)", page):
             with self.subTest(link=link):
                 if link.startswith("http"):
-                    self.assertTrue(link.startswith("https://www.anthropic.com/"), link)
+                    self.assertTrue(link.startswith(("https://www.anthropic.com/",
+                                                     "https://github.com/" + rc.ACCOUNT + "/handbook")), link)
                 else:
                     self.assertTrue(os.path.exists(os.path.normpath(os.path.join(ROOT, "docs", link))), link)
 

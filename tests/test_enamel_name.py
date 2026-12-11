@@ -206,7 +206,7 @@ class Clone(unittest.TestCase):
             self.assertRegex(url, r"enamelware/enamel(?:\.git)?/?$", url)
 
     def test_the_board_settings_use_the_new_repo(self):
-        self.assertIn('"repo": "enamelware/enamel"', read(".claude", "board.json"))
+        self.assertIn('"repo": "enamelware/enamel"', read(".claude", "enamelware.json"))
 
 
 DESKTOP = os.path.join(os.path.expanduser("~"), "Desktop")

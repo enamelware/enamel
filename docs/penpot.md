@@ -57,7 +57,7 @@ Each of these is marked on its board with a "Differs from code" tag.
 **Everywhere**
 
 - **The font.** Penpot cannot load the system font, so `en-font` is "Noto Sans" in Penpot, which is what system-ui shows on SteamOS. In the code it is `system-ui, sans-serif`, and other devices show their own system font.
-- **Font weights** (400, 700 and 800) are set raw on each text, because Enamel has no weight tokens. They are proposed on the gaps issue (#7); the next update of the file binds them.
+- **Font weights** (400, 700 and 800) are set raw on each text, because Enamel has no weight tokens. They are proposed in #68; the next update of the file binds them.
 - **Sizes are px** at a 100% root size. In the code most are rem, and some grow a little with the screen (`clamp()`). The token tables below say which.
 - **Focused faces are drawn in place.** In the code they rise by `--en-c-rise` (4px) as focus arrives.
 - **Two layers for one face.** A Penpot shape takes one shadow token, while the code puts the satin edge and the soft shadow on one element. A raised face in Penpot carries `en-c-satin-shadow` and holds a "Satin" layer with `en-satin-edge`.
@@ -74,7 +74,7 @@ Each of these is marked on its board with a "Differs from code" tag.
 
 **Components**
 
-- Hint bar and Numbered steps: glyph letters and step numbers use a line height of 1, set raw, because Enamel has no token for it (also proposed on #7).
+- Hint bar and Numbered steps: glyph letters and step numbers use a line height of 1, set raw, because Enamel has no token for it (also proposed in #68).
 - Tile: widths are the code's widest (`en-c-tile-width`, `en-c-tile-large-max`); in the code a tile is a share of its shelf, between limits. A focused tile does not grow to `--en-focus-scale` and has no soft glow, since Penpot cannot scale a variant or bind a shadow's colour to `en-accent-glow`. The ring's corner, 16px, is set raw: it is `en-radius-face` plus the ring's offset and width.
 - Progress: the fill's cream speckle (`--en-speckle-fill`) is not drawn.
 - Side menu: the current item's glow is flat `en-accent-glow`; in the code it fades to transparent.

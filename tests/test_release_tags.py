@@ -8,16 +8,15 @@ changelog version from 0.11.1 up to the one before the current version must
 have a tag, and no older version has one. Each tag is annotated, carries the
 version and its changelog date, and the files at the tag show that version;
 every tag has a changelog entry. Also checks that every changelog entry says
-who should adopt it and when, that the /next release steps say a version is
-released only when its entry is written and its tag is pushed (one plain push
-per tag, never forced) and CLAUDE.md points to them (#34), and that the README
-has the section for apps.
+who should adopt it and when, that CLAUDE.md and the workflow settings say how
+a release happens (the steps themselves are the handbook plugin's, #66), and
+that the README has the section for apps.
 
 Reads the local git history only; never pushes or fetches.
 
     scripts/test.sh unit tests.test_release_tags
 """
-import os, re, shutil, subprocess, unittest
+import json, os, re, shutil, subprocess, unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -110,43 +109,23 @@ class ChangelogSaysWhoAdopts(unittest.TestCase):
 
 
 class ReleaseRules(unittest.TestCase):
-    def test_claude_md_points_to_the_release_steps(self):
-        """#34: CLAUDE.md keeps the version-bump line; the release rules live in next.md."""
+    def test_claude_md_says_when_a_release_happens(self):
+        """CLAUDE.md keeps the version-bump line; the release steps are the handbook plugin's (#66)."""
         text = read("CLAUDE.md")
-        line = next(l for l in text.splitlines() if "Every change apps would notice bumps `VERSION`" in l)
+        line = next(l for l in text.splitlines() if l.startswith("- **Releases**"))
+        self.assertIn("every change apps would notice bumps `VERSION`", line)
         self.assertIn("plain-language `CHANGELOG.md` entry", line)
         self.assertIn("what apps must change for any rename or removal", line)
-        # #41: a version is tagged only by the merge step, in step 0.
-        self.assertIn("Releasing and tagging: `.claude/commands/next.md`, step 6 and the merge step (step 0).", line)
+        # #41: a version is tagged only by the merge step, after the full check.
+        self.assertIn("in the merge step of the issue that finishes a version, after the full check", line)
 
-    def test_next_md_holds_the_rules_moved_from_claude_md(self):
-        text = read(".claude", "commands", "next.md")
-        self.assertIn("A version counts as released only when its `CHANGELOG.md` entry is written", text)
-        self.assertIn("its tag is pushed", text)
-        self.assertIn("annotated tag named `v` plus the version", text)
-        self.assertIn("Work on a branch or on `main` never counts", text)  # #41
-        self.assertIn("Never tag from a branch.", text)
-        self.assertIn("One push per tag, never forced; a pushed tag is never moved or deleted", text)
-        self.assertIn("Apps record a version and compare their copy with the files at its tag.", text)
-
-    def test_next_md_release_steps(self):
-        text = read(".claude", "commands", "next.md")
-        self.assertIn("**Released means tagged.**", text)
-        self.assertIn("only when its `CHANGELOG.md` entry is written and its tag is pushed", text)
-        self.assertIn("says which apps should adopt it and when", text)
-        # #41: the tag is made by the merge step, after the pull request is merged and the
-        # pre-release check passes on main, and before clean-up; never from a build's step 9.
-        merge = text[text.index("### Merge step"):text.index("### Resume")]
-        self.assertIn("**Release**", merge)
-        self.assertIn("git tag -a v<version>", merge)
-        self.assertIn("one plain `git push origin v<version>`", merge)
-        self.assertIn("never forced", merge)
-        self.assertNotRegex(text, r"push[^\n]*(--force|-f\b)[^\n]*tag")
-        self.assertLess(merge.index("scripts/board.sh pr-merge"), merge.index("**Release**"))
-        self.assertLess(merge.index("pre-release check"), merge.index("git tag -a v<version>"))
-        self.assertLess(merge.index("**Release**"), merge.index("**Clean-up:** `scripts/branch-done.sh"))
-        step9 = text[text.index("9. **Open the pull request**"):text.index("10. **Move to Ready for testing**")]
-        self.assertNotIn("git tag", step9)
+    def test_the_settings_release_from_the_merge_step(self):
+        releases = json.loads(read(".claude", "enamelware.json"))["releases"]
+        self.assertEqual(releases["by"], "merge-step")
+        self.assertEqual(releases["versionFile"], "VERSION")
+        self.assertEqual(releases["changelog"], "CHANGELOG.md")
+        self.assertIn("{version}", releases["tagMessage"])
+        self.assertIn("{date}", releases["tagMessage"])
 
 
 class ReadmeForApps(unittest.TestCase):

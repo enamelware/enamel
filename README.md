@@ -45,7 +45,7 @@ Token names are version 0 and may change until Kettle Video ships, so an app che
 - Apps update by re-running their own sync script after a new VERSION here. Nothing in this repo reaches into an app.
 - Nothing in this repo edits an app's files.
 - Renaming or removing a token, a component class or a state attribute breaks apps, so what would break is reported before any such change is made.
-- Gaps found while building an app are fixed here, then the app re-syncs. Apps never style around a missing part: they add the gap to the standing issue "Gaps found by the apps" (#7, label `gaps`).
+- Gaps found while building an app are fixed here, then the app re-syncs. Apps never style around a missing part: they file the gap as its own issue here, labelled `gap`.
 
 ## Style guide
 
