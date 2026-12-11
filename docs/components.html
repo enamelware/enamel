@@ -12,6 +12,32 @@
 html { background: var(--en-surface-page); }
 body { margin: 0; background: var(--en-surface-page); color: var(--en-text);
   font-family: var(--en-font); font-size: var(--en-text-body); line-height: var(--en-line-height); }
+:root[data-en-look="baseline"] .site-looks [data-en-look="enamel"] {
+  --en-radius-face: 8px;
+  --en-radius-panel: 12px;
+  --en-satin-light: linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0) 60%);
+  --en-satin-edge: inset 0 0 0 1px rgba(255, 255, 255, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 1px 0 #05080B;
+  --en-satin-shadow: 0 4px 8px rgba(0, 0, 0, 0.22);
+  --en-lift-shadow: 0 12px 16px rgba(0, 0, 0, 0.32);
+  --en-press-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+  --en-sunken: inset 0 1px 4px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --en-focus-underside: 4px;
+  --en-focus-rise: var(--en-lift);
+  --en-focus-glow: 100%;
+  --en-speckle-fill: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='32'%3E%3Cg fill='none' stroke='%23F2EBDA' stroke-linecap='round'%3E%3Cpath stroke-width='1' stroke-opacity='0.9' d='M46.4 21.2h0M85.6 6.3h0M125.3 15.8h0M122.8 14.7h0M67.7 8.1h0M177.1 10.4h0M172.8 25.2h0M221.7 30.2h0M60.0 7.6h0M188.1 18.4h0M51.7 21.7h0M223.6 26.7h0M55.3 9.6h0M1.7 31.2h0M1.7 -0.8h0M56.4 23.3h0M137.7 19.0h0M134.8 26.4h0M153.6 9.7h0M29.4 15.3h0M236.3 4.6h0M175.1 20.2h0M41.0 6.6h0M175.7 14.0h0M104.2 15.4h0M25.9 22.5h0M150.6 17.1h0M86.9 26.0h0M210.9 17.4h0M22.7 4.7h0M39.0 2.5h0M166.0 17.4h0M52.2 29.1h0M161.2 25.3h0M209.4 21.8h0M134.9 31.5h0M134.9 -0.5h0M34.0 22.1h0M226.4 15.3h0M209.2 5.8h0M106.6 8.7h0M101.6 22.5h0M36.7 10.8h0M216.6 9.6h0M32.3 31.8h0M32.3 -0.2h0M138.5 0.6h0M138.5 32.6h0'/%3E%3Cpath stroke-width='1.5' stroke-opacity='0.9' d='M146.3 4.7h0M41.7 23.6h0M167.0 13.6h0M131.7 17.9h0M117.5 3.2h0M196.8 24.7h0M108.0 12.9h0M156.3 15.1h0M106.3 28.0h0M231.7 4.8h0M44.1 25.1h0M245.2 23.4h0M76.0 1.9h0M211.8 29.8h0M194.2 23.6h0M249.0 16.8h0M238.1 8.4h0M19.6 26.9h0M178.9 25.5h0M33.4 9.6h0M150.3 2.1h0M84.1 19.3h0M239.8 23.0h0M101.5 13.1h0M131.3 23.7h0M254.9 0.4h0M254.9 32.4h0M-1.1 0.4h0M-1.1 32.4h0'/%3E%3Cpath stroke-width='2' stroke-opacity='0.9' d='M236.9 25.7h0M11.7 8.2h0M70.0 6.9h0M41.6 4.4h0M173.0 14.0h0M27.4 27.0h0M213.8 8.3h0M212.4 24.8h0'/%3E%3C/g%3E%3C/svg%3E");
+  --en-speckle-page: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='640'%3E%3Cg fill='none' stroke='%23F2EBDA' stroke-linecap='round'%3E%3Cpath stroke-width='1' stroke-opacity='0.06' d='M92.3 431.6h0M395.8 78.1h0M324.0 157.9h0M23.5 76.7h0M416.6 86.2h0M71.1 116.8h0M260.2 303.4h0M417.2 486.3h0M76.7 213.2h0M500.8 38.4h0M19.5 396.0h0M568.5 504.9h0M323.4 360.5h0M274.3 192.9h0M51.3 231.3h0M140.9 222.6h0M513.5 448.5h0M151.8 621.5h0M20.6 443.2h0M429.5 584.6h0M254.1 135.3h0M240.0 197.9h0M203.4 308.6h0M574.2 575.3h0M351.0 187.0h0M462.2 624.2h0M172.3 64.1h0M307.7 622.7h0M452.1 223.6h0M199.2 469.7h0M126.5 554.1h0M21.4 416.4h0M477.3 403.7h0M571.1 49.3h0M568.1 41.4h0M559.2 538.9h0M43.7 600.7h0M302.3 266.0h0M345.3 48.0h0M583.0 519.2h0M533.6 29.3h0M178.6 338.8h0M255.9 215.6h0M372.7 260.9h0M148.7 66.5h0M150.1 427.2h0M188.2 603.9h0M226.0 562.7h0M385.3 224.1h0M475.7 219.1h0M177.5 540.8h0M25.1 605.3h0M311.3 331.8h0M416.4 326.6h0M17.0 104.6h0M552.7 347.0h0M494.8 606.6h0M226.1 338.2h0M368.0 478.8h0M9.0 519.5h0M317.6 290.8h0M65.5 411.1h0M35.8 245.5h0M111.0 265.2h0M268.6 0.5h0M268.6 640.5h0M217.4 388.5h0M548.6 322.2h0M459.7 255.7h0M370.8 62.1h0M55.1 604.8h0'/%3E%3Cpath stroke-width='1.5' stroke-opacity='0.08' d='M334.7 114.8h0M374.3 177.4h0M608.7 578.3h0M469.7 218.7h0M542.7 218.2h0M30.9 407.8h0M399.5 564.4h0M288.7 268.4h0M444.7 355.9h0M154.1 166.8h0M346.8 183.8h0M57.3 310.5h0M306.6 110.7h0M512.6 391.1h0M358.7 581.3h0M551.6 428.8h0M65.2 247.5h0M245.5 380.1h0M231.8 584.0h0M280.7 273.5h0M181.3 324.4h0M497.0 490.4h0M270.3 604.0h0M200.6 585.9h0M202.8 423.4h0M117.9 89.8h0M414.7 248.2h0M578.2 353.6h0M575.5 189.1h0M453.9 204.0h0M348.8 6.8h0M138.1 364.3h0M366.1 631.0h0M563.7 538.1h0M323.2 604.3h0M258.3 297.6h0M38.4 100.7h0M23.9 172.1h0M526.5 109.6h0M453.6 65.5h0M21.9 583.5h0M48.8 338.0h0M332.7 163.9h0M363.7 288.6h0'/%3E%3Cpath stroke-width='2.5' stroke-opacity='0.1' d='M214.8 78.3h0M2.1 287.9h0M642.1 287.9h0M574.8 599.3h0M533.0 536.3h0M419.9 587.4h0M93.8 201.3h0M487.9 220.6h0M41.0 515.3h0M145.8 463.8h0M195.8 565.8h0M383.6 529.9h0M340.0 266.5h0M549.6 611.3h0M402.7 267.0h0'/%3E%3C/g%3E%3C/svg%3E");
+  --en-speckle-page-accent: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='704' height='704'%3E%3Cg fill='none' stroke='%23000000' stroke-linecap='round'%3E%3Cpath stroke-width='1.5' stroke-opacity='1' d='M255.2 35.3h0M231.3 428.3h0M648.9 316.2h0M93.3 298.8h0M499.7 361.5h0M564.8 173.4h0M28.7 461.8h0M703.7 694.0h0M-0.3 694.0h0M11.9 681.8h0M225.7 336.4h0M440.0 22.8h0M2.9 451.0h0M436.3 127.4h0M48.2 479.7h0'/%3E%3Cpath stroke-width='2.5' stroke-opacity='1' d='M608.2 324.7h0M411.1 489.4h0M352.8 16.9h0M302.9 169.1h0M109.9 333.1h0M342.5 236.1h0'/%3E%3C/g%3E%3C/svg%3E");
+  --en-focus-fill: var(--en-cream);
+  --en-focus-fill-pressed: var(--en-cream-pressed);
+  --en-toggle-knob: var(--en-cream);
+  --en-c-underside-spread: min(0px, var(--en-focus-underside) - 1px);
+}
+:root[data-en-look="baseline"]:not([data-en-lighter="true"]) .site-looks [data-en-look="enamel"] {
+  --en-c-rise: var(--en-focus-rise);
+  --en-c-satin-shadow: var(--en-satin-shadow);
+  --en-c-lift-shadow: var(--en-lift-shadow);
+  --en-c-press-shadow: var(--en-press-shadow);
+}
 </style>
 </head>
 <body>
@@ -58,6 +84,13 @@ body { margin: 0; background: var(--en-surface-page); color: var(--en-text);
 <button class="en-tab" role="tab" aria-selected="false" data-accent="sage">Sage</button>
 </div>
 </div>
+<div class="site-switch site-look" hidden>
+<p class="site-switch__label">Look</p>
+<div class="en-tabs" role="tablist" aria-label="Look">
+<button class="en-tab" role="tab" aria-selected="true" data-look="enamel">Enamel</button>
+<button class="en-tab" role="tab" aria-selected="false" data-look="baseline">Baseline</button>
+</div>
+</div>
 <div class="site-switch site-motion" hidden>
 <p class="site-switch__label">Motion</p>
 <div class="en-tabs" role="tablist" aria-label="Motion">
@@ -65,11 +98,11 @@ body { margin: 0; background: var(--en-surface-page); color: var(--en-text);
 <button class="en-tab" role="tab" aria-selected="false" data-motion="reduced">Reduced</button>
 </div>
 </div>
-<div class="site-switch site-look" hidden>
-<p class="site-switch__label">Look</p>
-<div class="en-tabs" role="tablist" aria-label="Look">
-<button class="en-tab" role="tab" aria-selected="true" data-look="false">Full</button>
-<button class="en-tab" role="tab" aria-selected="false" data-look="true">Lighter</button>
+<div class="site-switch site-lighter" hidden>
+<p class="site-switch__label">Lighter fallback</p>
+<div class="en-tabs" role="tablist" aria-label="Lighter fallback">
+<button class="en-tab" role="tab" aria-selected="true" data-lighter="false">Full</button>
+<button class="en-tab" role="tab" aria-selected="false" data-lighter="true">Lighter</button>
 </div>
 </div>
 </nav>
@@ -85,6 +118,8 @@ or on <code>data-focused="true"</code>. A press from a controller is <code>data-
 <p class="site-note">The examples are shown side by side to compare states, so several look focused at once.
 In an app, only one element shows focus at a time. The examples move as they would in an app; the
 <a href="motion.html">Motion page</a> has working demos.</p>
+<p class="site-note">Enamel has two looks, the Enamel look and the plainer baseline look. Under each component's examples
+it is shown in both, side by side; the Look switch at the bottom of the menu changes everything else on the page.</p>
 <p class="site-note">An app's Steam library artwork, in the same look, comes from the app artwork kit: see the
 <a href="artwork.html">App artwork page</a>.</p>
 <section id="base">
@@ -171,6 +206,23 @@ In an app, only one element shows focus at a time. The examples move as they wou
 </div>
 </div><figcaption>Shoulder glyphs</figcaption></figure>
 </div>
+<p class="site-note">In both looks:</p>
+<div class="site-looks">
+<figure class="site-state" data-en-look="enamel"><div class="site-stage site-stage--flush">
+<div class="en-hintbar">
+  <span class="en-hint"><span class="en-glyph">A</span>Resume</span>
+  <span class="en-hint"><span class="en-glyph">X</span>Remove</span>
+  <span class="en-hint"><span class="en-glyph">B</span>Quit</span>
+</div>
+</div><figcaption>Default, Enamel</figcaption></figure>
+<figure class="site-state" data-en-look="baseline"><div class="site-stage site-stage--flush">
+<div class="en-hintbar">
+  <span class="en-hint"><span class="en-glyph">A</span>Resume</span>
+  <span class="en-hint"><span class="en-glyph">X</span>Remove</span>
+  <span class="en-hint"><span class="en-glyph">B</span>Quit</span>
+</div>
+</div><figcaption>Default, Baseline</figcaption></figure>
+</div>
 <pre class="site-code"><code>&lt;div class=&quot;en-hintbar&quot;&gt;
   &lt;span class=&quot;en-hint&quot;&gt;&lt;span class=&quot;en-glyph&quot;&gt;A&lt;/span&gt;Resume&lt;/span&gt;
   &lt;span class=&quot;en-hint&quot;&gt;&lt;span class=&quot;en-glyph&quot;&gt;X&lt;/span&gt;Remove&lt;/span&gt;
@@ -207,6 +259,21 @@ In an app, only one element shows focus at a time. The examples move as they wou
 </div>
 </div><figcaption>Row of tabs</figcaption></figure>
 </div>
+<p class="site-note">In both looks:</p>
+<div class="site-looks">
+<figure class="site-state" data-en-look="enamel"><div class="site-stage site-stage--center">
+<div class="en-tabs" role="tablist">
+  <button class="en-tab" role="tab" aria-selected="true">Movies <span class="en-tab__count">3</span></button>
+  <button class="en-tab" role="tab" aria-selected="false">TV shows <span class="en-tab__count">1</span><span class="en-dot" role="img" aria-label="New"></span></button>
+</div>
+</div><figcaption>Row of tabs, Enamel</figcaption></figure>
+<figure class="site-state" data-en-look="baseline"><div class="site-stage site-stage--center">
+<div class="en-tabs" role="tablist">
+  <button class="en-tab" role="tab" aria-selected="true">Movies <span class="en-tab__count">3</span></button>
+  <button class="en-tab" role="tab" aria-selected="false">TV shows <span class="en-tab__count">1</span><span class="en-dot" role="img" aria-label="New"></span></button>
+</div>
+</div><figcaption>Row of tabs, Baseline</figcaption></figure>
+</div>
 <pre class="site-code"><code>&lt;div class=&quot;en-tabs&quot; role=&quot;tablist&quot;&gt;
   &lt;button class=&quot;en-tab&quot; role=&quot;tab&quot; aria-selected=&quot;true&quot;&gt;Movies &lt;span class=&quot;en-tab__count&quot;&gt;3&lt;/span&gt;&lt;/button&gt;
   &lt;button class=&quot;en-tab&quot; role=&quot;tab&quot; aria-selected=&quot;false&quot;&gt;TV shows &lt;span class=&quot;en-tab__count&quot;&gt;1&lt;/span&gt;&lt;span class=&quot;en-dot&quot; role=&quot;img&quot; aria-label=&quot;New&quot;&gt;&lt;/span&gt;&lt;/button&gt;
@@ -230,6 +297,23 @@ In an app, only one element shows focus at a time. The examples move as they wou
   <li><button class="en-row">Driftwood <span class="en-row__meta">Episode 5</span></button></li>
 </ul>
 </div><figcaption>Stacked rows</figcaption></figure>
+</div>
+<p class="site-note">In both looks:</p>
+<div class="site-looks">
+<figure class="site-state" data-en-look="enamel"><div class="site-stage">
+<ul class="en-rows">
+  <li><button class="en-row">Orchard Weather <span class="en-row__meta">2 parts</span></button></li>
+  <li><button class="en-row" data-focused="true">Copper Tide Rising <span class="en-row__meta">1995</span></button></li>
+  <li><button class="en-row">Driftwood <span class="en-row__meta">Episode 5</span></button></li>
+</ul>
+</div><figcaption>Stacked rows, Enamel</figcaption></figure>
+<figure class="site-state" data-en-look="baseline"><div class="site-stage">
+<ul class="en-rows">
+  <li><button class="en-row">Orchard Weather <span class="en-row__meta">2 parts</span></button></li>
+  <li><button class="en-row" data-focused="true">Copper Tide Rising <span class="en-row__meta">1995</span></button></li>
+  <li><button class="en-row">Driftwood <span class="en-row__meta">Episode 5</span></button></li>
+</ul>
+</div><figcaption>Stacked rows, Baseline</figcaption></figure>
 </div>
 <pre class="site-code"><code>&lt;ul class=&quot;en-rows&quot;&gt;
   &lt;li&gt;&lt;button class=&quot;en-row&quot;&gt;Orchard Weather &lt;span class=&quot;en-row__meta&quot;&gt;2 parts&lt;/span&gt;&lt;/button&gt;&lt;/li&gt;
@@ -275,6 +359,61 @@ In an app, only one element shows focus at a time. The examples move as they wou
   </a>
 </div>
 </div><figcaption>Shelf, large tile focused</figcaption></figure>
+</div>
+<p class="site-note">In both looks:</p>
+<div class="site-looks">
+<figure class="site-state" data-en-look="enamel"><div class="site-stage site-stage--center">
+<a class="en-tile" href="#tile" data-focused="true">
+  <div class="en-tile__frame">Paused frame</div>
+  <div class="en-progress en-progress--thin" style="--value: 3%"><span class="en-progress__fill"></span></div>
+  <div class="en-tile__title">Copper Tide Rising</div>
+</a>
+</div><figcaption>Focused, Enamel</figcaption></figure>
+<figure class="site-state" data-en-look="baseline"><div class="site-stage site-stage--center">
+<a class="en-tile" href="#tile" data-focused="true">
+  <div class="en-tile__frame">Paused frame</div>
+  <div class="en-progress en-progress--thin" style="--value: 3%"><span class="en-progress__fill"></span></div>
+  <div class="en-tile__title">Copper Tide Rising</div>
+</a>
+</div><figcaption>Focused, Baseline</figcaption></figure>
+<figure class="site-state" data-en-look="enamel"><div class="site-stage">
+<div class="en-shelf">
+  <a class="en-tile en-tile--large" href="#tile" data-focused="true">
+    <div class="en-tile__frame">Paused frame</div>
+    <div class="en-progress en-progress--thin" style="--value: 34%"><span class="en-progress__fill"></span></div>
+    <div class="en-tile__title">Lighthouse Keepers of the Long Winter</div>
+  </a>
+  <a class="en-tile" href="#tile">
+    <div class="en-tile__frame">Paused frame</div>
+    <div class="en-progress en-progress--thin" style="--value: 18%"><span class="en-progress__fill"></span></div>
+    <div class="en-tile__title">Driftwood · Episode 5</div>
+  </a>
+  <a class="en-tile" href="#tile">
+    <div class="en-tile__frame">Paused frame</div>
+    <div class="en-progress en-progress--thin" style="--value: 11%"><span class="en-progress__fill"></span></div>
+    <div class="en-tile__title">Orchard Weather · Part 1</div>
+  </a>
+</div>
+</div><figcaption>Shelf, large tile focused, Enamel</figcaption></figure>
+<figure class="site-state" data-en-look="baseline"><div class="site-stage">
+<div class="en-shelf">
+  <a class="en-tile en-tile--large" href="#tile" data-focused="true">
+    <div class="en-tile__frame">Paused frame</div>
+    <div class="en-progress en-progress--thin" style="--value: 34%"><span class="en-progress__fill"></span></div>
+    <div class="en-tile__title">Lighthouse Keepers of the Long Winter</div>
+  </a>
+  <a class="en-tile" href="#tile">
+    <div class="en-tile__frame">Paused frame</div>
+    <div class="en-progress en-progress--thin" style="--value: 18%"><span class="en-progress__fill"></span></div>
+    <div class="en-tile__title">Driftwood · Episode 5</div>
+  </a>
+  <a class="en-tile" href="#tile">
+    <div class="en-tile__frame">Paused frame</div>
+    <div class="en-progress en-progress--thin" style="--value: 11%"><span class="en-progress__fill"></span></div>
+    <div class="en-tile__title">Orchard Weather · Part 1</div>
+  </a>
+</div>
+</div><figcaption>Shelf, large tile focused, Baseline</figcaption></figure>
 </div>
 <pre class="site-code"><code>&lt;div class=&quot;en-shelf&quot;&gt;
   &lt;a class=&quot;en-tile en-tile--large&quot; href=&quot;#tile&quot; data-focused=&quot;true&quot;&gt;
@@ -325,6 +464,33 @@ In an app, only one element shows focus at a time. The examples move as they wou
 <button class="en-button" disabled>Remove</button>
 </div><figcaption>Disabled</figcaption></figure>
 </div>
+<p class="site-note">In both looks:</p>
+<div class="site-looks">
+<figure class="site-state" data-en-look="enamel"><div class="site-stage site-stage--raised site-stage--start">
+<button class="en-button">Rescan library</button>
+</div><figcaption>Default, Enamel</figcaption></figure>
+<figure class="site-state" data-en-look="baseline"><div class="site-stage site-stage--raised site-stage--start">
+<button class="en-button">Rescan library</button>
+</div><figcaption>Default, Baseline</figcaption></figure>
+<figure class="site-state" data-en-look="enamel"><div class="site-stage site-stage--raised site-stage--start">
+<button class="en-button" data-focused="true">Rescan library</button>
+</div><figcaption>Focused, Enamel</figcaption></figure>
+<figure class="site-state" data-en-look="baseline"><div class="site-stage site-stage--raised site-stage--start">
+<button class="en-button" data-focused="true">Rescan library</button>
+</div><figcaption>Focused, Baseline</figcaption></figure>
+<figure class="site-state" data-en-look="enamel"><div class="site-stage site-stage--raised site-stage--start">
+<button class="en-button en-button--primary">Scan my folders</button>
+</div><figcaption>Primary, Enamel</figcaption></figure>
+<figure class="site-state" data-en-look="baseline"><div class="site-stage site-stage--raised site-stage--start">
+<button class="en-button en-button--primary">Scan my folders</button>
+</div><figcaption>Primary, Baseline</figcaption></figure>
+<figure class="site-state" data-en-look="enamel"><div class="site-stage site-stage--raised site-stage--start">
+<button class="en-button" data-focused="true" data-pressed="true">Rescan library</button>
+</div><figcaption>Pressed, Enamel</figcaption></figure>
+<figure class="site-state" data-en-look="baseline"><div class="site-stage site-stage--raised site-stage--start">
+<button class="en-button" data-focused="true" data-pressed="true">Rescan library</button>
+</div><figcaption>Pressed, Baseline</figcaption></figure>
+</div>
 <pre class="site-code"><code>&lt;button class=&quot;en-button&quot;&gt;Rescan library&lt;/button&gt;
 
 &lt;button class=&quot;en-button en-button--primary&quot;&gt;Scan my folders&lt;/button&gt;
@@ -363,6 +529,33 @@ In an app, only one element shows focus at a time. The examples move as they wou
 </div>
 </div><figcaption>On, focused</figcaption></figure>
 </div>
+<p class="site-note">In both looks:</p>
+<div class="site-looks">
+<figure class="site-state" data-en-look="enamel"><div class="site-stage site-stage--raised site-stage--flush">
+<div class="en-row">
+  Keep screen awake
+  <button class="en-toggle" aria-pressed="false" aria-label="Keep screen awake"></button>
+</div>
+</div><figcaption>Off, Enamel</figcaption></figure>
+<figure class="site-state" data-en-look="baseline"><div class="site-stage site-stage--raised site-stage--flush">
+<div class="en-row">
+  Keep screen awake
+  <button class="en-toggle" aria-pressed="false" aria-label="Keep screen awake"></button>
+</div>
+</div><figcaption>Off, Baseline</figcaption></figure>
+<figure class="site-state" data-en-look="enamel"><div class="site-stage site-stage--raised site-stage--flush">
+<div class="en-row">
+  Keep screen awake
+  <button class="en-toggle" aria-pressed="true" aria-label="Keep screen awake" data-focused="true"></button>
+</div>
+</div><figcaption>On, focused, Enamel</figcaption></figure>
+<figure class="site-state" data-en-look="baseline"><div class="site-stage site-stage--raised site-stage--flush">
+<div class="en-row">
+  Keep screen awake
+  <button class="en-toggle" aria-pressed="true" aria-label="Keep screen awake" data-focused="true"></button>
+</div>
+</div><figcaption>On, focused, Baseline</figcaption></figure>
+</div>
 <pre class="site-code"><code>&lt;div class=&quot;en-row&quot;&gt;
   Keep screen awake
   &lt;button class=&quot;en-toggle&quot; aria-pressed=&quot;true&quot; aria-label=&quot;Keep screen awake&quot;&gt;&lt;/button&gt;
@@ -385,6 +578,21 @@ In an app, only one element shows focus at a time. The examples move as they wou
 <figure class="site-state"><div class="site-stage">
 <div class="en-progress en-progress--thin" role="progressbar" aria-label="Watched" aria-valuenow="34" style="--value: 34%"><span class="en-progress__fill"></span></div>
 </div><figcaption>Thin, under tiles</figcaption></figure>
+</div>
+<p class="site-note">In both looks:</p>
+<div class="site-looks">
+<figure class="site-state" data-en-look="enamel"><div class="site-stage">
+<div>
+  <div class="en-progress__head"><span>40%</span><span>Scanning</span></div>
+  <div class="en-progress" role="progressbar" aria-label="Scan my folders" aria-valuenow="40" style="--value: 40%"><span class="en-progress__fill"></span></div>
+</div>
+</div><figcaption>With head line, Enamel</figcaption></figure>
+<figure class="site-state" data-en-look="baseline"><div class="site-stage">
+<div>
+  <div class="en-progress__head"><span>40%</span><span>Scanning</span></div>
+  <div class="en-progress" role="progressbar" aria-label="Scan my folders" aria-valuenow="40" style="--value: 40%"><span class="en-progress__fill"></span></div>
+</div>
+</div><figcaption>With head line, Baseline</figcaption></figure>
 </div>
 <pre class="site-code"><code>&lt;div&gt;
   &lt;div class=&quot;en-progress__head&quot;&gt;&lt;span&gt;40%&lt;/span&gt;&lt;span&gt;Scanning&lt;/span&gt;&lt;/div&gt;
@@ -413,6 +621,23 @@ In an app, only one element shows focus at a time. The examples move as they wou
   <li><a class="en-menu__item" href="#menu">Scan my folders</a></li>
 </ul>
 </div><figcaption>Whole menu</figcaption></figure>
+</div>
+<p class="site-note">In both looks:</p>
+<div class="site-looks">
+<figure class="site-state" data-en-look="enamel"><div class="site-stage site-stage--raised site-stage--flush">
+<ul class="en-menu">
+  <li><a class="en-menu__item" href="#menu" aria-current="page">Movies</a></li>
+  <li><a class="en-menu__item" href="#menu" data-focused="true">TV shows</a></li>
+  <li><a class="en-menu__item" href="#menu">Scan my folders</a></li>
+</ul>
+</div><figcaption>Whole menu, Enamel</figcaption></figure>
+<figure class="site-state" data-en-look="baseline"><div class="site-stage site-stage--raised site-stage--flush">
+<ul class="en-menu">
+  <li><a class="en-menu__item" href="#menu" aria-current="page">Movies</a></li>
+  <li><a class="en-menu__item" href="#menu" data-focused="true">TV shows</a></li>
+  <li><a class="en-menu__item" href="#menu">Scan my folders</a></li>
+</ul>
+</div><figcaption>Whole menu, Baseline</figcaption></figure>
 </div>
 <pre class="site-code"><code>&lt;ul class=&quot;en-menu&quot;&gt;
   &lt;li&gt;&lt;a class=&quot;en-menu__item&quot; href=&quot;#menu&quot; aria-current=&quot;page&quot;&gt;Movies&lt;/a&gt;&lt;/li&gt;
@@ -444,6 +669,21 @@ In an app, only one element shows focus at a time. The examples move as they wou
   <button class="en-button en-button--icon" aria-label="Search" data-focused="true"><svg class="en-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></svg></button>
 </header>
 </div><figcaption>Icon button focused</figcaption></figure>
+</div>
+<p class="site-note">In both looks:</p>
+<div class="site-looks">
+<figure class="site-state" data-en-look="enamel"><div class="site-stage site-stage--flush">
+<header class="en-actionbar">
+  <button class="en-button" data-focused="true">Menu</button>
+  <button class="en-button en-button--icon" aria-label="Search"><svg class="en-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></svg></button>
+</header>
+</div><figcaption>Text button focused, Enamel</figcaption></figure>
+<figure class="site-state" data-en-look="baseline"><div class="site-stage site-stage--flush">
+<header class="en-actionbar">
+  <button class="en-button" data-focused="true">Menu</button>
+  <button class="en-button en-button--icon" aria-label="Search"><svg class="en-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></svg></button>
+</header>
+</div><figcaption>Text button focused, Baseline</figcaption></figure>
 </div>
 <pre class="site-code"><code>&lt;header class=&quot;en-actionbar&quot;&gt;
   &lt;button class=&quot;en-button&quot;&gt;Menu&lt;/button&gt;
@@ -512,6 +752,29 @@ In an app, only one element shows focus at a time. The examples move as they wou
   <span class="en-hint"><span class="en-glyph">B</span>Cancel</span>
 </div>
 </div><figcaption>Over a screen</figcaption></figure>
+</div>
+<p class="site-note">In both looks:</p>
+<div class="site-looks">
+<figure class="site-state" data-en-look="enamel"><div class="site-stage site-stage--center">
+<div class="en-picker">
+  <div class="en-picker__rows">
+    <button class="en-picker__row" value="restart" data-focused="true"><span>Play from the start</span><span class="en-picker__desc">Starts again from 0:00</span></button>
+    <button class="en-picker__row" value="watched"><span>Mark as watched</span></button>
+    <button class="en-picker__row" value="forget"><span>Remove from Continue watching</span><span class="en-picker__desc">The film stays in your library</span></button>
+  </div>
+  <button class="en-picker__row en-picker__cancel"><span>Cancel</span></button>
+</div>
+</div><figcaption>Action list, Enamel</figcaption></figure>
+<figure class="site-state" data-en-look="baseline"><div class="site-stage site-stage--center">
+<div class="en-picker">
+  <div class="en-picker__rows">
+    <button class="en-picker__row" value="restart" data-focused="true"><span>Play from the start</span><span class="en-picker__desc">Starts again from 0:00</span></button>
+    <button class="en-picker__row" value="watched"><span>Mark as watched</span></button>
+    <button class="en-picker__row" value="forget"><span>Remove from Continue watching</span><span class="en-picker__desc">The film stays in your library</span></button>
+  </div>
+  <button class="en-picker__row en-picker__cancel"><span>Cancel</span></button>
+</div>
+</div><figcaption>Action list, Baseline</figcaption></figure>
 </div>
 <pre class="site-code"><code>&lt;dialog class=&quot;en-dialog&quot; open&gt;
   &lt;div class=&quot;en-picker&quot;&gt;
@@ -585,6 +848,23 @@ In an app, only one element shows focus at a time. The examples move as they wou
 </div>
 </div><figcaption>With a progress bar</figcaption></figure>
 </div>
+<p class="site-note">In both looks:</p>
+<div class="site-looks">
+<figure class="site-state" data-en-look="enamel"><div class="site-stage site-stage--screen site-stage--flush">
+<div class="en-toast" role="status" aria-live="polite"><span class="en-toast__text">Rescanning your folders</span><div class="en-progress" role="progressbar" aria-label="Rescanning your folders" aria-valuenow="40" style="--value: 40%"><span class="en-progress__fill"></span></div></div>
+<div class="en-hintbar">
+  <span class="en-hint"><span class="en-glyph">A</span>Select</span>
+  <span class="en-hint"><span class="en-glyph">B</span>Cancel</span>
+</div>
+</div><figcaption>With a progress bar, Enamel</figcaption></figure>
+<figure class="site-state" data-en-look="baseline"><div class="site-stage site-stage--screen site-stage--flush">
+<div class="en-toast" role="status" aria-live="polite"><span class="en-toast__text">Rescanning your folders</span><div class="en-progress" role="progressbar" aria-label="Rescanning your folders" aria-valuenow="40" style="--value: 40%"><span class="en-progress__fill"></span></div></div>
+<div class="en-hintbar">
+  <span class="en-hint"><span class="en-glyph">A</span>Select</span>
+  <span class="en-hint"><span class="en-glyph">B</span>Cancel</span>
+</div>
+</div><figcaption>With a progress bar, Baseline</figcaption></figure>
+</div>
 <pre class="site-code"><code>&lt;div class=&quot;en-toast&quot; role=&quot;status&quot; aria-live=&quot;polite&quot;&gt;&lt;span class=&quot;en-toast__icon&quot; aria-hidden=&quot;true&quot;&gt;&lt;svg class=&quot;en-icon&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; aria-hidden=&quot;true&quot;&gt;&lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;9&quot;/&gt;&lt;path d=&quot;M12 11v6&quot;/&gt;&lt;path d=&quot;M12 7.5v.5&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;&lt;span class=&quot;en-toast__text&quot;&gt;Library updated: 3 new films&lt;/span&gt;&lt;/div&gt;
 &lt;div class=&quot;en-hintbar&quot;&gt;
   &lt;span class=&quot;en-hint&quot;&gt;&lt;span class=&quot;en-glyph&quot;&gt;A&lt;/span&gt;Select&lt;/span&gt;
@@ -610,6 +890,15 @@ In an app, only one element shows focus at a time. The examples move as they wou
 <figure class="site-state"><div class="site-stage site-stage--start">
 <h1><span class="en-steplabel">Step 2 of 3</span> Which folder has your TV shows and your home videos?</h1>
 </div><figcaption>Long title, narrow box</figcaption></figure>
+</div>
+<p class="site-note">In both looks:</p>
+<div class="site-looks">
+<figure class="site-state" data-en-look="enamel"><div class="site-stage site-stage--start">
+<h1><span class="en-steplabel">Step 1 of 3</span> Which folder has your movies?</h1>
+</div><figcaption>Above a title, Enamel</figcaption></figure>
+<figure class="site-state" data-en-look="baseline"><div class="site-stage site-stage--start">
+<h1><span class="en-steplabel">Step 1 of 3</span> Which folder has your movies?</h1>
+</div><figcaption>Above a title, Baseline</figcaption></figure>
 </div>
 <pre class="site-code"><code>&lt;h1&gt;&lt;span class=&quot;en-steplabel&quot;&gt;Step 1 of 3&lt;/span&gt; Which folder has your movies?&lt;/h1&gt;</code></pre>
 </section>
@@ -642,6 +931,31 @@ In an app, only one element shows focus at a time. The examples move as they wou
 <figure class="site-state"><div class="site-stage">
 <h2 class="en-band en-band--outline"><span class="en-band__name"><svg class="en-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M9 3h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V7z"/><path d="M10 7v3M13 7v3M16 7v3"/></svg>SD card in the slot</span><span class="en-band__count">2 folders</span></h2>
 </div><figcaption>Outlined, narrow box</figcaption></figure>
+</div>
+<p class="site-note">In both looks:</p>
+<div class="site-looks">
+<figure class="site-state" data-en-look="enamel"><div class="site-stage">
+<h2 class="en-band en-band--outline"><span class="en-band__name"><svg class="en-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M9 3h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V7z"/><path d="M10 7v3M13 7v3M16 7v3"/></svg>SD card</span><span class="en-band__count">2 folders</span></h2>
+<ul class="en-rows">
+  <li><button class="en-row">SD card › Films <span class="en-row__meta">62 videos</span></button></li>
+  <li><button class="en-row" data-focused="true">SD card › Series <span class="en-row__meta">31 videos in 4 folders</span></button></li>
+</ul>
+<h2 class="en-band"><span class="en-band__name"><svg class="en-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 13h18"/><path d="M16.5 15.5h1"/></svg>Internal storage</span><span class="en-band__count">1 folder</span></h2>
+<ul class="en-rows">
+  <li><button class="en-row">Videos <span class="en-row__meta">8 videos</span></button></li>
+</ul>
+</div><figcaption>Two groups of rows, Enamel</figcaption></figure>
+<figure class="site-state" data-en-look="baseline"><div class="site-stage">
+<h2 class="en-band en-band--outline"><span class="en-band__name"><svg class="en-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M9 3h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V7z"/><path d="M10 7v3M13 7v3M16 7v3"/></svg>SD card</span><span class="en-band__count">2 folders</span></h2>
+<ul class="en-rows">
+  <li><button class="en-row">SD card › Films <span class="en-row__meta">62 videos</span></button></li>
+  <li><button class="en-row" data-focused="true">SD card › Series <span class="en-row__meta">31 videos in 4 folders</span></button></li>
+</ul>
+<h2 class="en-band"><span class="en-band__name"><svg class="en-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 13h18"/><path d="M16.5 15.5h1"/></svg>Internal storage</span><span class="en-band__count">1 folder</span></h2>
+<ul class="en-rows">
+  <li><button class="en-row">Videos <span class="en-row__meta">8 videos</span></button></li>
+</ul>
+</div><figcaption>Two groups of rows, Baseline</figcaption></figure>
 </div>
 <pre class="site-code"><code>&lt;h2 class=&quot;en-band en-band--outline&quot;&gt;&lt;span class=&quot;en-band__name&quot;&gt;&lt;svg class=&quot;en-icon&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M9 3h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V7z&quot;/&gt;&lt;path d=&quot;M10 7v3M13 7v3M16 7v3&quot;/&gt;&lt;/svg&gt;SD card&lt;/span&gt;&lt;span class=&quot;en-band__count&quot;&gt;2 folders&lt;/span&gt;&lt;/h2&gt;
 &lt;ul class=&quot;en-rows&quot;&gt;
@@ -681,6 +995,21 @@ In an app, only one element shows focus at a time. The examples move as they wou
 <div class="en-rows"><button class="en-row" data-focused="true">Internal storage › Videos › Films from the family <span class="en-badge">Movies and home videos</span></button></div>
 </div><figcaption>Long text, narrow box</figcaption></figure>
 </div>
+<p class="site-note">In both looks:</p>
+<div class="site-looks">
+<figure class="site-state" data-en-look="enamel"><div class="site-stage">
+<div class="en-rows"><button class="en-row">SD card › Films <span class="en-badge">Movies</span></button></div>
+</div><figcaption>On a row, Enamel</figcaption></figure>
+<figure class="site-state" data-en-look="baseline"><div class="site-stage">
+<div class="en-rows"><button class="en-row">SD card › Films <span class="en-badge">Movies</span></button></div>
+</div><figcaption>On a row, Baseline</figcaption></figure>
+<figure class="site-state" data-en-look="enamel"><div class="site-stage">
+<div class="en-rows"><button class="en-row" data-focused="true">SD card › Films <span class="en-badge">Movies</span></button></div>
+</div><figcaption>On a focused row, Enamel</figcaption></figure>
+<figure class="site-state" data-en-look="baseline"><div class="site-stage">
+<div class="en-rows"><button class="en-row" data-focused="true">SD card › Films <span class="en-badge">Movies</span></button></div>
+</div><figcaption>On a focused row, Baseline</figcaption></figure>
+</div>
 <pre class="site-code"><code>&lt;div class=&quot;en-rows&quot;&gt;&lt;button class=&quot;en-row&quot;&gt;SD card › Films &lt;span class=&quot;en-badge&quot;&gt;Movies&lt;/span&gt;&lt;/button&gt;&lt;/div&gt;
 
 &lt;div class=&quot;en-tabs&quot; role=&quot;tablist&quot;&gt;&lt;button class=&quot;en-tab&quot; role=&quot;tab&quot; aria-selected=&quot;false&quot;&gt;Library &lt;span class=&quot;en-badge&quot;&gt;Beta&lt;/span&gt;&lt;/button&gt;&lt;/div&gt;</code></pre>
@@ -703,6 +1032,21 @@ In an app, only one element shows focus at a time. The examples move as they wou
 <figure class="site-state"><div class="site-stage">
 <div class="en-rows"><button class="en-row" data-focused="true">SD card › Films › Old <span class="en-row__meta">4 videos</span><span class="en-row__message" role="status" aria-live="polite"><svg class="en-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor" stroke="none"/><path d="M12 7v6"/><path d="M12 16.5v.5"/></svg>This folder is inside your movies folder, so pick a different one.</span></button></div>
 </div><figcaption>Long text, narrow box</figcaption></figure>
+</div>
+<p class="site-note">In both looks:</p>
+<div class="site-looks">
+<figure class="site-state" data-en-look="enamel"><div class="site-stage">
+<div class="en-rows"><button class="en-row">SD card › Films <span class="en-row__meta">62 videos</span><span class="en-row__message" role="status" aria-live="polite"><svg class="en-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor" stroke="none"/><path d="M12 7v6"/><path d="M12 16.5v.5"/></svg>Already your movies folder. Pick a different one.</span></button></div>
+</div><figcaption>Showing, Enamel</figcaption></figure>
+<figure class="site-state" data-en-look="baseline"><div class="site-stage">
+<div class="en-rows"><button class="en-row">SD card › Films <span class="en-row__meta">62 videos</span><span class="en-row__message" role="status" aria-live="polite"><svg class="en-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor" stroke="none"/><path d="M12 7v6"/><path d="M12 16.5v.5"/></svg>Already your movies folder. Pick a different one.</span></button></div>
+</div><figcaption>Showing, Baseline</figcaption></figure>
+<figure class="site-state" data-en-look="enamel"><div class="site-stage">
+<div class="en-rows"><button class="en-row" data-focused="true">SD card › Films <span class="en-row__meta">62 videos</span><span class="en-row__message" role="status" aria-live="polite"><svg class="en-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor" stroke="none"/><path d="M12 7v6"/><path d="M12 16.5v.5"/></svg>Already your movies folder. Pick a different one.</span></button></div>
+</div><figcaption>Showing, row focused, Enamel</figcaption></figure>
+<figure class="site-state" data-en-look="baseline"><div class="site-stage">
+<div class="en-rows"><button class="en-row" data-focused="true">SD card › Films <span class="en-row__meta">62 videos</span><span class="en-row__message" role="status" aria-live="polite"><svg class="en-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor" stroke="none"/><path d="M12 7v6"/><path d="M12 16.5v.5"/></svg>Already your movies folder. Pick a different one.</span></button></div>
+</div><figcaption>Showing, row focused, Baseline</figcaption></figure>
 </div>
 <pre class="site-code"><code>&lt;div class=&quot;en-rows&quot;&gt;&lt;button class=&quot;en-row&quot;&gt;SD card › Films &lt;span class=&quot;en-row__meta&quot;&gt;62 videos&lt;/span&gt;&lt;span class=&quot;en-row__message&quot; role=&quot;status&quot; aria-live=&quot;polite&quot;&gt;&lt;svg class=&quot;en-icon&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; aria-hidden=&quot;true&quot;&gt;&lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;10&quot; fill=&quot;currentColor&quot; stroke=&quot;none&quot;/&gt;&lt;path d=&quot;M12 7v6&quot;/&gt;&lt;path d=&quot;M12 16.5v.5&quot;/&gt;&lt;/svg&gt;Already your movies folder. Pick a different one.&lt;/span&gt;&lt;/button&gt;&lt;/div&gt;</code></pre>
 </section>
@@ -772,6 +1116,21 @@ In an app, only one element shows focus at a time. The examples move as they wou
 <div class="en-picker__rows"><button class="en-picker__row en-picker__row--destructive" data-focused="true"><svg class="en-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg><span>Remove 2 missing items from the library</span><span class="en-picker__desc">Only the list changes. Your files are never touched.</span></button></div>
 </div><figcaption>Picker row, long text, narrow box</figcaption></figure>
 </div>
+<p class="site-note">In both looks:</p>
+<div class="site-looks">
+<figure class="site-state" data-en-look="enamel"><div class="site-stage">
+<div class="en-rows"><button class="en-row en-row--destructive">Remove from Continue watching</button></div>
+</div><figcaption>List row, Enamel</figcaption></figure>
+<figure class="site-state" data-en-look="baseline"><div class="site-stage">
+<div class="en-rows"><button class="en-row en-row--destructive">Remove from Continue watching</button></div>
+</div><figcaption>List row, Baseline</figcaption></figure>
+<figure class="site-state" data-en-look="enamel"><div class="site-stage">
+<div class="en-rows"><button class="en-row en-row--destructive" data-focused="true">Remove from Continue watching</button></div>
+</div><figcaption>List row, focused, Enamel</figcaption></figure>
+<figure class="site-state" data-en-look="baseline"><div class="site-stage">
+<div class="en-rows"><button class="en-row en-row--destructive" data-focused="true">Remove from Continue watching</button></div>
+</div><figcaption>List row, focused, Baseline</figcaption></figure>
+</div>
 <pre class="site-code"><code>&lt;div class=&quot;en-rows&quot;&gt;&lt;button class=&quot;en-row en-row--destructive&quot;&gt;Remove from Continue watching&lt;/button&gt;&lt;/div&gt;
 
 &lt;div class=&quot;en-rows&quot;&gt;&lt;button class=&quot;en-row en-row--destructive&quot;&gt;&lt;svg class=&quot;en-icon&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M6 6l12 12&quot;/&gt;&lt;path d=&quot;M18 6 6 18&quot;/&gt;&lt;/svg&gt;Remove this folder &lt;span class=&quot;en-row__meta&quot;&gt;62 videos&lt;/span&gt;&lt;/button&gt;&lt;/div&gt;
@@ -811,6 +1170,21 @@ In an app, only one element shows focus at a time. The examples move as they wou
   <li>If they are on a card, put it in. Then choose Look again.</li>
 </ol>
 </div><figcaption>Long steps, narrow box</figcaption></figure>
+</div>
+<p class="site-note">In both looks:</p>
+<div class="site-looks">
+<figure class="site-state" data-en-look="enamel"><div class="site-stage site-stage--start">
+<ol class="en-steps">
+  <li>Put the card in.</li>
+  <li>Choose Look again.</li>
+</ol>
+</div><figcaption>Two steps, Enamel</figcaption></figure>
+<figure class="site-state" data-en-look="baseline"><div class="site-stage site-stage--start">
+<ol class="en-steps">
+  <li>Put the card in.</li>
+  <li>Choose Look again.</li>
+</ol>
+</div><figcaption>Two steps, Baseline</figcaption></figure>
 </div>
 <pre class="site-code"><code>&lt;ol class=&quot;en-steps&quot;&gt;
   &lt;li&gt;Make one folder for movies and one for TV shows, on this device or on a card.&lt;/li&gt;
@@ -885,6 +1259,21 @@ In an app, only one element shows focus at a time. The examples move as they wou
 </div>
 </div><figcaption>A pair, narrow box, stacked</figcaption></figure>
 </div>
+<p class="site-note">In both looks:</p>
+<div class="site-looks">
+<figure class="site-state" data-en-look="enamel"><div class="site-stage">
+<div class="en-statpanel" role="img" aria-label="18 TV shows, 240 episodes, Internal storage › Videos">
+  <span class="en-statpanel__counts"><span class="en-statpanel__count"><span class="en-statpanel__number">18</span> TV shows</span><span class="en-statpanel__count"><span class="en-statpanel__number">240</span> episodes</span></span>
+  <span class="en-statpanel__path">Internal storage › Videos</span>
+</div>
+</div><figcaption>Two counts, Enamel</figcaption></figure>
+<figure class="site-state" data-en-look="baseline"><div class="site-stage">
+<div class="en-statpanel" role="img" aria-label="18 TV shows, 240 episodes, Internal storage › Videos">
+  <span class="en-statpanel__counts"><span class="en-statpanel__count"><span class="en-statpanel__number">18</span> TV shows</span><span class="en-statpanel__count"><span class="en-statpanel__number">240</span> episodes</span></span>
+  <span class="en-statpanel__path">Internal storage › Videos</span>
+</div>
+</div><figcaption>Two counts, Baseline</figcaption></figure>
+</div>
 <pre class="site-code"><code>&lt;div class=&quot;en-statpanel&quot; role=&quot;img&quot; aria-label=&quot;124 movies, SD card › Films&quot;&gt;
   &lt;span class=&quot;en-statpanel__counts&quot;&gt;&lt;span class=&quot;en-statpanel__count&quot;&gt;&lt;span class=&quot;en-statpanel__number&quot;&gt;124&lt;/span&gt; movies&lt;/span&gt;&lt;/span&gt;
   &lt;span class=&quot;en-statpanel__path&quot;&gt;SD card › Films&lt;/span&gt;
@@ -933,6 +1322,15 @@ In an app, only one element shows focus at a time. The examples move as they wou
 <p class="en-note"><svg class="en-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7.5v.5"/></svg>3 loose files in the TV Shows folder look like films, so they were left out of your shows.</p>
 </div><figcaption>Long text, narrow box</figcaption></figure>
 </div>
+<p class="site-note">In both looks:</p>
+<div class="site-looks">
+<figure class="site-state" data-en-look="enamel"><div class="site-stage">
+<p class="en-note"><svg class="en-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7.5v.5"/></svg>12 files in Films look like episodes.</p>
+</div><figcaption>With an icon, Enamel</figcaption></figure>
+<figure class="site-state" data-en-look="baseline"><div class="site-stage">
+<p class="en-note"><svg class="en-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7.5v.5"/></svg>12 files in Films look like episodes.</p>
+</div><figcaption>With an icon, Baseline</figcaption></figure>
+</div>
 <pre class="site-code"><code>&lt;p class=&quot;en-note&quot;&gt;12 files in Films look like episodes.&lt;/p&gt;
 
 &lt;p class=&quot;en-note&quot;&gt;&lt;svg class=&quot;en-icon&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; aria-hidden=&quot;true&quot;&gt;&lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;9&quot;/&gt;&lt;path d=&quot;M12 11v6&quot;/&gt;&lt;path d=&quot;M12 7.5v.5&quot;/&gt;&lt;/svg&gt;12 files in Films look like episodes.&lt;/p&gt;
@@ -952,13 +1350,22 @@ In an app, only one element shows focus at a time. The examples move as they wou
 <div class="en-speckle" style="min-height: 15rem"></div>
 </div><figcaption>An empty area</figcaption></figure>
 </div>
+<p class="site-note">In both looks:</p>
+<div class="site-looks">
+<figure class="site-state" data-en-look="enamel"><div class="site-stage site-stage--flush">
+<div class="en-speckle" style="min-height: 15rem"></div>
+</div><figcaption>An empty area, Enamel</figcaption></figure>
+<figure class="site-state" data-en-look="baseline"><div class="site-stage site-stage--flush">
+<div class="en-speckle" style="min-height: 15rem"></div>
+</div><figcaption>An empty area, Baseline</figcaption></figure>
+</div>
 <pre class="site-code"><code>&lt;div class=&quot;en-speckle&quot; style=&quot;min-height: 15rem&quot;&gt;&lt;/div&gt;</code></pre>
 </section>
 <section id="lighter">
 <h2>Lighter fallback</h2>
 <p>One switch for devices that stutter: data-en-lighter=&quot;true&quot; on the page&#x27;s root drops the soft shadows and the lift and press movement. Colours, cream focus, the accent underside and the speckle all stay.</p>
 <p class="site-note site-motion-note">Motion: faces no longer rise or drop. Everything else moves as usual.</p>
-<p class="site-note">Compare the two below, or use the Look switch at the bottom of the menu to see the whole guide this way.</p>
+<p class="site-note">Compare the two below, or use the Lighter fallback switch at the bottom of the menu to see the whole guide this way.</p>
 <div class="site-states">
 <figure class="site-state"><div class="site-stage site-stage--raised site-stage--start">
 <button class="en-button" data-focused="true">Rescan library</button>
