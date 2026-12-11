@@ -398,7 +398,7 @@ Enamel has two looks. The **Enamel look** is the default: its own material, with
   - Focus on buttons and picker rows is a plain white fill with dark text and no accent underside; pressed, it turns light grey. The hint bar's glyphs, which use the focus fill, and the knob of a toggle that is off turn white too. A focused destructive row keeps its red face, without the underside.
   - Nothing rises or drops.
   - A focused tile keeps its ring and its growth, and loses its glow.
-  - Corners are 2px. Pills and round marks stay round.
+  - Corners are 2px. Pills and round marks stay round, and the L1 and R1 glyphs keep their 4px corners.
 - **What stays the same:** the accent, every other colour, every size, motion and reduced motion, and the lighter fallback. The lighter fallback only drops what the baseline look has already dropped, so the two together look the same as the baseline look alone.
 - **Every difference is a token.** The table "The baseline look" in Part 1 lists them, and `tokens/enamel.css` gives them in one rule after the `:root` block. The rise and drop of a pressed face is held by `--en-focus-rise`: at 0 there is nothing left to move. Nothing is left that a token can't hold; five component variables (`--en-c-rise`, `--en-c-underside-spread` and the three soft shadows) are only worked out from these tokens, and are set again wherever the look is switched on.
 - **The rules in Part 2 describe the Enamel look.** Where they mention cream, the underside or satin, the baseline look has what is listed here instead; all the others hold in both.
