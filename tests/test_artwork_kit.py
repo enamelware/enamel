@@ -18,7 +18,7 @@ installed) and checks:
   - the example is invented: no Kettle name or mark; the style guide page
     shows the five images, the safe areas, the inputs and the one command, and
     the Components page and the menu link to it;
-  - VERSION is 0.15.0 with a "feature" changelog entry.
+  - VERSION is at least 0.15.0, with a "feature" changelog entry.
 
     scripts/test.sh unit tests.test_artwork_kit
 """
@@ -234,7 +234,8 @@ class Page(unittest.TestCase):
         self.assertIn("## App artwork", design)
         self.assertIn("the sizes of Steam's library artwork (600 by 900, 920 by 430, 3840 by 1240, 1280 by 720 "
                       "and 256 by 256)", design)
-        self.assertEqual(read("VERSION").strip(), "0.15.0")
+        # VERSION said 0.15.0 when this shipped; later versions keep the entry.
+        self.assertGreaterEqual(tuple(map(int, read("VERSION").strip().split("."))), (0, 15, 0))
         log = read("CHANGELOG.md")
         entry = log.split("## 0.15.0, ", 1)[1].split("\n## ", 1)[0]
         self.assertIn("(feature)", entry.splitlines()[0])

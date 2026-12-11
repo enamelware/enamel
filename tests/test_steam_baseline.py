@@ -80,7 +80,8 @@ PX_ALLOWED = {"--en-radius", "--en-radius-pill", "--en-focus-ring-width", "--en-
               "--en-satin-edge", "--en-satin-shadow", "--en-lift-shadow", "--en-press-shadow", "--en-sunken",
               "--en-c-glyph-shoulder-radius", "--en-c-tab-padding", "--en-c-button-padding", "--en-c-progress-height",
               "--en-c-progress-thin", "--en-c-menu-bar", "--en-c-picker-inset", "--en-c-tile-glow", "--en-c-rise",
-              "--en-c-satin-shadow", "--en-c-lift-shadow", "--en-c-press-shadow", "--en-c-focus-stroke"}
+              "--en-c-satin-shadow", "--en-c-lift-shadow", "--en-c-press-shadow", "--en-c-focus-stroke",
+              "--en-c-underside-spread"}
 NEW_TOKENS = ["--en-root-size", "--en-size-button", "--en-size-row-control", "--en-size-tile-portrait",
               "--en-space-gutter-grid", "--en-space-icon"]
 NEW_VARS = ["--en-c-menu-width", "--en-c-shelf-gap"]

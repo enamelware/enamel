@@ -2,6 +2,26 @@
 
 Each version of Enamel, newest first. Apps copy a version and re-sync after a new one; check the entry before updating. A version is released only once its entry is written and its git tag (for example `v0.6.0`) is pushed; each entry says which apps should adopt it and when. "Visual" means things look or move differently; no existing name changed unless the entry says so.
 
+## 0.16.0, 2026-12-11 (visual)
+
+The baseline look (#53): a new look an app can opt in to, flat and quiet, in place of Enamel's own material. An app that doesn't ask for it looks and moves exactly as before.
+
+**Renamed or removed: none.** Four tokens, one component variable and one state attribute are new; no token, component class, component variable, or script function or event was renamed or removed.
+
+**Who should adopt it, and when:** Kettle Video and any other app, whenever it next re-syncs; only an app that wants to offer the plainer look needs to change anything.
+
+**What each app must do to pick it up:**
+- Re-sync the three main files.
+- To turn the baseline look on, add one attribute to the page's root: `<html data-en-look="baseline">`. Removing it, or setting it to `enamel`, goes back.
+- An app that uses Enamel's tokens for its own layout follows the look by itself.
+
+Added (visual):
+- `data-en-look="baseline"`: flat surfaces with no satin, rim, lip or soft shadow; no speckle; a plain white focus fill with dark text and no accent underside; nothing lifts or presses down; a focused tile keeps its ring without the glow; corners of 2px. The accent, sizes, motion and the lighter fallback work as before.
+- `--en-focus-rise`: how far a focused face rises. `--en-focus-glow`: how much of the glow shows around a focused tile. `--en-focus-fill-pressed`: the focus fill while it is pressed. `--en-toggle-knob`: the knob of a toggle that is off. In the Enamel look each has the value the components used before. The component variable `--en-c-underside-spread` keeps the accent from showing at a face's corners when it has no underside.
+
+Rules (DESIGN.md):
+- A new "Looks" section says what the baseline look changes, and Part 1 lists the value of every token it changes. Its 2px corners are an exception to the rule that every size is a multiple of 4.
+
 ## 0.15.0, 2026-12-02 (feature)
 
 The app artwork kit (#44): every Enamelware app's Steam library artwork, rendered from a few inputs the app keeps, so the apps match each other and Enamel without anyone designing five images by hand. Nothing apps already use looks or moves differently.

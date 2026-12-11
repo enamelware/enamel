@@ -4,18 +4,22 @@ Starts the Firefox on this device (the flatpak) headless, with a fresh
 profile in a temporary folder and no network services, and drives it over
 WebDriver BiDi with the small websocket client in browser_session.py. It is started
 twice: once as a device with no motion preference, and once as a device
-that asks for reduced motion. Every style guide page is loaded in four modes:
+that asks for reduced motion. Every style guide page is loaded in six modes:
 
   full              device normal, no attribute
   reduced           device normal, data-en-motion="reduced" on <html>
   device-reduced    device asks for reduced motion, no attribute
   forced-full       device asks for reduced motion, data-en-motion="full"
+  baseline          device normal, data-en-look="baseline"
+  baseline-reduced  the same, with data-en-motion="reduced"
 
 and these are checked:
   - the page loads without script errors;
   - every component example that can take focus shows it, and once focus
     has arrived it looks exactly the same in every mode (colours, ring,
-    fill, bar); only the tile's growth differs;
+    fill, bar); only the tile's growth differs (the two baseline modes are
+    compared with each other);
+  - in the baseline look nothing that can be pressed moves when focused;
   - in the reduced modes no component runs an animation, no component or
     pseudo-element has a transform, and the only transitions are colour
     fades;
@@ -70,7 +74,8 @@ the whole column), scrolls sideways, has anything overlapping or cut off,
 a picker or toast over the hint bar, or a focus ring cut off, and the
 narrowest frame also shows the picker and the toast above a hint bar with
 Select and Cancel on two lines;
-with the larger font, text is larger and all of the above still holds.
+with the larger font, text is larger and all of the above still holds;
+and once more in the baseline look, where every size is the same.
 These frames are inside the page, so the check does not depend on the
 browser window's own size.
 
@@ -139,6 +144,7 @@ async (args) => {
   };
   if (args.attr) document.documentElement.setAttribute('data-en-motion', args.attr);
   else document.documentElement.removeAttribute('data-en-motion');
+  if (args.look) document.documentElement.setAttribute('data-en-look', args.look);
   await frame();
   const out = { reducedMatch: matchMedia('(prefers-reduced-motion: reduce)').matches, items: [], during: [],
                 pulse: [], restart: [] };
@@ -185,6 +191,7 @@ BEHAVIOUR = r"""
 async (args) => {
   const wait = ms => new Promise(r => setTimeout(r, ms));
   if (args.attr) document.documentElement.setAttribute('data-en-motion', args.attr);
+  if (args.look) document.documentElement.setAttribute('data-en-look', args.look);
   const K = window.EnamelUI, out = { errors: [] }, fail = m => out.errors.push(m);
   if (!K) return JSON.stringify({ errors: ['window.EnamelUI is missing'] });
   let appKeys = 0;
@@ -812,20 +819,28 @@ async (args) => {
 """
 
 
-def frame_checks(ff, base, mode, reduced):
-    """The frame checks, run in one browser. Returns (failures, report lines)."""
+def in_look(doc, look):
+    """A frame's document with the look on its <html>, or as it is."""
+    return doc.replace("<html ", f'<html data-en-look="{look}" ', 1) if look else doc
+
+
+def frame_checks(ff, base, mode, reduced, look=None):
+    """The frame checks, run in one browser and one look. Returns (failures, report lines)."""
     failures, lines = [], []
     ff.load(base + "docs/motion.html")
-    r = ff.run(RESPONSIVE, {"frames": json.dumps(FRAMES), "doc": FRAME_DOC, "reduced": "yes" if reduced else None},
+    r = ff.run(RESPONSIVE, {"frames": json.dumps(FRAMES), "doc": in_look(FRAME_DOC, look), "reduced": "yes" if reduced else None},
                f"the picker, toast and action bar frame check ({mode})")
     failures += [f"frames ({mode}): {m}" for m in r["errors"]]
-    c = ff.run(COMPONENTS, {"frames": json.dumps(FRAMES), "doc": COMPONENT_DOC}, f"the component frame check ({mode})")
+    c = ff.run(COMPONENTS, {"frames": json.dumps(FRAMES), "doc": in_look(COMPONENT_DOC, look)}, f"the component frame check ({mode})")
     failures += [f"components in frames ({mode}): {m}" for m in c["errors"]]
-    b = ff.run(SMALLEST_BOX, {"box": json.dumps(SMALLEST), "doc": SMALLEST_DOC}, f"the smallest box check ({mode})")
+    b = ff.run(SMALLEST_BOX, {"box": json.dumps(SMALLEST), "doc": in_look(SMALLEST_DOC, look)}, f"the smallest box check ({mode})")
     failures += [f"smallest box ({mode}): {m}" for m in b["errors"]]
     if ff.errors():
         failures.append(f"frames ({mode}): script errors: {ff.errors()}")
     ff.load(base + "docs/resize.html")
+    if look:
+        ff.run("async (args) => { document.documentElement.setAttribute('data-en-look', args.look); return 'true'; }",
+               {"look": look}, f"turning the look on ({mode})")
     p = ff.run(RESIZE_PAGE, {"smallest": f"{SMALLEST[0]:g}"}, f"the Resize page check ({mode})")
     failures += [f"resize.html ({mode}): {m}" for m in p["errors"]]
     if ff.errors():
@@ -957,8 +972,12 @@ class Firefox:
         shutil.rmtree(self.dir, ignore_errors=True)
 
 
-MODES = [("full", False, None, False), ("reduced", False, "reduced", True),
-         ("device-reduced", True, None, True), ("forced-full", True, "full", False)]
+# (mode, the device asks for reduced motion, data-en-motion, motion is reduced, data-en-look)
+MODES = [("full", False, None, False, None), ("reduced", False, "reduced", True, None),
+         ("device-reduced", True, None, True, None), ("forced-full", True, "full", False, None),
+         ("baseline", False, None, False, "baseline"), ("baseline-reduced", False, "reduced", True, "baseline")]
+# A focused picker row's fill in each look: cream, or white.
+FOCUS_FILL = {None: "rgb(242, 235, 218)", "baseline": "rgb(255, 255, 255)"}
 
 
 def check(base, pages, shots=None, quick=False, frames=True):
@@ -974,12 +993,12 @@ def check(base, pages, shots=None, quick=False, frames=True):
     for reduced_device in ((False,) if quick else (False, True)):
         ff = Firefox(reduced_device)
         try:
-            for mode, dev, attr, expect_reduced in MODES:
+            for mode, dev, attr, expect_reduced, look in MODES:
                 if dev != reduced_device:
                     continue
                 for page in pages:
                     ff.load(base + "docs/" + page)
-                    out = ff.run(PROBE, {"attr": attr}, f"the focus and motion probe on {page} ({mode})")
+                    out = ff.run(PROBE, {"attr": attr, "look": look}, f"the focus and motion probe on {page} ({mode})")
                     errs = ff.errors()
                     if errs:
                         failures.append(f"{page} ({mode}): script errors: {errs}")
@@ -988,12 +1007,12 @@ def check(base, pages, shots=None, quick=False, frames=True):
                     results[(mode, page)] = out
                     if page == "motion.html":
                         ff.load(base + "docs/" + page)
-                        b = ff.run(BEHAVIOUR, {"attr": attr}, f"the picker and toast behaviour check ({mode})")
+                        b = ff.run(BEHAVIOUR, {"attr": attr, "look": look}, f"the picker and toast behaviour check ({mode})")
                         failures += [f"behaviour ({mode}): {m}" for m in b["errors"]]
                         if ff.errors():
                             failures.append(f"behaviour ({mode}): script errors: {ff.errors()}")
-                        if b.get("fill") != "rgb(242, 235, 218)":
-                            failures.append(f"behaviour ({mode}): a focused picker row is {b.get('fill')}, not cream")
+                        if b.get("fill") != FOCUS_FILL[look]:
+                            failures.append(f"behaviour ({mode}): a focused picker row is {b.get('fill')}, not {FOCUS_FILL[look]}")
                         moving = not expect_reduced
                         if (b.get("panelAnim") != "none") != moving or (b.get("toastAnim") != "none") != moving:
                             failures.append(f"behaviour ({mode}): picker or toast animation is "
@@ -1011,6 +1030,9 @@ def check(base, pages, shots=None, quick=False, frames=True):
                     if shots and mode in ("full", "reduced"):
                         time.sleep(0.8)  # let focus arrive on the examples again
                         ff.screenshot(os.path.join(shots, f"{page[:-5]}-{mode}.png"))
+                    if look == "baseline":
+                        failures += [f"{page} ({mode}): {i['what']} moves when focused ({i['transform']})" for i in out["items"]
+                                     if "en-tile" not in i["what"].split() and i["transform"] not in ("none", "matrix(1, 0, 0, 1, 0, 0)")]
                     if expect_reduced:
                         for m in out["during"]:
                             for a in m["anims"]:
@@ -1048,19 +1070,30 @@ def check(base, pages, shots=None, quick=False, frames=True):
             responsive[mode] = more
         finally:
             ff.close()
+        # And in the baseline look: every size is the same, so everything fits there too.
+        ff = Firefox(False)
+        try:
+            mode = "full motion, baseline look"
+            errs, more = frame_checks(ff, base, mode, False, look="baseline")
+            failures += errs
+            responsive[mode] = more
+        finally:
+            ff.close()
     for page in pages:
         base_items = results[("full", page)]["items"]
-        for item in base_items:
-            if item["before"] == item["after"]:
-                failures.append(f"{page}: focusing {item['what']} changes nothing visible")
-        for mode in ran[1:]:
+        for first in ("full", "baseline"):
+            for item in results[(first, page)]["items"]:
+                if item["before"] == item["after"]:
+                    failures.append(f"{page}: focusing {item['what']} changes nothing visible ({first})")
+        for mode in ran:
+            base_items = results[("baseline" if mode.startswith("baseline") else "full", page)]["items"]
             items = results[(mode, page)]["items"]
             if [i["after"] for i in items] != [i["after"] for i in base_items]:
                 diff = [(a["what"], a["after"], b["after"]) for a, b in zip(base_items, items) if a["after"] != b["after"]]
-                failures.append(f"{page}: focus in {mode} motion differs from full motion: {diff[:2]}")
+                failures.append(f"{page}: focus in {mode} motion differs from full motion in the same look: {diff[:2]}")
         full, red = results[("full", page)], results[("reduced", page)]
         moving = sum(len(m["anims"]) + len(m["trans"]) for m in full["during"])
-        lines.append(f"  {page:16} {len(base_items):2} focusable examples; focus identical in all {len(ran)} modes; "
+        lines.append(f"  {page:16} {len(base_items):2} focusable examples; focus identical in all {len(ran)} modes (the same look); "
                      f"{moving} motions on focus in full, "
                      f"{sum(len(m['anims']) for m in red['during'])} animations and "
                      f"{sum(len(m['transforms']) for m in red['during'])} transforms in reduced"

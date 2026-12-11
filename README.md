@@ -8,17 +8,17 @@ Enamel is built with Claude Code from a designer's specs and decisions. [How thi
 
 ## The four token groups
 
-All tokens live in [`tokens/enamel.css`](tokens/enamel.css), in one `:root` block, and start with `--en-`.
+All tokens live in [`tokens/enamel.css`](tokens/enamel.css), in one `:root` block, and start with `--en-`. After it come the rules that switch the accent and the look.
 
 - **Group A, Steam baseline.** Greys, status colours, shadows, corner radius, gap, focus space and line height, matched to Steam's Gaming Mode so an Enamel app sits naturally beside it. Labelled *Steam baseline*.
-- **Group B, Enamel brand.** The named accents (each a colour and its ink; coral is the default), the active accent with its ink and glow, and the pill radius. Labelled *Enamel*. Switch the accent with `data-en-accent`; see the Accents section of `DESIGN.md`.
+- **Group B, Enamel brand.** The named accents (each a colour and its ink; coral is the default), the active accent with its ink and glow, and the pill radius. Labelled *Enamel*. Switch the accent with `data-en-accent`, and the whole look with `data-en-look`; see the Accents and Looks sections of `DESIGN.md`.
 - **Group C, Semantic.** What apps actually use: surfaces, text, focus, status, font, type sizes, spacing and sizes. These point at Groups A and B. They're labelled *Enamel*, except the type sizes, gutter, inset and sizes, which are matched to Steam's Gaming Mode and labelled *Steam baseline*.
 - **Group D, Motion.** Durations, curves, the focused tile's growth and the focus ring's breathing. Each is labelled *Steam baseline* (matched to how Gaming Mode moves) or *Enamel*. The components use them; reduced motion is described in the Motion section of `DESIGN.md`.
 
 ## Using it in an app
 
 1. Copy `tokens/enamel.css` and `DESIGN.md` into the app.
-2. Note the copied version (from [`VERSION`](VERSION), currently 0.15.0) next to them, for example in a comment at the top of the copied CSS or in the app's README.
+2. Note the copied version (from [`VERSION`](VERSION), currently 0.16.0) next to them, for example in a comment at the top of the copied CSS or in the app's README.
 3. Link `enamel.css` before the app's own styles. Use only the Group C tokens, and follow the rules in `DESIGN.md`.
 4. To use the components, also copy [`components/enamel-components.css`](components/enamel-components.css) and link it after `enamel.css`.
 5. For the picker dialog and the toast, also copy [`components/enamel-components.js`](components/enamel-components.js) and load it after the stylesheets. Apps with their own key handling should read the "Behaviour script" part of `DESIGN.md`.
