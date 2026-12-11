@@ -64,6 +64,8 @@ A size in rem grows with the user's text size and a size in px does not (see "Sc
 | `--en-sunken` | `inset 0 1px 4px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.08)` | Enamel |
 | `--en-focus-underside` | `4px` | Enamel |
 | `--en-lift` | `4px` | Enamel |
+| `--en-focus-rise` | `var(--en-lift)` (= `4px`) | Enamel |
+| `--en-focus-glow` | `100%` | Enamel |
 | `--en-speckle-fill` | `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='32'%3E%3Cg fill='none' stroke='%23F2EBDA' stroke-linecap='round'%3E%3Cpath stroke-width='1' stroke-opacity='0.9' d='M46.4 21.2h0M85.6 6.3h0M125.3 15.8h0M122.8 14.7h0M67.7 8.1h0M177.1 10.4h0M172.8 25.2h0M221.7 30.2h0M60.0 7.6h0M188.1 18.4h0M51.7 21.7h0M223.6 26.7h0M55.3 9.6h0M1.7 31.2h0M1.7 -0.8h0M56.4 23.3h0M137.7 19.0h0M134.8 26.4h0M153.6 9.7h0M29.4 15.3h0M236.3 4.6h0M175.1 20.2h0M41.0 6.6h0M175.7 14.0h0M104.2 15.4h0M25.9 22.5h0M150.6 17.1h0M86.9 26.0h0M210.9 17.4h0M22.7 4.7h0M39.0 2.5h0M166.0 17.4h0M52.2 29.1h0M161.2 25.3h0M209.4 21.8h0M134.9 31.5h0M134.9 -0.5h0M34.0 22.1h0M226.4 15.3h0M209.2 5.8h0M106.6 8.7h0M101.6 22.5h0M36.7 10.8h0M216.6 9.6h0M32.3 31.8h0M32.3 -0.2h0M138.5 0.6h0M138.5 32.6h0'/%3E%3Cpath stroke-width='1.5' stroke-opacity='0.9' d='M146.3 4.7h0M41.7 23.6h0M167.0 13.6h0M131.7 17.9h0M117.5 3.2h0M196.8 24.7h0M108.0 12.9h0M156.3 15.1h0M106.3 28.0h0M231.7 4.8h0M44.1 25.1h0M245.2 23.4h0M76.0 1.9h0M211.8 29.8h0M194.2 23.6h0M249.0 16.8h0M238.1 8.4h0M19.6 26.9h0M178.9 25.5h0M33.4 9.6h0M150.3 2.1h0M84.1 19.3h0M239.8 23.0h0M101.5 13.1h0M131.3 23.7h0M254.9 0.4h0M254.9 32.4h0M-1.1 0.4h0M-1.1 32.4h0'/%3E%3Cpath stroke-width='2' stroke-opacity='0.9' d='M236.9 25.7h0M11.7 8.2h0M70.0 6.9h0M41.6 4.4h0M173.0 14.0h0M27.4 27.0h0M213.8 8.3h0M212.4 24.8h0'/%3E%3C/g%3E%3C/svg%3E")` | Enamel |
 | `--en-speckle-page` | `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='640'%3E%3Cg fill='none' stroke='%23F2EBDA' stroke-linecap='round'%3E%3Cpath stroke-width='1' stroke-opacity='0.06' d='M92.3 431.6h0M395.8 78.1h0M324.0 157.9h0M23.5 76.7h0M416.6 86.2h0M71.1 116.8h0M260.2 303.4h0M417.2 486.3h0M76.7 213.2h0M500.8 38.4h0M19.5 396.0h0M568.5 504.9h0M323.4 360.5h0M274.3 192.9h0M51.3 231.3h0M140.9 222.6h0M513.5 448.5h0M151.8 621.5h0M20.6 443.2h0M429.5 584.6h0M254.1 135.3h0M240.0 197.9h0M203.4 308.6h0M574.2 575.3h0M351.0 187.0h0M462.2 624.2h0M172.3 64.1h0M307.7 622.7h0M452.1 223.6h0M199.2 469.7h0M126.5 554.1h0M21.4 416.4h0M477.3 403.7h0M571.1 49.3h0M568.1 41.4h0M559.2 538.9h0M43.7 600.7h0M302.3 266.0h0M345.3 48.0h0M583.0 519.2h0M533.6 29.3h0M178.6 338.8h0M255.9 215.6h0M372.7 260.9h0M148.7 66.5h0M150.1 427.2h0M188.2 603.9h0M226.0 562.7h0M385.3 224.1h0M475.7 219.1h0M177.5 540.8h0M25.1 605.3h0M311.3 331.8h0M416.4 326.6h0M17.0 104.6h0M552.7 347.0h0M494.8 606.6h0M226.1 338.2h0M368.0 478.8h0M9.0 519.5h0M317.6 290.8h0M65.5 411.1h0M35.8 245.5h0M111.0 265.2h0M268.6 0.5h0M268.6 640.5h0M217.4 388.5h0M548.6 322.2h0M459.7 255.7h0M370.8 62.1h0M55.1 604.8h0'/%3E%3Cpath stroke-width='1.5' stroke-opacity='0.08' d='M334.7 114.8h0M374.3 177.4h0M608.7 578.3h0M469.7 218.7h0M542.7 218.2h0M30.9 407.8h0M399.5 564.4h0M288.7 268.4h0M444.7 355.9h0M154.1 166.8h0M346.8 183.8h0M57.3 310.5h0M306.6 110.7h0M512.6 391.1h0M358.7 581.3h0M551.6 428.8h0M65.2 247.5h0M245.5 380.1h0M231.8 584.0h0M280.7 273.5h0M181.3 324.4h0M497.0 490.4h0M270.3 604.0h0M200.6 585.9h0M202.8 423.4h0M117.9 89.8h0M414.7 248.2h0M578.2 353.6h0M575.5 189.1h0M453.9 204.0h0M348.8 6.8h0M138.1 364.3h0M366.1 631.0h0M563.7 538.1h0M323.2 604.3h0M258.3 297.6h0M38.4 100.7h0M23.9 172.1h0M526.5 109.6h0M453.6 65.5h0M21.9 583.5h0M48.8 338.0h0M332.7 163.9h0M363.7 288.6h0'/%3E%3Cpath stroke-width='2.5' stroke-opacity='0.1' d='M214.8 78.3h0M2.1 287.9h0M642.1 287.9h0M574.8 599.3h0M533.0 536.3h0M419.9 587.4h0M93.8 201.3h0M487.9 220.6h0M41.0 515.3h0M145.8 463.8h0M195.8 565.8h0M383.6 529.9h0M340.0 266.5h0M549.6 611.3h0M402.7 267.0h0'/%3E%3C/g%3E%3C/svg%3E")` | Enamel |
 | `--en-speckle-page-accent` | `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='704' height='704'%3E%3Cg fill='none' stroke='%23000000' stroke-linecap='round'%3E%3Cpath stroke-width='1.5' stroke-opacity='1' d='M255.2 35.3h0M231.3 428.3h0M648.9 316.2h0M93.3 298.8h0M499.7 361.5h0M564.8 173.4h0M28.7 461.8h0M703.7 694.0h0M-0.3 694.0h0M11.9 681.8h0M225.7 336.4h0M440.0 22.8h0M2.9 451.0h0M436.3 127.4h0M48.2 479.7h0'/%3E%3Cpath stroke-width='2.5' stroke-opacity='1' d='M608.2 324.7h0M411.1 489.4h0M352.8 16.9h0M302.9 169.1h0M109.9 333.1h0M342.5 236.1h0'/%3E%3C/g%3E%3C/svg%3E")` | Enamel |
@@ -85,6 +87,8 @@ A size in rem grows with the user's text size and a size in px does not (see "Sc
 | `--en-focus-ring-offset` | `4px` | Enamel |
 | `--en-focus-fill` | `var(--en-cream)` (= `#F2EBDA`) | Enamel |
 | `--en-focus-fill-ink` | `var(--en-grey-7)` (= `#0E141B`) | Enamel |
+| `--en-focus-fill-pressed` | `var(--en-cream-pressed)` (= `#E6DDC8`) | Enamel |
+| `--en-toggle-knob` | `var(--en-cream)` (= `#F2EBDA`) | Enamel |
 | `--en-success` | `var(--en-green)` (= `#59BF40`) | Enamel |
 | `--en-warning` | `var(--en-yellow)` (= `#FFC82C`) | Enamel |
 | `--en-danger` | `var(--en-red)` (= `#D94126`) | Enamel |
@@ -125,6 +129,30 @@ A size in rem grows with the user's text size and a size in px does not (see "Sc
 | `--en-pulse-duration` | `1.2s` | Steam baseline |
 | `--en-pulse-count` | `4` | Enamel |
 | `--en-pulse-min` | `0.4` | Steam baseline |
+
+### The baseline look
+
+What `data-en-look="baseline"` changes (see "Looks" below). Every other token has the value above in both looks.
+
+| Token | Value in the baseline look |
+| --- | --- |
+| `--en-radius-face` | `var(--en-radius)` (= `2px`) |
+| `--en-radius-panel` | `var(--en-radius)` (= `2px`) |
+| `--en-satin-light` | `none` |
+| `--en-satin-edge` | `0 0 transparent` |
+| `--en-satin-shadow` | `0 0 transparent` |
+| `--en-lift-shadow` | `0 0 transparent` |
+| `--en-press-shadow` | `0 0 transparent` |
+| `--en-sunken` | `0 0 transparent` |
+| `--en-focus-underside` | `0px` |
+| `--en-focus-rise` | `0px` |
+| `--en-focus-glow` | `0%` |
+| `--en-speckle-fill` | `none` |
+| `--en-speckle-page` | `none` |
+| `--en-speckle-page-accent` | `linear-gradient(transparent, transparent)` |
+| `--en-focus-fill` | `#FFFFFF` |
+| `--en-focus-fill-pressed` | `var(--en-grey-1)` (= `#DCDEDF`) |
+| `--en-toggle-knob` | `#FFFFFF` |
 <!-- enamel-tokens:end -->
 
 ## Part 2: Rules
@@ -339,6 +367,7 @@ Anything that holds text uses a minimum height, never a fixed one, so wrapped te
 **The grid unit.** Every size is a multiple of 4 in its own unit: 0.25rem if it grows with text, 4px if it does not. Both are 4px at the default text size. Round up when unsure. `tools/check_guide.py` enforces this. The exceptions, each for a clear reason:
 - hairlines of 1 or 2px (rims, lips and edges), including Steam's `--en-radius`;
 - pills (999px);
+- the 2px corners of the baseline look, which are the baseline's own corner size and are never rounded;
 - speckle dots and their spacing;
 - ratios (line height, letter spacing, focus growth) and durations;
 - text sizes, which keep Steam's sizes;
@@ -357,6 +386,23 @@ Components move on their own; apps add no motion CSS. Only things that can be pr
 - **Reduced motion** applies when the device asks for it (`prefers-reduced-motion: reduce`) or when `data-en-motion="reduced"` is set on `<html>` (or on any element, for everything inside it). There is no pulse, no scale, no narrowing ring, no rising or dropping and no sliding or growing; those changes are instant, a tile's ring simply appears, a focused button turns cream at once and a press only darkens. Colour fades stay, at `--en-motion-fast`. Focus is exactly as visible as in full motion.
 - **Full motion** is forced with `data-en-motion="full"` on `<html>`, whatever the device asks for. Use it only when the app has its own motion setting and the user chose full motion there.
 - Without the attribute, Enamel follows the device.
+
+## Looks
+
+Enamel has two looks. The **Enamel look** is the default: its own material, with satin, rims, soft shadows, speckle, a cream focus fill on an accent underside, rounded corners and a lift. The **baseline look** is the plain, flat and quiet style Enamel was built on, for an app, or a person using it, that wants one.
+
+- **Switch it on:** `data-en-look="baseline"` on `<html>`. It also works on any element, for everything inside it; nothing inside it can switch back. Without the attribute, or with `data-en-look="enamel"`, the Enamel look applies.
+- **What changes:**
+  - Surfaces are flat: no satin, rim, lip or soft shadow, and a progress track is plain.
+  - No speckle, on the page or in a progress fill.
+  - Focus on buttons and picker rows is a plain white fill with dark text and no accent underside; pressed, it turns light grey. The hint bar's glyphs, which use the focus fill, and the knob of a toggle that is off turn white too. A focused destructive row keeps its red face, without the underside.
+  - Nothing rises or drops.
+  - A focused tile keeps its ring and its growth, and loses its glow.
+  - Corners are 2px. Pills and round marks stay round, and the L1 and R1 glyphs keep their 4px corners.
+- **What stays the same:** the accent, every other colour, every size, motion and reduced motion, and the lighter fallback. The lighter fallback only drops what the baseline look has already dropped, so the two together look the same as the baseline look alone.
+- **Every difference is a token.** The table "The baseline look" in Part 1 lists them, and `tokens/enamel.css` gives them in one rule after the `:root` block. The rise and drop of a pressed face is held by `--en-focus-rise`: at 0 there is nothing left to move. Nothing is left that a token can't hold; five component variables (`--en-c-rise`, `--en-c-underside-spread` and the three soft shadows) are only worked out from these tokens, and are set again wherever the look is switched on.
+- **The rules in Part 2 describe the Enamel look.** Where they mention cream, the underside or satin, the baseline look has what is listed here instead; all the others hold in both.
+- **In an app's own layout,** use the tokens and the look follows by itself. Never hard-code a value for one look.
 
 ## App artwork
 

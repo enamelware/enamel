@@ -4,6 +4,18 @@ A dated log of design decisions for the Enamel design system. Newest first.
 
 Kettle is the family of apps Enamel was built for; Kettle Video is the first of them and the first app built on Enamel.
 
+## 2026-12-11, the baseline look (0.16.0, #53)
+
+**The baseline look gives existing tokens other values, in one rule.** `[data-en-look="baseline"]` in `tokens/enamel.css` sets every token that differs. Chosen over a second set of "look" tokens because components and apps already use these names, so both follow the look without changing anything, and the Penpot file can hold the same list as a theme.
+
+**Four tokens are new, only where no token held the difference:** `--en-focus-rise`, `--en-focus-glow`, `--en-focus-fill-pressed` and `--en-toggle-knob`. `--en-lift` keeps its value in both looks, because it also sets the space between picker rows, and sizes are the same in both.
+
+**A pressed button or row turns light grey in the baseline look.** Its pressed colour was cream, which the look leaves out, and with no movement the colour is the only sign of a press.
+
+**A toggle's knob turns white too.** A cream knob would be the only cream left on a page whose focus is white.
+
+**Pills, round marks and the L1 and R1 glyphs keep their shape.** Only the corners Enamel's own look had rounded go back to 2px.
+
 ## 2026-12-02, the app artwork kit (0.15.0, #44)
 
 **The hero keeps its left half and its bottom quarter clear.** Steam lays an app's logo over the hero on the left or at the bottom, depending on the page, so nothing but the ground (its colour, the faint speckle and the faint top light) goes there. The plate sits in the top right, cropped off the right edge.

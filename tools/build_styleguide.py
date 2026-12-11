@@ -72,7 +72,9 @@ SECTIONS = [
         ("Text", ["--en-text-strong", "--en-text", "--en-text-soft", "--en-text-muted"], "text"),
     ]),
     ("focus", "Focus", [
-        (None, ["--en-focus-ring", "--en-focus-fill", "--en-focus-fill-ink"], "swatch"),
+        (None, ["--en-focus-ring", "--en-focus-fill", "--en-focus-fill-ink", "--en-focus-fill-pressed",
+                "--en-toggle-knob"], "swatch"),
+        (None, ["--en-focus-glow"], "strength"),
         (None, ["--en-focus-ring-width", "--en-focus-ring-offset", "--en-focus-underside"], "bar"),
     ]),
     ("type", "Type", [
@@ -93,11 +95,12 @@ SECTIONS = [
     ("satin", "Satin, lift and speckle", [
         (None, ["--en-satin-light"], "satin"),
         (None, ["--en-satin-edge", "--en-satin-shadow", "--en-lift-shadow", "--en-press-shadow", "--en-sunken"], "shadow"),
-        (None, ["--en-lift"], "bar"),
+        (None, ["--en-lift", "--en-focus-rise"], "bar"),
         ("Speckle", ["--en-speckle-fill"], "speckle-fill"),
         (None, ["--en-speckle-page"], "speckle-page"),
         (None, ["--en-speckle-page-accent"], "speckle-mask"),
     ]),
+    ("looks", "Baseline look", []),  # the tokens it changes; drawn by looks_section()
     ("shadows", "Shadows", [(None, ["--en-shadow-1", "--en-shadow-2",
                                     "--en-shadow-3", "--en-shadow-4"], "shadow")]),
     ("motion", "Motion", [
@@ -240,6 +243,9 @@ def sample(kind, name, value=None, groups=None):
     if kind == "glow":
         return (f'<div class="glow" style="box-shadow: 0 0 var(--en-space-inset) var(--en-space-tight) {v}; '
                 f'min-height: var(--en-size-row)"></div>')
+    if kind == "strength":
+        return (f'<div class="glow" style="box-shadow: 0 0 var(--en-space-inset) var(--en-space-tight) '
+                f'color-mix(in srgb, var(--en-accent-glow) {v}, transparent); min-height: var(--en-size-row)"></div>')
     if kind == "text":
         return f'<span style="color: {v}">Recently played</span>'
     if kind == "bar":
@@ -349,6 +355,20 @@ def accents_section(groups):
     return "".join(out)
 
 
+def looks_section(groups):
+    """The tokens the baseline look changes, with their value in each look."""
+    table = {t["name"]: t["value"] for t in en.all_tokens(groups)}
+    short = lambda v: "a speckle image" if v.startswith("url(") else v
+    full = lambda v: e(short(v)) + (f" &rarr; {e(short(f))}" if (f := en.resolve(groups, v)) != v else "")
+    rows = [f"<tr><td><code>{e(name)}</code></td><td><code>{full(table[name])}</code></td>"
+            f'<td><code class="look">{full(value)}</code></td></tr>' for name, value in en.looks()["baseline"].items()]
+    return ('<p class="lede">Enamel\'s own look is the default. <code>data-en-look="baseline"</code> on '
+            '<code>&lt;html&gt;</code> turns on the baseline look instead: flat, with no speckle, a white focus fill, '
+            'no lift and small corners. These are the tokens it changes; every other token is the same in both.</p>'
+            '<table class="checks"><thead><tr><th>Token</th><th>Enamel</th><th>Baseline</th></tr></thead>'
+            f'<tbody>{"".join(rows)}</tbody></table>')
+
+
 def menu(version, page):
     """The left menu block for one page, markers included: that page is marked
     current and only its sections are listed."""
@@ -420,6 +440,8 @@ def build():
                         'use. The named accents are under <a href="#accents">Accents</a>.</p>')
         if sid == "accents":
             body.append(accents_section(groups))
+        if sid == "looks":
+            body.append(looks_section(groups))
         if sid == "type":
             body.append("<p>Enamel uses the device's system font, so letter shapes differ between devices. "
                         "Sizes and spacing stay the same.</p>")

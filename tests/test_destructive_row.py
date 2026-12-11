@@ -92,7 +92,7 @@ class Styles(unittest.TestCase):
         for cls in CLASSES:
             body = next(d for s, d in rules(CSS, cls) if f'.{cls}:is(:focus-visible, [data-focused="true"])' in selectors(s))
             decl = declarations(body)
-            self.assertIn("var(--en-focus-underside) 0 var(--en-focus-ring)", decl["box-shadow"])
+            self.assertIn("var(--en-focus-underside) 0 var(--en-c-underside-spread) var(--en-focus-ring)", decl["box-shadow"])
             self.assertEqual(decl["transform"], "translateY(calc(-1 * var(--en-c-rise)))")
             body = next(d for s, d in rules(CSS, cls) if f'.{cls}:is(:active, [data-pressed="true"])' in selectors(s))
             self.assertEqual(declarations(body)["transform"], "translateY(0)")

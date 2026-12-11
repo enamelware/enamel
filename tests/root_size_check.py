@@ -13,7 +13,8 @@ component variable:
 
 Sizes that depend on their container (cqi), mix px and rem, or are not a
 length (percentages, ratios, shadows, times) are left out; the unit tests
-check those are the only ones.
+check those are the only ones. So are the ones in NO_SIZE, which have no size
+to scale.
 
     scripts/test.sh check root_size_check
 """
@@ -32,6 +33,9 @@ import browser_check  # noqa: E402
 from serve import Handler  # noqa: E402
 
 SCALE = 1.25
+# How far a focused face's underside is pulled in: nothing in the Enamel look,
+# and less than nothing in the baseline look. Neither can be measured as a width.
+NO_SIZE = {"--en-c-underside-spread"}
 
 
 def read(*parts):
@@ -61,6 +65,8 @@ def kinds():
     table = variables()
     scales, fixed = [], []
     for name, value in table.items():
+        if name in NO_SIZE:
+            continue
         full = resolved(table, value)
         # Shadows (Steam's, and Enamel's satin, lift, press and sunken ones) are not a length.
         if name.startswith("--en-shadow") or re.search(r"cqi|%|ms\b|\ds\b|#|[a-z]+-[a-z]|rgba?\(|inset",

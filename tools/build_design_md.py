@@ -38,6 +38,13 @@ def tables(groups):
             if final != t["value"]:
                 value += f" (= `{cell(final)}`)"
             out.append(f"| `{t['name']}` | {value} | {t['label']} |")
+    out += ["", "### The baseline look", "",
+            "What `data-en-look=\"baseline\"` changes (see \"Looks\" below). Every other token has the value above in "
+            "both looks.", "",
+            "| Token | Value in the baseline look |", "| --- | --- |"]
+    for name, value in en.looks()["baseline"].items():
+        final = en.resolve(groups, value)
+        out.append(f"| `{name}` | `{cell(value)}`" + (f" (= `{cell(final)}`)" if final != value else "") + " |")
     return "\n".join(out)
 
 

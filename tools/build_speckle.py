@@ -66,11 +66,14 @@ def value(name):
 def main():
     with open(en.CSS, encoding="utf-8") as f:
         text = f.read()
-    new = text
+    # Only the :root block: the baseline look's rule, after it, turns the speckle off.
+    end = text.index("}")
+    new, rest = text[:end], text[end:]
     for name in IMAGES:
         new, n = re.subn(rf"^(  {re.escape(name)}: )[^;]*;", lambda m: f"{m.group(1)}{value(name)};", new, flags=re.M)
         if n != 1:
             sys.exit(f"tokens/enamel.css must declare {name} once")
+    new += rest
     if new != text:
         with open(en.CSS, "w", encoding="utf-8") as f:
             f.write(new)

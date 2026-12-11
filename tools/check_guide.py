@@ -30,7 +30,7 @@ style guide page, stylesheet and script. Then checks that:
   - nothing that would be published breaks the public-writing rule in a way
     a pattern can find (check_public_text, see release_check.py);
 and prints the contrast of every text and background pair the components use,
-once per named accent. It also runs the accent check on every named accent
+once per look and named accent. It also runs the accent check on every named accent
 (see DESIGN.md, Accents) and checks that no component or page other than the
 token reference names a specific accent.
 
@@ -41,7 +41,7 @@ Motion, read from the stylesheet:
     identical, and together they cancel every animation, every transform
     and every transition that is not a colour fade.
 Motion, in the device's Firefox (tools/browser_check.py): every page in full
-and reduced motion, by attribute and by device setting; focus visible and
+and reduced motion, by attribute and by device setting, and in the baseline look; focus visible and
 identical in all of them; no animation or transform left in reduced motion;
 every component in frames from the smallest supported box to very wide
 (sizes from their space, no overflow, overlap or cut-off label, every focus
@@ -157,10 +157,10 @@ PAIRS = [
     ("Button", "label", "--en-text", "--en-surface-control", "text"),
     ("Button", "focused label", "--en-focus-fill-ink", "--en-focus-fill", "text"),
     ("Button", "primary label", "--en-accent-ink", "--en-accent", "text"),
-    ("Button", "pressed label", "--en-focus-fill-ink", "--en-cream-pressed", "text"),
+    ("Button", "pressed label", "--en-focus-fill-ink", "--en-focus-fill-pressed", "text"),
     ("Button", "focus underside, on a row", "--en-focus-ring", "--en-surface-raised", "graphic"),
     ("Button", "disabled label", "--en-text-muted", "--en-surface-control", "disabled"),
-    ("Toggle", "off thumb", "--en-cream", "--en-surface-control", "graphic"),
+    ("Toggle", "off thumb", "--en-toggle-knob", "--en-surface-control", "graphic"),
     ("Toggle", "on thumb", "--en-accent-ink", "--en-accent", "graphic"),
     ("Toggle", "on track, on a row", "--en-accent", "--en-surface-raised", "graphic"),
     ("Toggle", "focus ring, on a row", "--en-focus-ring", "--en-surface-raised", "graphic"),
@@ -512,7 +512,16 @@ def check_tokens():
             fail(f"index.html: {t['name']} missing or has a different value")
         if f"| `{t['name']}` | `{t['value'].replace('|', chr(92) + '|')}`" not in design:
             fail(f"DESIGN.md: {t['name']} missing or has a different value")
-    print(f"Tokens: all {len(en.all_tokens(groups))} on the token reference and in DESIGN.md with the same value")
+    baseline = en.looks()["baseline"]
+    part = design.split("### The baseline look", 1)[-1].split("\n## ", 1)[0]
+    section = index.split('<section id="looks">', 1)[-1].split("</section>", 1)[0]
+    for name, value in baseline.items():
+        if f'<td><code>{name}</code></td>' not in section or f'<code class="look">{h.escape(value)}' not in section:
+            fail(f"index.html: the baseline look's {name} missing or has a different value")
+        if f"| `{name}` | `{value.replace('|', chr(92) + '|')}`" not in part:
+            fail(f"DESIGN.md: the baseline look's {name} missing or has a different value")
+    print(f"Tokens: all {len(en.all_tokens(groups))} on the token reference and in DESIGN.md with the same value, "
+          f"and the {len(baseline)} the baseline look changes")
 
 
 def blend(over, alpha, base):
@@ -521,8 +530,14 @@ def blend(over, alpha, base):
 
 
 def check_contrast():
-    """Every component pair, once per named accent."""
+    """Every component pair, once per look and named accent."""
     groups = en.load()
+    contrast_in_look("Enamel", groups)
+    for name, values in en.looks().items():
+        contrast_in_look(name, en.in_look(groups, values))
+
+
+def contrast_in_look(look, groups):
     base = lambda n: en.resolve(groups, f"var({n})")
     strength = re.search(r"(\d+(?:\.\d+)?)%", base("--en-accent-glow"))
     if not strength:
@@ -533,7 +548,7 @@ def check_contrast():
         active = {"--en-accent": base(a["token"]), "--en-focus-ring": base(a["token"]),
                   "--en-accent-ink": base(a["ink"])}
         colour = lambda n: active.get(n) or base(n)
-        print(f"\nContrast with the {a['name']} accent (text needs 4.5:1, graphics 3:1, "
+        print(f"\nContrast in the {look} look with the {a['name']} accent (text needs 4.5:1, graphics 3:1, "
               "disabled controls have no minimum, white on the destructive red needs APCA Lc 60):")
         for comp, what, fg, bg, kind in PAIRS:
             if isinstance(bg, tuple) and bg[0] == "fleck":
@@ -551,7 +566,7 @@ def check_contrast():
                 lc = en.apca(colour(fg), b)
                 verdict = f"APCA Lc {lc:.0f}" + (", pass" if lc >= APCA_LARGE_OR_BOLD else ", FAIL")
                 if lc < APCA_LARGE_OR_BOLD:
-                    fail(f"contrast with {a['name']}: {comp}, {what}: APCA Lc {lc:.1f} "
+                    fail(f"contrast in the {look} look with {a['name']}: {comp}, {what}: APCA Lc {lc:.1f} "
                          f"(needs Lc {APCA_LARGE_OR_BOLD} for large or bold text)")
                 note = (f"{comp}, {what}: {r:.2f}:1, below 4.5:1 but allowed: APCA Lc {lc:.0f}, "
                         "and the text is large or bold (DESIGN.md, Part 2)")
@@ -565,7 +580,7 @@ def check_contrast():
             else:
                 verdict = "pass" if r >= need else "FAIL"
                 if r < need:
-                    fail(f"contrast with {a['name']}: {comp}, {what}: {r:.2f}:1 (needs {need}:1)")
+                    fail(f"contrast in the {look} look with {a['name']}: {comp}, {what}: {r:.2f}:1 (needs {need}:1)")
             print(f"  {comp:10} {what:32} {fg:20} on {bg_name:32} {r:5.2f}:1  {kind:8} {verdict}")
 
 
@@ -701,7 +716,11 @@ GRID_NAMES = {
     "--en-focus-affordance": "Steam baseline focus value",
     "--en-c-backdrop-blur": "Steam's blur",
 }
-GRID_EXCEPTIONS = ["hairlines of 1 or 2px (rims, lips and edges)", "pills (999px)", "speckle dots and their spacing",
+# The corners in the baseline look, off the grid for a reason: they are the
+# baseline's own corner size, which is never rounded.
+BASELINE_CORNERS = {"--en-radius-face": "2px", "--en-radius-panel": "2px"}
+GRID_EXCEPTIONS = ["hairlines of 1 or 2px (rims, lips and edges)",
+                   "the baseline look's 2px corners (the baseline's own corner size, never rounded)", "pills (999px)", "speckle dots and their spacing",
                    "ratios (line height, letter spacing, focus growth)", "durations",
                    "the formula and upper limit of a growing size (only its base is checked)"]
 
@@ -727,11 +746,20 @@ def grid_problems(css):
     return out
 
 
+def baseline_corner_problems(groups, values):
+    """[(token, value)] for each corner in the baseline look that is not the one allowed there."""
+    return [(name, values.get(name)) for name, want in BASELINE_CORNERS.items()
+            if name not in values or en.resolve(groups, values[name]) != want]
+
+
 def check_grid():
     paths = [en.CSS, COMPONENTS, SITE_CSS]
     for path in paths:
         for prop, value in grid_problems(read(path)):
             fail(f"{os.path.relpath(path, en.ROOT)}: {prop}: {value} breaks the grid unit rule")
+    groups = en.load()
+    for prop, value in baseline_corner_problems(groups, en.looks()["baseline"]):
+        fail(f"tokens/enamel.css: {prop}: {value} in the baseline look is not the baseline's 2px corner")
     print(f"Grid unit rule: every size in {len(paths)} stylesheets is a multiple of 4 in its own unit; exceptions allowed: "
           + "; ".join(GRID_EXCEPTIONS + [f"{n}* ({why})" for n, why in GRID_NAMES.items()]))
 
