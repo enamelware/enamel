@@ -7,7 +7,8 @@
                                              newer than the file's last change?
     --out FOLDER                             another folder than exports/
 
-The export is made through Penpot's own API and written to
+The export is made through Penpot's own API, as its documentation
+(/api/main/doc on the Penpot server) describes it, and written to
 exports/enamel-design-system-<VERSION>.penpot (the exports folder is ignored
 by git, so an export is never committed). It is attached to the GitHub release
 by hand.
@@ -28,7 +29,7 @@ checks itself: it must be a zip with a manifest (the form Penpot's import
 reads), and its pages must be the file's pages; a real import isn't tried.
 Standard library only.
 """
-import argparse, datetime, json, os, re, sys, tempfile, urllib.error, urllib.parse, urllib.request, zipfile, zlib
+import argparse, datetime, http.client, json, os, re, sys, tempfile, urllib.error, urllib.parse, urllib.request, zipfile, zlib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EXPORTS = os.path.join(ROOT, "exports")
@@ -41,12 +42,20 @@ TOKEN_VAR = "PENPOT_ACCESS_TOKEN"
 URL_VAR = "PENPOT_URL"
 DEFAULT_URL = "https://design.penpot.app"
 TIMEOUT = 120
+# Penpot's documented address for API calls, followed by the call's name.
+METHODS = "/api/main/methods/"
+# A plain name for this client: Penpot's server refuses Python's default one.
+CLIENT = "design-file-export/1.0"
 
 TOKEN_PLACE = "Penpot › Your account › Integrations › Personal access tokens"
 NO_TOKEN = (f"No Penpot access token: {TOKEN_VAR} is not set. Make one in {TOKEN_PLACE}, "
             f"set it as docs/penpot.md \"Set up the token\" says, then run this again. Nothing was written.")
 NO_FILE_ID = ("The id of the \"Enamel - Design System\" file isn't filled in yet: set FILE_ID in "
               "tools/penpot_export.py. Nothing was written.")
+
+BLOCKED = ("Penpot's protection against bots stopped the request ({code}) before it reached Penpot. The access "
+           "token is not the cause, so a new one won't help. Try again later; until it works, the export can be "
+           "made by hand in Penpot.")
 
 
 class PenpotError(Exception):
@@ -75,34 +84,56 @@ def _hide(text, token):
     return text.replace(token, "[token]") if token else text
 
 
+def _server(url):
+    parts = urllib.parse.urlsplit(url)
+    return parts.scheme, parts.netloc
+
+
+class _SameServer(urllib.request.HTTPRedirectHandler):
+    """Follows a redirect only on the same server, so the token never goes to another one."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if _server(newurl) != _server(req.full_url):
+            raise PenpotError("Penpot redirected the request to another server, so it wasn't followed.")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def _refusal(error, token):
+    """The plain message for an answer that is an error: from Penpot, or from the bot protection before it."""
+    kind = error.headers.get("Content-Type", "")
+    try:
+        info = json.loads(error.read().decode("utf-8", "replace"))
+    except (ValueError, OSError, http.client.HTTPException):
+        info = None
+    info = info if isinstance(info, dict) else {}
+    if error.code in (401, 403) and info.get("type") in ("authentication", "authorization"):
+        return f"Penpot refused the access token ({error.code}). Make a new one in {TOKEN_PLACE} and try again."
+    # The protection answers with a web page, or with its own kind of JSON when JSON is asked for.
+    if error.code == 403 and ("text/html" in kind or info.get("cloudflare_error")):
+        return BLOCKED.format(code=error.code)
+    detail = info.get("code") or info.get("type") or ""
+    return _hide(f"Penpot answered {error.code}" + (f" ({detail})" if detail else "") + ".", token)
+
+
 def _request(url, token, body=None, accept="application/json"):
-    headers = {"Accept": accept, "Authorization": f"Token {token}"}
+    headers = {"Accept": accept, "Authorization": f"Token {token}", "User-Agent": CLIENT}
     data = None
     if body is not None:
         headers["Content-Type"] = "application/json"
         data = json.dumps(body).encode("utf-8")
     req = urllib.request.Request(url, data=data, headers=headers, method="POST" if data else "GET")
     try:
-        with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:
+        with urllib.request.build_opener(_SameServer).open(req, timeout=TIMEOUT) as resp:
             return resp.headers.get("Content-Type", ""), resp.read()
     except urllib.error.HTTPError as e:
-        detail = ""
-        try:
-            info = json.loads(e.read().decode("utf-8", "replace"))
-            detail = info.get("code") or info.get("type") or ""
-        except (ValueError, AttributeError):
-            pass
-        if e.code in (401, 403):
-            raise PenpotError(f"Penpot refused the access token ({e.code}). Make a new one in {TOKEN_PLACE} "
-                              "and try again.")
-        raise PenpotError(_hide(f"Penpot answered {e.code}" + (f" ({detail})" if detail else "") + ".", token))
-    except (urllib.error.URLError, OSError) as e:
+        raise PenpotError(_refusal(e, token))
+    except (urllib.error.URLError, OSError, http.client.HTTPException) as e:
         reason = getattr(e, "reason", e)
         raise PenpotError(_hide(f"Penpot can't be reached at {_base_url()}: {reason}.", token))
 
 
-def _rpc(command, params, token, accept="application/json"):
-    return _request(f"{_base_url()}/api/rpc/command/{command}", token, params, accept)
+def _call(method, params, token):
+    return _request(_base_url() + METHODS + method, token, params)
 
 
 def _parse_time(value):
@@ -117,17 +148,18 @@ def _parse_time(value):
 
 def file_info(token, file_id):
     """The file's name, its last change (an aware datetime) and its page names, in order."""
-    _, raw = _rpc("get-file", {"id": file_id}, token)
+    _, raw = _call("get-file", {"id": file_id}, token)
     try:
         info = json.loads(raw.decode("utf-8"))
     except ValueError:
         raise PenpotError("Penpot sent back something that isn't the file's details.")
-    changed = info.get("modifiedAt") or info.get("modified-at")
+    changed = info.get("modifiedAt") if isinstance(info, dict) else None
     if not changed:
         raise PenpotError("Penpot didn't say when the file last changed.")
-    data = info.get("data") or {}
-    index = data.get("pagesIndex") or data.get("pages-index") or {}
-    pages = [(index.get(pid) or {}).get("name", "") for pid in data.get("pages") or []]
+    try:
+        pages = [info["data"]["pagesIndex"][page]["name"] for page in info["data"]["pages"]]
+    except (KeyError, TypeError):
+        raise PenpotError("Penpot didn't say which pages the file has.")
     return {"name": info.get("name", ""), "changed": _parse_time(changed), "pages": pages}
 
 
@@ -150,27 +182,27 @@ def _download_link(stream):
         if event == "error":
             raise PenpotError("Penpot couldn't make the export.")
         if event == "end":
+            # Events are in Penpot's transit encoding, where a link is {"~#uri": "https://..."}.
             try:
-                value = json.loads(data)
-            except ValueError:
-                value = data
-            if isinstance(value, dict):
-                value = value.get("uri") or value.get("url") or ""
-            value = str(value)
-            return value[2:] if value.startswith("~r") else value
+                link = json.loads(data)["~#uri"]
+            except (ValueError, KeyError, TypeError):
+                link = None
+            if not isinstance(link, str) or not link:
+                raise PenpotError("Penpot's export ended without a link to the file.")
+            return link
     raise PenpotError("Penpot's export ended without a file.")
 
 
 def download_export(token, file_id):
     """The .penpot file's bytes."""
-    kind, body = _rpc("export-binfile", {"fileId": file_id, "includeLibraries": False, "embedAssets": True},
-                      token, accept="text/event-stream, application/octet-stream")
+    # merge-libraries: anything the file uses from a library goes into the export.
+    kind, body = _call("export-binfile", {"fileId": file_id, "type": "merge-libraries"}, token)
     if "text/event-stream" not in kind:
         return body
-    link = urllib.parse.urljoin(_base_url() + "/", _download_link(body.decode("utf-8", "replace")))
-    if urllib.parse.urlsplit(link).netloc != urllib.parse.urlsplit(_base_url()).netloc:
+    link = _download_link(body.decode("utf-8", "replace"))
+    if _server(link) != _server(_base_url()):
         raise PenpotError("Penpot's export link points to another server, so it wasn't followed.")
-    return _request(link, token, accept="application/octet-stream, */*")[1]
+    return _request(link, token, accept="*/*")[1]
 
 
 def export_pages(path):

@@ -17,6 +17,12 @@ checks:
     is left behind;
   - the check flags a missing export and one older than the Penpot file, and
     passes a newer one;
+  - every call goes to Penpot's documented address (/api/main/methods/) with
+    a client name other than Python's default one, which the server refuses;
+  - the token is blamed only when Penpot itself refuses it: a 403 from the
+    protection against bots (a web page, or its own JSON) gets its own plain
+    message, and any other 403 blames nothing;
+  - the token is sent to no other server, by a link or by a redirect;
   - the token appears in no output and no written file, nor in any tracked
     file; the file id is kept in one place and the exports folder is ignored;
   - the docs describe the tool, the check and the hand attachment, and say
@@ -36,6 +42,9 @@ import penpot_export as pe  # noqa: E402
 
 FAKE_KEY = "invented-token-5f2c9a71d3"
 FILE_ID = "00000000-0000-0000-0000-000000000052"
+TOKEN_REFUSED = b'{"type":"authentication","code":"authentication-required"}'
+BOT_PAGE = b"<!DOCTYPE html><html><head><title>Just a moment...</title></head></html>"
+BOT_JSON = b'{"type":"https://example.com/error-1010/","title":"Error 1010: Access denied","cloudflare_error":true}'
 PAGES = ["Read me", "Overview", "Token reference", "Components", "Resize", "App artwork"]
 
 
@@ -55,13 +64,17 @@ def penpot_zip(pages=PAGES):
 
 
 class FakePenpot:
-    """A stand-in for Penpot's API: get-file, export-binfile and the asset link."""
+    """A stand-in for Penpot's API: get-file, export-binfile and the asset link,
+    answering as Penpot's documentation and published code say it does."""
 
     def __init__(self):
         self.changed = "2026-12-01T10:00:00.000Z"
         self.export = penpot_zip()
         self.stream = True
         self.seen = []
+        self.refusal = None
+        self.link = None
+        self.redirect = None
         fake = self
 
         class Handler(BaseHTTPRequestHandler):
@@ -77,8 +90,14 @@ class FakePenpot:
 
             def _signed_in(self):
                 fake.seen.append((self.path, self.headers.get("Authorization")))
+                if fake.refusal:
+                    self._send(*fake.refusal)
+                    return False
+                if self.headers.get("User-Agent", "").startswith("Python-urllib"):
+                    self._send(403, "application/json", BOT_JSON)
+                    return False
                 if self.headers.get("Authorization") != f"Token {FAKE_KEY}":
-                    self._send(401, "application/json", b'{"type":"authentication"}')
+                    self._send(401, "application/json", TOKEN_REFUSED)
                     return False
                 return True
 
@@ -86,17 +105,18 @@ class FakePenpot:
                 body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
                 if not self._signed_in():
                     return
-                if self.path == "/api/rpc/command/get-file":
+                if self.path == "/api/main/methods/get-file":
                     assert body == {"id": FILE_ID}, body
                     info = {"id": FILE_ID, "name": "Enamel - Design System", "modifiedAt": fake.changed,
                             "data": {"pages": [f"p{i}" for i in range(len(PAGES))],
                                      "pagesIndex": {f"p{i}": {"name": n} for i, n in enumerate(PAGES)}}}
                     self._send(200, "application/json", json.dumps(info).encode())
-                elif self.path == "/api/rpc/command/export-binfile":
-                    assert body["fileId"] == FILE_ID, body
+                elif self.path == "/api/main/methods/export-binfile":
+                    assert body == {"fileId": FILE_ID, "type": "merge-libraries"}, body
                     if fake.stream:
-                        events = ('event: progress\ndata: {"section":"export"}\n\n'
-                                  'event: end\ndata: "~r/assets/by-id/abc"\n\n')
+                        link = json.dumps({"~#uri": fake.link or fake.url + "/assets/by-id/abc"})
+                        events = ('event: progress\ndata: {"~:section":"~:file"}\n\n'
+                                  f"event: end\ndata: {link}\n\n")
                         self._send(200, "text/event-stream", events.encode())
                     else:
                         self._send(200, "application/octet-stream", fake.export)
@@ -105,6 +125,12 @@ class FakePenpot:
 
             def do_GET(self):
                 if self.path == "/assets/by-id/abc" and self._signed_in():
+                    if fake.redirect:
+                        self.send_response(307)
+                        self.send_header("Location", fake.redirect)
+                        self.send_header("Content-Length", "0")
+                        self.end_headers()
+                        return
                     self._send(200, "application/zip", fake.export)
 
         self.server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
@@ -140,6 +166,7 @@ class Tool(unittest.TestCase):
         self.penpot.export = penpot_zip()
         self.penpot.stream = True
         self.penpot.seen.clear()
+        self.penpot.refusal = self.penpot.link = self.penpot.redirect = None
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.out = os.path.join(tmp.name, "exports")
@@ -270,6 +297,61 @@ class Tool(unittest.TestCase):
         self.assertIn("refused the access token", said)
         self.assertNotIn(FAKE_KEY, said)
         self.assertEqual(self.written(), [])
+
+    def test_every_call_uses_the_documented_address(self):
+        self.assertEqual(self.run_main(token=FAKE_KEY)[0], 0)
+        self.assertEqual([path for path, _ in self.penpot.seen],
+                         ["/api/main/methods/get-file", "/api/main/methods/export-binfile", "/assets/by-id/abc"])
+
+    def test_bot_protection_does_not_blame_the_token(self):
+        for kind, body in (("text/html; charset=UTF-8", BOT_PAGE), ("application/json", BOT_JSON)):
+            with self.subTest(kind=kind):
+                self.penpot.refusal = (403, kind, body)
+                code, said = self.run_main(token=FAKE_KEY)
+                self.assertEqual(code, 1)
+                self.assertIn("protection against bots", said)
+                self.assertIn("token is not the cause", said)
+                self.assertNotIn("refused the access token", said)
+                self.assertNotIn(pe.TOKEN_PLACE, said)
+                self.assertEqual(self.written(), [])
+                os.makedirs(self.out, exist_ok=True)
+                with open(self.target(), "wb") as f:
+                    f.write(penpot_zip())
+                code, said = self.run_main("--check", token=FAKE_KEY)
+                self.assertEqual(code, 2)
+                self.assertIn("protection against bots", said)
+                os.remove(self.target())
+
+    def test_only_penpots_own_refusal_blames_the_token(self):
+        for status, body, blamed in ((401, TOKEN_REFUSED, True), (403, b'{"type":"authorization"}', True),
+                                     (403, b'{"type":"something-else"}', False), (403, b"", False),
+                                     (403, b"[]", False), (500, b'{"type":"authentication"}', False)):
+            with self.subTest(status=status, body=body):
+                self.penpot.refusal = (status, "application/json", body)
+                code, said = self.run_main(token=FAKE_KEY)
+                self.assertEqual(code, 1)
+                self.assertIn(str(status), said)
+                self.assertEqual("refused the access token" in said, blamed, said)
+                self.assertNotIn("protection against bots", said)
+
+    def test_token_never_goes_to_another_server(self):
+        other = FakePenpot()
+        self.addCleanup(other.close)
+        elsewhere = other.url + "/assets/by-id/abc"
+        for name in ("link", "redirect"):
+            with self.subTest(by=name):
+                self.penpot.link = self.penpot.redirect = None
+                setattr(self.penpot, name, elsewhere)
+                code, said = self.run_main(token=FAKE_KEY)
+                self.assertEqual(code, 1)
+                self.assertIn("another server", said)
+                self.assertEqual(other.seen, [])
+                self.assertEqual(self.written(), [])
+
+    def test_end_event_without_a_link_is_plain(self):
+        for data in ("null", "{}", '"text"', "not json"):
+            with self.subTest(data=data), self.assertRaisesRegex(pe.PenpotError, "without a link"):
+                pe._download_link(f"event: end\ndata: {data}\n\n")
 
     def test_unreachable_penpot_is_plain(self):
         with mock.patch.dict(os.environ, {pe.URL_VAR: "http://127.0.0.1:9"}):
