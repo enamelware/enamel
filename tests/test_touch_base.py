@@ -143,7 +143,7 @@ class Release(unittest.TestCase):
     def test_only_two_new_names(self):
         self.assertEqual(build_migration.ADDED_SINCE["0.14.0"], ["data-en-selectable", "data-en-pointer"])
         attrs = set(re.findall(r"\b(data-en-[a-z0-9-]+)", CSS))
-        self.assertEqual(attrs, {"data-en-lighter", "data-en-motion", "data-en-selectable", "data-en-pointer"})
+        self.assertEqual(attrs, {"data-en-lighter", "data-en-motion", "data-en-selectable", "data-en-pointer", "data-en-look"})
 
 
 if __name__ == "__main__":

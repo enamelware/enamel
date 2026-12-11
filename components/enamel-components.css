@@ -1,5 +1,5 @@
 /*
- * Enamel components, version 0.15.0.
+ * Enamel components, version 0.16.0.
  * Copyright (c) 2026 Mario Carabotta
  * SPDX-License-Identifier: MIT
  * Plain CSS. Link tokens/enamel.css first, then this file.
@@ -26,6 +26,8 @@
  * any element) is at the end of this file; data-en-motion="full" on <html>
  * keeps full motion whatever the device asks for. data-en-lighter="true" on
  * <html> or any element is the lighter fallback, for devices that stutter.
+ * data-en-look="baseline" on <html> or any element is the baseline look; its
+ * values are in tokens/enamel.css.
  * The picker dialog and the toast also have a small behaviour script,
  * components/enamel-components.js. These styles do not need it: a picker or
  * toast written by hand in HTML looks right without it, stopping one minimum
@@ -74,8 +76,20 @@
   --en-c-tile-glow: 8px;               /* how far a focused tile's soft glow fades out past its ring */
   --en-c-focus-stroke: 1px;            /* focused text on cream is drawn this much heavier, like semibold, without getting wider */
   --en-c-speckle-accent: 0.1;          /* how strong the page speckle's accent flecks are */
-  --en-c-rise: var(--en-lift);         /* how far a focused face rises; the lighter fallback sets it to nothing */
+  --en-c-rise: var(--en-focus-rise);   /* how far a focused face rises; the lighter fallback sets it to nothing */
+  --en-c-underside-spread: min(0px, var(--en-focus-underside) - 1px); /* none; with no underside, pulled in so that no accent shows at the corners */
   --en-c-satin-shadow: var(--en-satin-shadow); /* these three soft shadows are dropped by the lighter fallback */
+  --en-c-lift-shadow: var(--en-lift-shadow);
+  --en-c-press-shadow: var(--en-press-shadow);
+}
+
+/* The baseline look. Its values are tokens (tokens/enamel.css); these five
+   variables are worked out again here, so that they follow the look on any
+   element as well as on <html>. */
+[data-en-look="baseline"] {
+  --en-c-rise: var(--en-focus-rise);
+  --en-c-underside-spread: min(0px, var(--en-focus-underside) - 1px);
+  --en-c-satin-shadow: var(--en-satin-shadow);
   --en-c-lift-shadow: var(--en-lift-shadow);
   --en-c-press-shadow: var(--en-press-shadow);
 }
@@ -397,7 +411,7 @@ input, textarea, [contenteditable]:not([contenteditable="false"]), [data-en-sele
 .en-tile:is(:focus-visible, [data-focused="true"]) .en-tile__frame { box-shadow: none; }
 .en-tile:is(:focus-visible, [data-focused="true"])::after {
   outline-color: var(--en-focus-ring);
-  box-shadow: 0 0 var(--en-c-tile-glow) calc(var(--en-focus-ring-offset) + var(--en-focus-ring-width)) var(--en-accent-glow);
+  box-shadow: 0 0 var(--en-c-tile-glow) calc(var(--en-focus-ring-offset) + var(--en-focus-ring-width)) color-mix(in srgb, var(--en-accent-glow) var(--en-focus-glow), transparent);
   transition: none;
   animation: en-ring-in var(--en-motion-ring) var(--en-ease-standard),
              en-focus-pulse var(--en-pulse-duration) var(--en-ease-pulse)
@@ -458,12 +472,12 @@ input, textarea, [contenteditable]:not([contenteditable="false"]), [data-en-sele
   background-image: none;
   color: var(--en-focus-fill-ink);
   -webkit-text-stroke-width: var(--en-c-focus-stroke); /* in the text's own colour: semibold in look, never wider */
-  box-shadow: 0 var(--en-focus-underside) 0 var(--en-focus-ring), var(--en-c-lift-shadow);
+  box-shadow: 0 var(--en-focus-underside) 0 var(--en-c-underside-spread) var(--en-focus-ring), var(--en-c-lift-shadow);
   transform: translateY(calc(-1 * var(--en-c-rise)));
   transition-duration: var(--en-motion-medium);
 }
 .en-button:not(:disabled):is(:active, [data-pressed="true"]) {
-  background-color: var(--en-cream-pressed);
+  background-color: var(--en-focus-fill-pressed);
   background-image: none;
   color: var(--en-focus-fill-ink);
   box-shadow: var(--en-c-press-shadow);
@@ -492,7 +506,7 @@ input, textarea, [contenteditable]:not([contenteditable="false"]), [data-en-sele
   height: var(--en-c-toggle-thumb);
   margin-left: 0;
   border-radius: var(--en-radius-pill);
-  background: var(--en-cream);
+  background: var(--en-toggle-knob);
   transition: margin-left var(--en-motion-medium) var(--en-ease-standard),
               background-color var(--en-motion-medium) var(--en-ease-standard);
 }
@@ -727,14 +741,14 @@ input, textarea, [contenteditable]:not([contenteditable="false"]), [data-en-sele
   background: var(--en-focus-fill);
   color: var(--en-focus-fill-ink);
   -webkit-text-stroke-width: var(--en-c-focus-stroke); /* in the text's own colour: semibold in look, never wider */
-  box-shadow: 0 var(--en-focus-underside) 0 var(--en-focus-ring), var(--en-c-lift-shadow);
+  box-shadow: 0 var(--en-focus-underside) 0 var(--en-c-underside-spread) var(--en-focus-ring), var(--en-c-lift-shadow);
   transform: translateY(calc(-1 * var(--en-c-rise)));
   transition-duration: var(--en-motion-medium);
 }
 .en-picker__row:is(:focus-visible, [data-focused="true"]) .en-picker__desc,
 .en-picker__row:is(:focus-visible, [data-focused="true"]) .en-row__message { color: var(--en-focus-fill-ink); }
 .en-picker__row:is(:active, [data-pressed="true"]) {
-  background: var(--en-cream-pressed);
+  background: var(--en-focus-fill-pressed);
   color: var(--en-focus-fill-ink);
   box-shadow: var(--en-c-press-shadow);
   transform: translateY(0);
@@ -761,7 +775,7 @@ input, textarea, [contenteditable]:not([contenteditable="false"]), [data-en-sele
   background-color: var(--en-danger);
   color: var(--en-text-strong);
   -webkit-text-stroke-width: 0;
-  box-shadow: 0 var(--en-focus-underside) 0 var(--en-focus-ring), var(--en-c-lift-shadow);
+  box-shadow: 0 var(--en-focus-underside) 0 var(--en-c-underside-spread) var(--en-focus-ring), var(--en-c-lift-shadow);
   transform: translateY(calc(-1 * var(--en-c-rise)));
   transition-duration: var(--en-motion-medium);
 }

@@ -79,7 +79,8 @@ FIXED = {"--en-radius": "2px", "--en-radius-pill": "999px", "--en-focus-ring-wid
 # corners, tracks, the menu bar, the tile's glow and the rise.
 FIXED_C = {"--en-c-icon-stroke", "--en-c-backdrop-blur", "--en-c-glyph-shoulder-radius", "--en-c-tab-padding",
            "--en-c-button-padding", "--en-c-progress-height", "--en-c-progress-thin", "--en-c-menu-bar",
-           "--en-c-picker-inset", "--en-c-tile-glow", "--en-c-rise", "--en-c-focus-stroke"}
+           "--en-c-picker-inset", "--en-c-tile-glow", "--en-c-rise", "--en-c-focus-stroke",
+           "--en-c-underside-spread"}
 # Token and component variable changes: (name, old value, new value).
 TOKEN_CHANGES = [("--en-text-title", "30px"), ("--en-text-heading", "24px"), ("--en-text-body", "20px"),
                  ("--en-text-small", "15px"), ("--en-text-caps", "13px"), ("--en-space-gutter", "36px"),

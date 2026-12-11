@@ -2,9 +2,10 @@
 
 Shared by build_design_md.py, build_styleguide.py and check_guide.py.
 Standard library only. Also checks that the file parses: one :root block,
-then only the accent selection rules; balanced braces; every declaration well
+then only the accent selection rules and the baseline look; balanced braces; every declaration well
 formed; no duplicate names; every var() reference defined; and that the
-accent rules are complete and match the :root values (see check_accents).
+accent rules are complete and match the :root values (see check_accents). The
+baseline look's values are read by looks() and applied by in_look().
 """
 import os, re
 
@@ -24,6 +25,8 @@ DECL_RE = re.compile(r"^(--en-[a-z0-9-]+)\s*:\s*([^;]+?)\s*;\s*(?:/\*\s*(.*?)\s*
 VAR_RE = re.compile(r"var\((--en-[a-z0-9-]+)\)")
 ACCENT_SEL_RE = re.compile(r'\[data-en-accent(?:="([a-z][a-z0-9]*)")?\]')
 NAMED_ACCENT_RE = re.compile(r"--en-accent-([a-z][a-z0-9]*)")
+LOOK_SEL_RE = re.compile(r'\[data-en-look="([a-z][a-z0-9]*)"\]')
+LOOKS = ["baseline"]  # besides the default, enamel, which is the :root block
 ACTIVE = ("--en-accent", "--en-accent-ink")
 
 
@@ -45,8 +48,8 @@ def check_css(text):
     out = []
     for i, (sel, body) in enumerate(blocks):
         sel = sel.strip()
-        if i and not ACCENT_SEL_RE.fullmatch(sel):
-            raise TokenError(f"after :root only accent selection rules are allowed, found {sel!r}")
+        if i and not (ACCENT_SEL_RE.fullmatch(sel) or LOOK_SEL_RE.fullmatch(sel)):
+            raise TokenError(f"after :root only accent selection rules and looks are allowed, found {sel!r}")
         decls = {}
         for decl in filter(None, (d.strip() for d in body.split(";"))):
             m = re.fullmatch(r"(--en-[a-z0-9-]+)\s*:\s*(\S.*)", decl, flags=re.S)
@@ -99,8 +102,49 @@ def load(path=CSS):
         for ref in VAR_RE.findall(t["value"]):
             if ref not in seen:
                 raise TokenError(f"{t['name']} refers to undefined {ref}")
-    check_accents(groups, blocks[1:])
+    check_looks(groups, [b for b in blocks[1:] if LOOK_SEL_RE.fullmatch(b[0])])
+    check_accents(groups, [b for b in blocks[1:] if not LOOK_SEL_RE.fullmatch(b[0])])
     return groups
+
+
+def looks(path=CSS):
+    """The looks besides Enamel's own, {name: {token: value}}: each token that
+    differs, with its value in that look."""
+    with open(path, encoding="utf-8") as f:
+        blocks = check_css(f.read())
+    return {m.group(1): decls for sel, decls in blocks for m in [LOOK_SEL_RE.fullmatch(sel)] if m}
+
+
+def in_look(groups, values):
+    """The groups with a look's values in place of the Enamel ones."""
+    return [{**g, "tokens": [{**t, "value": values.get(t["name"], t["value"])} for t in g["tokens"]]} for g in groups]
+
+
+def check_looks(groups, rules):
+    """Each look in LOOKS needs exactly one [data-en-look="<name>"] rule. It may
+    only give existing tokens a different value, and never one that follows the
+    accent, which would stop following it."""
+    table = {t["name"]: t["value"] for t in all_tokens(groups)}
+    found = [LOOK_SEL_RE.fullmatch(sel).group(1) for sel, _ in rules]
+    if found != LOOKS:
+        raise TokenError(f"expected one data-en-look rule for each of {LOOKS}, found {found}")
+    accented = set(ACTIVE) | set(accent_dependents(groups))
+    for sel, decls in rules:
+        for name, value in decls.items():
+            if name not in table:
+                raise TokenError(f"{sel} sets {name}, which is not a token")
+            if value == table[name]:
+                raise TokenError(f"{sel} sets {name} to the value it already has")
+            if name in accented or any(r in accented for r in VAR_RE.findall(value)):
+                raise TokenError(f"{sel}: {name} depends on the accent, which a look never changes")
+            for ref in VAR_RE.findall(value):
+                if ref not in table:
+                    raise TokenError(f"{sel}: {name} refers to undefined {ref}")
+        # What points at a changed token must be in the look too: on an element
+        # inside the page it would keep the value worked out on :root.
+        for name, value in table.items():
+            if name not in decls and any(r in decls for r in VAR_RE.findall(value)):
+                raise TokenError(f"{sel}: {name} points at a token this look changes, so the look must set it too")
 
 
 def accents(groups):
