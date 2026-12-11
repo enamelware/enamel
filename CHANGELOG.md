@@ -8,7 +8,7 @@ An accent of a project's own (#58): set from the project's own styles, with a ch
 
 **Renamed or removed: none.** No token, component class, state attribute, component variable, or script function or event was renamed, removed or added.
 
-**Who should adopt it, and when:** any app that wants its own accent, whenever it chooses. Apps need to change nothing.
+**Who should adopt it, and when:** Kettle Video and any other app, whenever it next re-syncs. Apps need to change nothing; only an app that wants its own accent has something to use.
 
 Added:
 - The Accents section of DESIGN.md says how to set an accent without editing Enamel's files: two values, the accent and its ink, in the app's own styles after `enamel.css`.
