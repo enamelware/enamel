@@ -41,7 +41,7 @@ Token names are version 0 and may change until Kettle Video ships, so an app che
 
 ## Who uses this
 
-- Kettle Video, the first app built on Enamel, uses this system through an unmodified copy in its `vendor/enamel/` folder. Its repo is private.
+- Kettle Video, the first app built on Enamel, uses this system through an unmodified copy in its `vendor/enamel/` folder. Its repo is public.
 - Apps update by re-running their own sync script after a new VERSION here. Nothing in this repo reaches into an app.
 - Nothing in this repo edits an app's files.
 - Renaming or removing a token, a component class or a state attribute breaks apps, so what would break is reported before any such change is made.
