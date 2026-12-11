@@ -4,6 +4,12 @@ A dated log of design decisions for the Enamel design system. Newest first.
 
 Kettle is the family of apps Enamel was built for; Kettle Video is the first of them and the first app built on Enamel.
 
+## 2026-12-11, the workflow comes from the handbook plugin (#66)
+
+**Enamel keeps no copy of the workflow.** The commands, the helper agents, their guard and the workflow scripts, with their tests, are the Enamelware handbook plugin's, version 2.0.0. Chosen because a copy in each repo drifts from the others. Enamel keeps its own checks, its settings, and a short section in CLAUDE.md for what is only its own. Older entries in this log name files that are now gone.
+
+**Each gap an app finds is its own issue, labelled `gap`.** The standing list (#7) is closed. An issue of its own can be sized, built and waited for like any other.
+
 ## 2026-12-11, the baseline look (0.16.0, #53)
 
 **The baseline look gives existing tokens other values, in one rule.** `[data-en-look="baseline"]` in `tokens/enamel.css` sets every token that differs. Chosen over a second set of "look" tokens because components and apps already use these names, so both follow the look without changing anything, and the Penpot file can hold the same list as a theme.

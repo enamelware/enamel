@@ -84,12 +84,12 @@ class OldAccountName(unittest.TestCase):
 
     def test_it_reads_the_whole_repo(self):
         files = set(repo_files())
-        for rel in ("README.md", "CLAUDE.md", "NOTICE.md", ".claude/board.json", "scripts/board.sh",
+        for rel in ("README.md", "CLAUDE.md", "NOTICE.md", ".claude/enamelware.json", "scripts/test.sh",
                     "tools/check_guide.py", "docs/overview.html", "tokens/enamel.css"):
             self.assertIn(rel, files)
 
     def test_the_board_settings_use_the_new_owner(self):
-        text = read_text(".claude/board.json")
+        text = read_text(".claude/enamelware.json")
         self.assertIn(f'"owner": "{NEW}"', text)
         self.assertIn(f'"repo": "{NEW}/enamel"', text)
         self.assertIn(f"https://github.com/users/{NEW}/projects/1", text)
@@ -97,7 +97,7 @@ class OldAccountName(unittest.TestCase):
     def test_a_planted_mention_is_caught(self):
         for sentence in (f"See https://github.com/{OLD}/enamel.", f"git@github.com:{OLD}/enamel.git",
                          f"The {OLD.upper()} board.", f"Owned by {OLD.capitalize()}."):
-            for rel in ("README.md", "scripts/board.sh", ".claude/board.json"):
+            for rel in ("README.md", "scripts/test.sh", ".claude/enamelware.json"):
                 with self.subTest(rel=rel, sentence=sentence):
                     self.assertEqual(problems(rel, f"one\n{sentence}\nthree\n"), [f"{rel} line 2"])
 

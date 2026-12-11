@@ -78,10 +78,10 @@ EMAIL = re.compile(r"(?<![\w.+-])[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 SSH_HOST = re.compile(r"^git@github\.com$")
 
 
-# The public-text check. The GitHub account and its one public repo; any
-# other repo of the account is private.
+# The public-text check. The GitHub account and its public repos (one name in
+# parts, as its folder is also named so); any other repo of the account is private.
 ACCOUNT = "enamelware"
-PUBLIC_REPOS = {"enamel", "handbook"}
+PUBLIC_REPOS = {"enamel", "handbook", "kettle-" + "video"}
 OLD_ACCOUNT = "steamos" + "tools"
 HOME_PATH = "a home folder path"
 OWNER_WORDING = "the " + "own" + "er"     # in parts, so this file doesn't use the words
@@ -103,6 +103,8 @@ REPO_SLUG = re.compile(rf"(?<![\w.+-])(?<!users/)(?<!orgs/){ACCOUNT}/([\w-]+(?:\
 # signing keys, and Claude Code's own login.
 SECRET_RULE = re.compile(r"(?:Read|Edit)\(~/(?:\.ssh|\.config/gh|\.gnupg)/\*\*\)"
                          r"|(?:Read|Edit)\(~/(?:\.claude/\.credentials\.json|\.git-credentials|\.netrc)\)")
+# The allow rule that lets Claude Code read the handbook plugin, where it is installed.
+PLUGIN_RULE = "Read(" + "~" + "/.claude/plugins/**)"
 BOARD_ADDRESS = re.compile(r"https://github\.com/users/[\w-]+/projects/\d+")
 
 
@@ -123,24 +125,28 @@ def _line_value(line):
     return value if isinstance(value, str) else None
 
 
-def secret_deny_lines(text):
-    """The numbers of the lines in a settings file that hold a deny rule for a secret folder, and nothing else."""
+def settings_rule_lines(text):
+    """The numbers of the lines in a settings file that hold a deny rule for a secret folder or the
+    allow rule for the plugin folder, and nothing else."""
     if not _json(text):
         return set()
-    out, in_deny = set(), False
+    out, kind = set(), None
     for n, line in enumerate(text.splitlines(), 1):
-        if re.fullmatch(r'\s*"deny":\s*\[\s*', line):
-            in_deny = True
-        elif in_deny and re.match(r"\s*\]", line):
-            in_deny = False
-        elif in_deny and SECRET_RULE.fullmatch(_line_value(line) or ""):
+        opened = re.fullmatch(r'\s*"(\w+)":\s*\[\s*', line)
+        rule = _line_value(line) or ""
+        if opened:
+            kind = opened.group(1)
+        elif re.match(r"\s*\]", line):
+            kind = None
+        elif kind == "deny" and SECRET_RULE.fullmatch(rule) or kind == "allow" and rule == PLUGIN_RULE:
             out.add(n)
     return out
 
 
 def board_address_lines(text):
-    """The number of the line in the board settings that holds the board's own address, and nothing else."""
-    if not BOARD_ADDRESS.fullmatch(str(_json(text).get("projectUrl"))):
+    """The number of the line in the workflow settings that holds the board's own address, and nothing else."""
+    board = _json(text).get("board")
+    if not isinstance(board, dict) or not BOARD_ADDRESS.fullmatch(str(board.get("projectUrl"))):
         return set()
     return {n for n, line in enumerate(text.splitlines(), 1)
             if re.fullmatch(r'\s*"projectUrl":\s*"' + BOARD_ADDRESS.pattern + r'",?\s*', line)}
@@ -152,10 +158,11 @@ def board_address_lines(text):
 PUBLIC_TEXT_ALLOWED = {
     (".claude/settings.json", HOME_PATH): (
         "the deny rules keep Claude Code out of the secret folders (SSH keys, GitHub login, git credentials) in the "
-        "home folder of whoever runs it; they are written from the home folder's short form, with no name in them",
-        secret_deny_lines),
-    (".claude/board.json", BOARD_LINK): (
-        "the workflow's board settings: the board's own address, which the board script and its tests read",
+        "home folder of whoever runs it, and one allow rule lets it read the handbook plugin installed there; they are "
+        "written from the home folder's short form, with no name in them",
+        settings_rule_lines),
+    (".claude/enamelware.json", BOARD_LINK): (
+        "the workflow settings: the board's own address, which the handbook plugin's board script reads",
         board_address_lines),
 }
 

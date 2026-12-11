@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Mario Carabotta
 # SPDX-License-Identifier: MIT
 """Issue #1: the toast fades out in place (0.5.1), the picker sentence on the
-Overview page, the "Gaps found by the apps" issue named in CLAUDE.md and
+Overview page, the line on gaps found by apps in CLAUDE.md and
 README.md, and the version and changelog that go with them.
 
 The toast's fade, its removal after the fade and its instant removal in
@@ -114,15 +114,14 @@ class OverviewPickerRule(unittest.TestCase):
         self.assertEqual(text.count(self.SENTENCE), 1)
 
 
-class GapsIssueNamed(unittest.TestCase):
-    def test_claude_md_and_readme_name_it(self):
+class GapsHaveTheirOwnIssues(unittest.TestCase):
+    def test_claude_md_and_readme_say_so(self):
         for name in ("CLAUDE.md", "README.md"):
             text = read(name)
             m = re.search(r'Gaps found while building an app[^\n]*', text)
             self.assertIsNotNone(m, f"{name}: the gaps line is missing")
-            self.assertIn('"Gaps found by the apps"', m.group(0), name)
-            self.assertIn("#7", m.group(0), name)
-            self.assertIn("gaps", m.group(0), name)
+            self.assertIn("its own issue here, labelled `gap`", m.group(0), name)
+            self.assertNotIn("#7", m.group(0), name)
 
 
 class VersionAndChangelog(unittest.TestCase):

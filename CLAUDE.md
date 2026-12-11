@@ -12,45 +12,42 @@ docs/index.html, docs/components.html, docs/motion.html, docs/resize.html and do
 
 ## Who uses this
 
-- Kettle Video, the first app built on Enamel, uses an unmodified copy in its `vendor/enamel/` folder. Apps update by re-running their own sync script after a new VERSION here. The Kettle Video repo is read from here only through `scripts/peek.sh`. Never edit an app's files from here; if Kettle Video needs to change, say so in the issue comment and the report.
+- Kettle Video, the first app built on Enamel, uses an unmodified copy in its `vendor/enamel/` folder. Apps update by re-running their own sync script after a new VERSION here. The Kettle Video repo is read from here only through `enamelware-peek`. Never edit an app's files from here; if Kettle Video needs to change, say so in the issue comment and the report.
 - Kettle Video keeps the old names (the "kt" prefix and the old file names) until its own switch issue, which follows MIGRATION.md. This repo's folder is called `enamel`; apps look for a folder called "enamel" first and fall back to the old folder name.
-- Gaps found while building an app are fixed here, then the app re-syncs. Apps never style around a missing part: they add the gap to the standing issue "Gaps found by the apps" (#7, label `gaps`).
+- Gaps found while building an app are fixed here, then the app re-syncs. Apps never style around a missing part: they file the gap as its own issue here, labelled `gap`.
 
-## How the work is done
+## Workflow in this repo
 
-The workflow is the handbook's (operations and decisions skills); Enamel's details are in `.claude/commands/` and `.claude/agents/`, and [docs/how-this-repo-is-built.md](docs/how-this-repo-is-built.md) explains it for visitors.
+The workflow is the handbook plugin's: /enamelware:draft, /enamelware:next and /enamelware:tidy, their helper agents and scripts, set up by `.claude/enamelware.json` (the board, write areas, the decision log, releases, Kettle Video, the Penpot file new designs come from, how a branch is tried). `docs/how-this-repo-is-built.md` explains it for visitors.
 
-- Issues live in this repo and on the shared "Kettle" board (IDs in `.claude/board.json`). Board and pull request changes only through `scripts/board.sh`, which only reads, moves and labels this repo's cards, opens and merges the pull requests of this repo's issue branches, and closes the ones already in Done.
-- **Testing before main** is the handbook's (operations skill). Here a branch is tried with the style guide launcher's "Try a branch". Enamel keeps no data of its own, so the handbook's rule on backing up data before trying a branch doesn't apply.
-- Checks only through `scripts/test.sh`, in two modes: `scripts/test.sh` (quick) runs the unit tests, the build and structure checks, and the device's Firefox only on the style guide pages the change touches, in full and reduced motion; `scripts/test.sh full` runs everything, including the complete style guide check in Firefox.
-- **Sizes** are the handbook's operations skill's. Here a screen is a component or a style guide page; Enamel's own files behind the S limits are the tokens file `tokens/enamel.css`, the style guide launcher and its local server `tools/serve.py`, and the licence files `LICENSE` and `NOTICE.md`; Enamel has no settings file, keeps no data of its own and copies in no files from elsewhere; regenerated files are the ones the build scripts write; and the issues of a series share a `series: <name>` label.
-- **Decide more, stop less.** "The design system" means this repo's own tokens and components; the details are in `.claude/commands/next.md`, "Decide or block".
-  - Choices made without asking follow the handbook's three levels (its decisions skill, "Three levels"). Only a "decide and flag" choice gets an issue comment "Decided: <what>. Why: <one line>. To change it, reply on this issue." and the `decided` label; a plain "decide" gets neither.
-  - Hard stops, the only reasons to stop, are the handbook's (its decisions skill), plus: copying anything of Valve's; adding, renaming or removing a token, component class, state attribute or script function the issue doesn't ask for; anything that could change, move or delete files outside the repo, or that a git revert can't undo; security; the issue and CLAUDE.md contradicting each other.
-  - Design system changes are expected: everything here that uses a changed size, colour or component follows, and that is in scope. Never hardcode a size a token provides: read the token or measure the element.
-- Every change apps would notice bumps `VERSION` and adds a plain-language `CHANGELOG.md` entry, which says what apps must change for any rename or removal. Releasing and tagging: `.claude/commands/next.md`, step 6 and the merge step (step 0).
-- Idle work is paused: `/next all` stops when nothing is left to build, and test-writer and refactor-scout run only through `/tidy` (refactor-scout on Sonnet, or Opus with `/tidy deep`).
-- When asked to continue or change #N, read that issue and its comments with `gh` first.
-- The phrase "#N failed: <what happened>" (several issue numbers allowed) comments the feedback on the issue and moves it to More to do, without starting the fix.
+- **Checks** only through `scripts/test.sh`: quick runs the unit tests, the build and structure checks, and the device's Firefox only on the style guide pages the change touches, in full and reduced motion; `full` runs everything, including the complete style guide check in Firefox.
+- **Extra hard stops,** on top of the handbook's: copying anything of Valve's, or doing more to the Steam client than read it; adding, renaming or removing a token, component class, state attribute or script function the issue doesn't ask for (apps use these names), or adding a rule it doesn't ask for; anything that could change, move or delete files outside the repo; security; the issue and this file contradicting each other.
+- **Files behind the size limits** (the handbook's "Sizes"): a screen here is a component or a style guide page; the files are the tokens file `tokens/enamel.css`, the style guide launcher and its local server `tools/serve.py`, and the licence files `LICENSE` and `NOTICE.md`. Enamel has no settings file, keeps no data of its own and copies in no files from elsewhere; regenerated files are the ones the build scripts write.
+- **After a change** to tokens, rules or components: the build scripts, as the top of this file says, and run them twice to see the second run changes nothing.
+- **Releases** happen in the merge step of the issue that finishes a version, after the full check (the settings' `releases`, whose `afterRelease` command runs once the version is tagged; none yet): every change apps would notice bumps `VERSION` and adds a plain-language `CHANGELOG.md` entry saying what apps must change for any rename or removal.
+- **Kettle Video** is read only through `enamelware-peek`, never changed from here: what it needs goes in the testing comment and the report.
+- **Gaps found by apps** arrive as issues here, one per gap, in Drafted with the label `gap`, linked to the app's issue that waits for it. The app's issue goes on once the gap is fixed, released and brought in.
+- **Trying a branch** with the style guide launcher's "Try a branch" never changes this folder: the branch is served from the copy in `enamel-try-branch`, next to it, which is where a branch's own commands are run. Enamel keeps no data of its own, so the handbook's rule on backing up data before trying a branch doesn't apply.
+- "#N failed: <what happened>" (several numbers allowed) comments the feedback on the issue and moves it to More to do, without starting the fix.
 
 ## Hard rules
 
 - Steam baseline values are recorded under Enamel's own names only. Nothing else comes from Valve or the Steam client, class names included.
 - Case-study and portfolio material never goes in this repo; it is kept outside it.
-- Scripts are kept in tools/; the workflow's small shell wrappers are in scripts/.
+- Scripts are kept in tools/; the shell wrapper the workflow runs, `scripts/test.sh`, is in scripts/.
 - Do not rename, add or remove tokens or rules unless asked. If one seems missing, say so in the report instead.
-- Commit and push only as `/next` describes: issue branches and their pull requests on GitHub, and `main` only in its merge step.
+- Commit and push only as /enamelware:next describes: issue branches and their pull requests on GitHub, and `main` only in its merge step.
 - No file names a capture size or a device as the source of a value; the rest of the layout rule is DESIGN.md Part 2.
 - Verify your own work: the CSS parses; the page opens without errors; every token in enamel.css appears on the page and in DESIGN.md Part 1 with the same value; the page uses no colour that is not a token; running the DESIGN.md script twice changes nothing the second time.
 
 ## Public writing
 
-Enamel is public and part of a design portfolio, so everything a visitor can read makes sense to a stranger: the README, docs/, DESIGN.md, DECISIONS.md, CHANGELOG.md, MIGRATION.md, the style guide, the workflow files in `.claude/`, issues and comments. Testing comments and reports follow it, and so do commit messages. Past commits are never rewritten. The handbook's product skill (principle 7) and decisions skill (the hard stop on private details) apply; here they also mean:
+Enamel is public and part of a design portfolio, so everything a visitor can read makes sense to a stranger: the README, docs/, DESIGN.md, DECISIONS.md, CHANGELOG.md, MIGRATION.md, the style guide, the workflow settings in `.claude/`, issues and comments. Testing comments and reports follow it, and so do commit messages. Past commits are never rewritten. The handbook's product skill (principle 7) and decisions skill (the hard stop on private details) apply; here they also mean:
 
 - **Project voice:** "Enamel uses…", "Chosen because…". Never "I", "we", "you", and never "owner" for the person who runs the project. Instructions addressed to Claude Code, in CLAUDE.md and `.claude/`, may speak to it as "you".
 - **Devices** are named only as reference hardware: Steam Deck (SteamOS) and Retroid Pocket Nova (Armada).
 - **Nothing private** also means no machine or login names, no email addresses (the commit address included), and no references to private chats, documents, design canvases, boards or repos. Those are described in words; links only go to public places. Example content is always invented.
-- **Issues** use the headings in `.claude/commands/draft.md` (step 4); issues the workflow files by itself keep the headings their later steps read.
+- **Issues** use /enamelware:draft's headings; issues the workflow files by itself keep the headings their later steps read.
 - Workflow terms are explained in [docs/how-this-repo-is-built.md](docs/how-this-repo-is-built.md); public text points there.
 - **Checked automatically** by the public-text check in `tools/release_check.py` (part of the quick checks), in every published file, this one and `.claude/` included; the few lines that need a flagged text are listed in it with the reason. The reviewer checks every change against this section.
 

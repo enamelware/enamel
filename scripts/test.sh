@@ -3,9 +3,10 @@
 # SPDX-License-Identifier: MIT
 #
 # The one way to run Enamel's automated checks, so a single narrow
-# permission rule covers them (see CLAUDE.md, "How the work is done").
+# permission rule covers them (see CLAUDE.md, "Workflow in this repo").
 #
-#   scripts/test.sh [quick] [--again]  the quick suite, run on every issue: the
+#   scripts/test.sh [quick [NAME...]] [--again]
+#                                    the quick suite, run on every issue: the
 #                                    unit tests in tests/, then
 #                                    tools/check_guide.py --quick (tokens parse,
 #                                    generated pages and DESIGN.md up to date,
@@ -13,9 +14,10 @@
 #                                    component state shown, contrast, accents,
 #                                    motion, and the device's Firefox on the
 #                                    style guide pages the change touches, in
-#                                    full and reduced motion)
+#                                    full and reduced motion). It already narrows
+#                                    itself to the change, so names are ignored
 #   scripts/test.sh full [--again]   everything, run before any VERSION bump and
-#                                    at the end of /next all: the unit tests,
+#                                    at the end of /enamelware:next all: the unit tests,
 #                                    the complete style guide check in the
 #                                    device's Firefox (every page, four motion
 #                                    modes, the frame checks, a larger font),
@@ -168,7 +170,16 @@ run_mode() {
 
 case "${1:-}" in
     ""|--again) run_mode quick "${1:-}" ;;
-    quick) run_mode quick "${2:-}" ;;
+    quick)
+        # The shared workflow may name checks; this quick suite ignores the names.
+        again=""
+        for word in "${@:2}"; do
+            case "$word" in
+                --again) again="--again" ;;
+                -*) echo "usage: scripts/test.sh quick [NAME...] [--again]" >&2; exit 2 ;;
+            esac
+        done
+        run_mode quick "$again" ;;
     full|all) run_mode full "${2:-}" ;;
     unit) shift; unit "$@" ;;
     check)
@@ -177,6 +188,6 @@ case "${1:-}" in
     checks) checks ;;
     guide) python3 tools/check_guide.py ;;
     *)
-        echo "usage: scripts/test.sh [quick | full] [--again] | unit MODULE... | check NAME | checks | guide" >&2
+        echo "usage: scripts/test.sh [quick [NAME...] | full] [--again] | unit MODULE... | check NAME | checks | guide" >&2
         exit 2 ;;
 esac
