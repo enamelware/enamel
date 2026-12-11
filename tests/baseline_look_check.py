@@ -14,7 +14,9 @@ temporary profile):
   - every component keeps its size, at rest and focused;
   - the lighter fallback on top changes nothing; reduced motion works;
   - on an element instead of <html>, everything inside it follows;
-  - data-en-look="enamel" is the same as no attribute.
+  - data-en-look="enamel" is the same as no attribute;
+  - with no attribute, what the look switches (underside, rise, fills, glow
+    and knob) is drawn as it was before the look existed.
 
     scripts/test.sh check baseline_look_check
 """
@@ -52,6 +54,33 @@ async () => {
   const enamel = look(), enamelSizes = sizes();
   if (!all.some(el => drawn(cs(el).boxShadow).length > 1)) fail('the check found no satin to begin with');
 
+  // With no attribute, everything the look switches is drawn as it was before the look existed.
+  const shadow = v => { const p = document.createElement('div'); p.style.boxShadow = v; document.body.append(p); const c = cs(p).boxShadow; p.remove(); return c; };
+  const was = (what, is, want) => { if (is !== want) fail(`the Enamel look has changed: ${what} is ${is}, not ${want}`); };
+  const set = async (el, attrs) => { const had = Object.keys(attrs).map(a => [a, el.getAttribute(a)]);
+    for (const [a, v] of Object.entries(attrs)) v === null ? el.removeAttribute(a) : el.setAttribute(a, v);
+    await settle();
+    return () => had.forEach(([a, v]) => v === null ? el.removeAttribute(a) : el.setAttribute(a, v)); };
+  const UNDERSIDE = shadow('0 var(--en-focus-underside) 0 var(--en-focus-ring), var(--en-lift-shadow)');
+  for (const sel of ['.en-button:not(:disabled)', '.en-picker__row', '.en-row--destructive', '.en-picker__row--destructive']) {
+    const el = [...document.querySelectorAll('main ' + sel)].find(x => !x.closest('[data-en-lighter]'));
+    if (!el) { fail(`no ${sel} on the page`); continue; }
+    let back = await set(el, { 'data-focused': 'true', 'data-pressed': null });
+    was(`a focused ${sel}'s underside`, cs(el).boxShadow, UNDERSIDE);
+    was(`a focused ${sel}'s rise`, new DOMMatrix(cs(el).transform).m42, -4);
+    if (!sel.includes('destructive')) was(`a focused ${sel}'s fill`, cs(el).backgroundColor, CREAM);
+    back();
+    back = await set(el, { 'data-focused': 'true', 'data-pressed': 'true' });
+    if (!sel.includes('destructive')) was(`a pressed ${sel}'s fill`, cs(el).backgroundColor, colour('var(--en-cream-pressed)'));
+    back();
+  }
+  const firstTile = document.querySelector('main .en-tile'), tileBack = await set(firstTile, { 'data-focused': 'true' });
+  was('a focused tile\'s glow', cs(firstTile, '::after').boxShadow,
+      shadow('0 0 var(--en-c-tile-glow) calc(var(--en-focus-ring-offset) + var(--en-focus-ring-width)) var(--en-accent-glow)'));
+  tileBack();
+  was('an off toggle\'s knob', cs(document.querySelector('main .en-toggle[aria-pressed="false"]'), '::before').backgroundColor, CREAM);
+  await settle();
+
   root.setAttribute('data-en-look', 'enamel'); await settle();
   if (look().join() !== enamel.join()) fail('data-en-look="enamel" is not the same as no attribute');
 
@@ -74,17 +103,21 @@ async () => {
   const speckle = document.querySelector('main .en-speckle');
   if (cs(speckle, '::before').maskImage === 'none') fail('the accent flecks\' mask is gone, so the whole area is tinted');
 
-  for (const el of document.querySelectorAll('main .en-button:not(:disabled), main .en-picker__row')) {
+  for (const el of document.querySelectorAll('main .en-button:not(:disabled), main .en-picker__row, main .en-row--destructive')) {
     if (el.closest('[data-en-lighter]')) continue;
     const was = [el.getAttribute('data-focused'), el.getAttribute('data-pressed')];
-    const red = el.classList.contains('en-picker__row--destructive'), name = el.className;
+    const red = /--destructive/.test(el.className), name = el.className;
     el.removeAttribute('data-pressed'); el.setAttribute('data-focused', 'true');
     await frame();
     if (Math.abs(new DOMMatrix(cs(el).transform).m42) > 0.001) fail(`${name}: focus moves it`);
     await settle();
     if (cs(el).backgroundColor !== (red ? RED : WHITE)) fail(`${name}: focused it is ${cs(el).backgroundColor}`);
     if (cs(el).color !== (red ? WHITE : INK)) fail(`${name}: its focused text is ${cs(el).color}`);
+    if (Math.abs(new DOMMatrix(cs(el).transform).m42) > 0.001) fail(`${name}: focused, it has risen`);
+    if (drawn(cs(el).boxShadow).length) fail(`${name}: focused, it has a shadow: ${cs(el).boxShadow}`);
     el.setAttribute('data-pressed', 'true'); await settle();
+    if (Math.abs(new DOMMatrix(cs(el).transform).m42) > 0.001) fail(`${name}: pressing moves it`);
+    if (drawn(cs(el).boxShadow).length) fail(`${name}: pressed, it has a shadow: ${cs(el).boxShadow}`);
     if (cs(el).backgroundColor !== (red ? RED : PRESSED)) fail(`${name}: pressed it is ${cs(el).backgroundColor}`);
     ['data-focused', 'data-pressed'].forEach((a, i) => was[i] === null ? el.removeAttribute(a) : el.setAttribute(a, was[i]));
   }

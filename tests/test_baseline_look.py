@@ -12,6 +12,7 @@ import io
 import os
 import re
 import sys
+import tempfile
 import unittest
 from unittest import mock
 
@@ -20,6 +21,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 import browser_check  # noqa: E402
 import build_design_md  # noqa: E402
 import build_migration  # noqa: E402
+import build_speckle  # noqa: E402
 import check_guide as cg  # noqa: E402
 import enamel_tokens as en  # noqa: E402
 
@@ -128,6 +130,21 @@ class TheTokensFile(unittest.TestCase):
         self.refuse("expected one data-en-look rule", '[data-en-look="baseline"] {', '[data-en-look="other"] {')
 
 
+class SpeckleScript(unittest.TestCase):
+    def test_it_rewrites_the_enamel_images_and_leaves_the_look_alone(self):
+        real = read("tokens", "enamel.css")
+        stale, n = re.subn(r"^  --en-speckle-fill: url[^;]*;", "  --en-speckle-fill: url(old);", real, flags=re.M)
+        self.assertEqual(n, 1)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "enamel.css")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(stale)
+            with mock.patch.object(en, "CSS", path), contextlib.redirect_stdout(io.StringIO()):
+                build_speckle.main()
+            with open(path, encoding="utf-8") as f:
+                self.assertEqual(f.read(), real)
+
+
 class Checker(unittest.TestCase):
     def test_the_corner_exception_is_listed_with_its_reason(self):
         self.assertTrue(any("baseline look's 2px corners (" in x for x in cg.GRID_EXCEPTIONS))
@@ -186,7 +203,9 @@ class Docs(unittest.TestCase):
         entry = read("CHANGELOG.md").split("## 0.16.0, ", 1)[1].split("\n## ", 1)[0]
         decision = read("DECISIONS.md").split(", the baseline look (", 1)[1].split("\n## ", 1)[0]
         section = read("docs", "index.html").split('<section id="looks">', 1)[1].split("</section>", 1)[0]
-        for text in (looks, entry, decision, section):
+        tokens = read("tokens", "enamel.css").split(" * The baseline look: ", 1)[1]
+        components = read("components", "enamel-components.css").split("/* The baseline look. ", 1)[1].split("}", 1)[0]
+        for text in (looks, entry, decision, section, tokens, components, *cg.GRID_EXCEPTIONS[:2]):
             self.assertNotRegex(text, r"(?i)steam|valve")
 
     def test_the_release_entry(self):
