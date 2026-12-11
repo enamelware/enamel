@@ -77,6 +77,7 @@ Each page's menu is written with that page already marked, so it works without s
 - `DESIGN.md`: tokens and rules for people and AI coding tools.
 - `DECISIONS.md`: why things are the way they are.
 - `docs/how-this-repo-is-built.md`: how the work is planned, built and checked.
+- `docs/penpot.md`: Enamel's Penpot file, its rules, and how to set up and use the export tool.
 - `CHANGELOG.md`: what changed in each version.
 - `LICENSE` and `NOTICE.md`: the licence and the notice that goes with it.
 - `tools/`: scripts (system Python, standard library only).
@@ -85,6 +86,7 @@ Each page's menu is written with that page already marked, so it works without s
   - `check_guide.py` checks the style guide and components: pages, menu, colours, sizes, contrast and motion, and that nothing in the tokens, components, style guide, `DESIGN.md` or this README names a device, an aspect ratio or a screen size. With `browser_check.py` it also loads every page in the device's Firefox, in full and in reduced motion.
   - `release_check.py`, run by `check_guide.py`, fails if anything that would be published holds Steam's own names or anything personal (personal paths, email addresses, Steam IDs, secrets); it allows a GitHub noreply address. Its public-text check also fails on what the "Public writing" rule in `CLAUDE.md` rules out and a pattern can find: home folder paths, "owner" wording, the old account name, the commit form of that noreply address (the one git records as a commit's author), claude.ai links, and links to private repos or the private planning board.
   - `serve.py` serves the repo locally and opens the style guide (used by the launcher).
+  - `penpot_export.py` makes a `.penpot` copy of the "Enamel - Design System" file through Penpot's API, and `--check` says whether that copy is there for this version and newer than the file's last change. It needs a Penpot access token in the environment, which is never kept in the repo; the export is attached to the GitHub release by hand.
 
 ## Licence
 
