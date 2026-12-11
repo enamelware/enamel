@@ -42,6 +42,13 @@ body { margin: 0; background: var(--en-surface-page); color: var(--en-text);
 <button class="en-tab" role="tab" aria-selected="false" data-accent="sage">Sage</button>
 </div>
 </div>
+<div class="site-switch site-look" hidden>
+<p class="site-switch__label">Look</p>
+<div class="en-tabs" role="tablist" aria-label="Look">
+<button class="en-tab" role="tab" aria-selected="true" data-look="enamel">Enamel</button>
+<button class="en-tab" role="tab" aria-selected="false" data-look="baseline">Baseline</button>
+</div>
+</div>
 <div class="site-switch site-motion" hidden>
 <p class="site-switch__label">Motion</p>
 <div class="en-tabs" role="tablist" aria-label="Motion">
@@ -49,11 +56,11 @@ body { margin: 0; background: var(--en-surface-page); color: var(--en-text);
 <button class="en-tab" role="tab" aria-selected="false" data-motion="reduced">Reduced</button>
 </div>
 </div>
-<div class="site-switch site-look" hidden>
-<p class="site-switch__label">Look</p>
-<div class="en-tabs" role="tablist" aria-label="Look">
-<button class="en-tab" role="tab" aria-selected="true" data-look="false">Full</button>
-<button class="en-tab" role="tab" aria-selected="false" data-look="true">Lighter</button>
+<div class="site-switch site-lighter" hidden>
+<p class="site-switch__label">Lighter fallback</p>
+<div class="en-tabs" role="tablist" aria-label="Lighter fallback">
+<button class="en-tab" role="tab" aria-selected="true" data-lighter="false">Full</button>
+<button class="en-tab" role="tab" aria-selected="false" data-lighter="true">Lighter</button>
 </div>
 </div>
 </nav>

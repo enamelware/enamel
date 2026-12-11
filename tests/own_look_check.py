@@ -223,7 +223,7 @@ async () => {
 """
 
 # On the real Components page: the two Lighter fallback examples differ only in
-# the rise, and the menu's Look switch turns the fallback on for the whole guide.
+# the rise, and the menu's Lighter fallback switch turns the fallback on for the whole guide.
 LOOK = r"""
 async () => {
   const root = document.documentElement, errors = [];
@@ -237,14 +237,14 @@ async () => {
   if (Math.abs(rise(full) + 4) > 0.01) errors.push(`the Full example rises ${rise(full)}px, not 4px`);
   if (Math.abs(rise(light)) > 0.01) errors.push(`the Lighter example still rises ${rise(light)}px`);
   if (getComputedStyle(light).backgroundColor !== getComputedStyle(full).backgroundColor) errors.push('the Lighter example loses the cream fill');
-  const look = document.querySelector('.site-look');
-  if (!look || look.hidden) errors.push('the Look switch is not shown in the menu');
+  const look = document.querySelector('.site-lighter');
+  if (!look || look.hidden) errors.push('the Lighter fallback switch is not shown in the menu');
   else {
-    look.querySelector('[data-look="true"]').click(); await frame(); await settle();
+    look.querySelector('[data-lighter="true"]').click(); await frame(); await settle();
     if (root.getAttribute('data-en-lighter') !== 'true') errors.push('choosing Lighter does not turn the fallback on');
-    if (Math.abs(rise(full)) > 0.01) errors.push('with the Look switch on Lighter, a focused button still rises');
-    if (look.querySelector('[data-look="true"]').getAttribute('aria-selected') !== 'true') errors.push('the Lighter tab is not marked chosen');
-    look.querySelector('[data-look="false"]').click(); await frame(); await settle();
+    if (Math.abs(rise(full)) > 0.01) errors.push('with the Lighter fallback switch on Lighter, a focused button still rises');
+    if (look.querySelector('[data-lighter="true"]').getAttribute('aria-selected') !== 'true') errors.push('the Lighter tab is not marked chosen');
+    look.querySelector('[data-lighter="false"]').click(); await frame(); await settle();
     if (root.getAttribute('data-en-lighter') !== 'false') errors.push('choosing Full does not turn the fallback off');
     if (Math.abs(rise(full) + 4) > 0.01) errors.push('back on Full, a focused button does not rise again');
   }

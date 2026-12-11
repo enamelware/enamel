@@ -19,7 +19,8 @@ and these are checked:
     has arrived it looks exactly the same in every mode (colours, ring,
     fill, bar); only the tile's growth differs (the two baseline modes are
     compared with each other);
-  - in the baseline look nothing that can be pressed moves when focused;
+  - in the baseline look, whether the page's or an example's own, nothing
+    that can be pressed moves when focused;
   - in the reduced modes no component runs an animation, no component or
     pseudo-element has a transform, and the only transitions are colour
     fades;
@@ -177,7 +178,7 @@ async (args) => {
     // focus and the previous one's leaving, which the snapshot above caught.
     document.getAnimations().forEach(a => { try { a.finish(); } catch (e) {} });
     await frame();
-    out.items.push({ what: el.className, before, after: look(el),
+    out.items.push({ what: el.className, look: el.closest('[data-en-look]')?.getAttribute('data-en-look') || 'enamel', before, after: look(el),
                      transform: getComputedStyle(el).transform });
     el.removeAttribute('data-focused');
   }
@@ -1030,9 +1031,10 @@ def check(base, pages, shots=None, quick=False, frames=True):
                     if shots and mode in ("full", "reduced"):
                         time.sleep(0.8)  # let focus arrive on the examples again
                         ff.screenshot(os.path.join(shots, f"{page[:-5]}-{mode}.png"))
-                    if look == "baseline":
-                        failures += [f"{page} ({mode}): {i['what']} moves when focused ({i['transform']})" for i in out["items"]
-                                     if "en-tile" not in i["what"].split() and i["transform"] not in ("none", "matrix(1, 0, 0, 1, 0, 0)")]
+                    # An example can have a look of its own, whatever the page's (the Components page).
+                    failures += [f"{page} ({mode}): {i['what']} moves when focused in the baseline look ({i['transform']})"
+                                 for i in out["items"]
+                                 if i["look"] == "baseline" and "en-tile" not in i["what"].split() and i["transform"] not in ("none", "matrix(1, 0, 0, 1, 0, 0)")]
                     if expect_reduced:
                         for m in out["during"]:
                             for a in m["anims"]:

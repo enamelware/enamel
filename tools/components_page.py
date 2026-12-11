@@ -2,10 +2,15 @@
 
 Each example's HTML is written once, in SECTIONS below. The page shows it
 live, and the "HTML to copy" under each section is the same text, escaped,
-taken from the examples marked copy=True. So the two cannot differ.
+taken from the examples marked copy=True. So the two cannot differ. The
+examples named in BOTH_LOOKS are drawn again below the others, in the Enamel
+look and in the baseline look side by side, whichever look the menu's Look
+switch has put on the page.
 Standard library only.
 """
-import html, textwrap
+import html, os, re, textwrap
+
+import enamel_tokens as en
 
 # Stage looks (docs/site.css): "" = page colour, "raised" = row colour,
 # "flush" = no padding, "center" / "start" = how the example is aligned.
@@ -564,7 +569,7 @@ SECTIONS = [
     ("lighter", "Lighter fallback",
      "One switch for devices that stutter: data-en-lighter=\"true\" on the page's root drops the soft shadows and the "
      "lift and press movement. Colours, cream focus, the accent underside and the speckle all stay.",
-     "Compare the two below, or use the Look switch at the bottom of the menu to see the whole guide this way.", [
+     "Compare the two below, or use the Lighter fallback switch at the bottom of the menu to see the whole guide this way.", [
         ex("Full", '<button class="en-button" data-focused="true">Rescan library</button>', "raised start"),
         ex("Lighter", '<div data-en-lighter="true"><button class="en-button" data-focused="true">Rescan library</button></div>', "raised start"),
      ]),
@@ -577,13 +582,69 @@ EXTRA = {
     "toast": '<p class="site-note">Try it:</p>' + TOAST_BUTTONS,
 }
 
+# The examples drawn in both looks, by caption: each component at rest and
+# focused, where it can be. Base and the lighter fallback are not components.
+BOTH_LOOKS = {
+    "hintbar": ["Default"],
+    "tabs": ["Row of tabs"],
+    "row": ["Stacked rows"],
+    "tile": ["Focused", "Shelf, large tile focused"],
+    "button": ["Default", "Focused", "Primary", "Pressed"],
+    "toggle": ["Off", "On, focused"],
+    "progress": ["With head line"],
+    "menu": ["Whole menu"],
+    "actionbar": ["Text button focused"],
+    "picker": ["Action list"],
+    "toast": ["With a progress bar"],
+    "steplabel": ["Above a title"],
+    "band": ["Two groups of rows"],
+    "badge": ["On a row", "On a focused row"],
+    "message": ["Showing", "Showing, row focused"],
+    "destructive": ["List row", "List row, focused"],
+    "steps": ["Two steps"],
+    "stat": ["Two counts"],
+    "note": ["With an icon"],
+    "speckle": ["An empty area"],
+}
+LOOKS = [("enamel", "Enamel"), ("baseline", "Baseline")]
+
 MENU_SECTIONS = [(sid, name) for sid, name, *_ in SECTIONS]
 
 
-def state(x):
+def enamel_again():
+    """The styles that keep an Enamel example in the Enamel look while the menu's
+    Look switch has put the whole page in the baseline look. In an app nothing
+    inside the baseline look can switch back; only this comparison needs to. The
+    tokens' values come from tokens/enamel.css, and the component variables
+    from the baseline rule in the components file, so neither can drift. The
+    variables the lighter fallback empties are left to it while it is on."""
+    tokens = {t["name"]: t["value"] for t in en.all_tokens(en.load())}
+    with open(os.path.join(en.ROOT, "components", "enamel-components.css"), encoding="utf-8") as f:
+        css = f.read()
+
+    def block(selector):
+        body = re.search(rf"^{re.escape(selector)} \{{([^}}]*)\}}", css, flags=re.M).group(1)
+        return dict(re.findall(r"(--en-c-[a-z-]+):\s*([^;]+);", body))
+    variables, lighter = block('[data-en-look="baseline"]'), block('[data-en-lighter="true"]')
+    rules = [("", {n: tokens[n] for n in en.looks()["baseline"]} | {n: v for n, v in variables.items() if n not in lighter}),
+             (':not([data-en-lighter="true"])', {n: v for n, v in variables.items() if n in lighter})]
+    return "\n".join(f':root[data-en-look="baseline"]{extra} .site-looks [data-en-look="enamel"] {{\n'
+                     + "\n".join(f"  {n}: {v};" for n, v in values.items()) + "\n}" for extra, values in rules)
+
+
+def both_looks(sid, examples):
+    """The section's examples named in BOTH_LOOKS, each in the two looks."""
+    by_caption = {x["caption"]: x for x in examples}
+    pairs = [state({**by_caption[c], "caption": f"{c}, {name}", "wide": False}, look)
+             for c in BOTH_LOOKS[sid] for look, name in LOOKS]
+    return ['<p class="site-note">In both looks:</p>', '<div class="site-looks">\n' + "\n".join(pairs) + "\n</div>"]
+
+
+def state(x, look=None):
     cls = "site-state site-state--wide" if x["wide"] else "site-state"
+    attr = f' data-en-look="{look}"' if look else ""
     st = "site-stage" + "".join(f" site-stage--{s}" for s in x["stage"].split())
-    return (f'<figure class="{cls}"><div class="{st}">\n{x["html"]}\n</div>'
+    return (f'<figure class="{cls}"{attr}><div class="{st}">\n{x["html"]}\n</div>'
             f'<figcaption>{html.escape(x["caption"])}</figcaption></figure>')
 
 
@@ -593,6 +654,8 @@ def section(sid, name, purpose, note, examples):
     if note:
         out.append(f'<p class="site-note">{html.escape(note)}</p>')
     out.append('<div class="site-states">\n' + "\n".join(state(x) for x in examples) + "\n</div>")
+    if sid in BOTH_LOOKS:
+        out += both_looks(sid, examples)
     copy = "\n\n".join(x["html"] for x in examples if x["copy"])
     out.append(f'<pre class="site-code"><code>{html.escape(copy)}</code></pre>')
     if sid in EXTRA:
@@ -617,6 +680,7 @@ def page(menu_block):
 html {{ background: var(--en-surface-page); }}
 body {{ margin: 0; background: var(--en-surface-page); color: var(--en-text);
   font-family: var(--en-font); font-size: var(--en-text-body); line-height: var(--en-line-height); }}
+{enamel_again()}
 </style>
 </head>
 <body>
@@ -632,6 +696,8 @@ or on <code>data-focused="true"</code>. A press from a controller is <code>data-
 <p class="site-note">The examples are shown side by side to compare states, so several look focused at once.
 In an app, only one element shows focus at a time. The examples move as they would in an app; the
 <a href="motion.html">Motion page</a> has working demos.</p>
+<p class="site-note">Enamel has two looks, the Enamel look and the plainer baseline look. Under each component's examples
+it is shown in both, side by side; the Look switch at the bottom of the menu changes everything else on the page.</p>
 <p class="site-note">An app's Steam library artwork, in the same look, comes from the app artwork kit: see the
 <a href="artwork.html">App artwork page</a>.</p>
 {body}

@@ -10,6 +10,7 @@
   --site-state-width: 15rem;       /* smallest example box on the Components page */
   --site-screen-height: 27.5rem;   /* an example drawn as a whole screen (picker, toast) */
   --site-scroller-height: 18.75rem; /* the scrolling lists in the Base section and under the action bar demo */
+  --site-look-width: 24rem;        /* narrowest example beside its other look on the Components page; below it they stack */
   --site-resize-width: 45rem;      /* a resizable frame on the Resize page, before it is dragged */
 }
 
@@ -50,7 +51,7 @@ body { padding-left: var(--site-menu-width); }
   font-size: var(--en-text-small);
 }
 
-/* Accent, motion and lighter fallback switches, at the bottom of the menu. */
+/* Accent, look, motion and lighter fallback switches, at the bottom of the menu. */
 .site-switch { padding: var(--en-space-inset) var(--en-space-inset) 0; }
 .site-accent { margin-top: auto; padding-top: var(--en-space-gutter); }
 .site-switch[hidden] { display: none; }
@@ -108,6 +109,14 @@ body { padding-left: var(--site-menu-width); }
   grid-template-columns: repeat(auto-fill, minmax(var(--site-state-width), 1fr));
   gap: var(--en-space-gap);
   margin: var(--en-space-inset) 0 var(--en-space-gap);
+}
+/* A component's examples in both looks: never more than two columns, so each
+   pair shares a row, Enamel first. */
+.site-looks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(var(--site-look-width), 40%)), 1fr));
+  gap: var(--en-space-gap);
+  margin: var(--en-space-tight) 0 var(--en-space-gap);
 }
 .site-state { display: flex; flex-direction: column; gap: var(--en-space-tight); margin: 0; min-width: 0; }
 .site-state--wide { grid-column: 1 / -1; }

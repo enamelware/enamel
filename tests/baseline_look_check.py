@@ -42,7 +42,9 @@ async () => {
   const colour = v => { const p = document.createElement('div'); p.style.backgroundColor = v; document.body.append(p); const c = cs(p).backgroundColor; p.remove(); return c; };
   const WHITE = colour('var(--en-text-strong)'), PRESSED = colour('var(--en-grey-1)'), INK = colour('var(--en-grey-7)');
   const RED = colour('var(--en-danger)'), CREAM = colour('var(--en-cream)');
-  const all = [...document.querySelectorAll('main [class*="en-"]')].filter(el => !el.closest('[data-en-lighter]') && [...el.classList].some(c => c.startsWith('en-')));
+  // Left out: examples with a fallback or look of their own (the pairs, tests/look_switch_check.py).
+  const OWN = '[data-en-lighter]:not(html), figure[data-en-look]';
+  const all = [...document.querySelectorAll('main [class*="en-"]')].filter(el => !el.closest(OWN) && [...el.classList].some(c => c.startsWith('en-')));
   const PSEUDO = [null, '::before', '::after'];
   const look = () => all.map(el => PSEUDO.map(p => { const s = cs(el, p);
     return [s.backgroundColor, s.backgroundImage, s.color, s.boxShadow, s.borderRadius, s.transform, s.outlineColor, s.maskImage].join(';'); }).join('|'));
@@ -63,7 +65,7 @@ async () => {
     return () => had.forEach(([a, v]) => v === null ? el.removeAttribute(a) : el.setAttribute(a, v)); };
   const UNDERSIDE = shadow('0 var(--en-focus-underside) 0 var(--en-focus-ring), var(--en-lift-shadow)');
   for (const sel of ['.en-button:not(:disabled)', '.en-picker__row', '.en-row--destructive', '.en-picker__row--destructive']) {
-    const el = [...document.querySelectorAll('main ' + sel)].find(x => !x.closest('[data-en-lighter]'));
+    const el = [...document.querySelectorAll('main ' + sel)].find(x => !x.closest(OWN));
     if (!el) { fail(`no ${sel} on the page`); continue; }
     let back = await set(el, { 'data-focused': 'true', 'data-pressed': null });
     was(`a focused ${sel}'s underside`, cs(el).boxShadow, UNDERSIDE);
@@ -104,7 +106,7 @@ async () => {
   if (cs(speckle, '::before').maskImage === 'none') fail('the accent flecks\' mask is gone, so the whole area is tinted');
 
   for (const el of document.querySelectorAll('main .en-button:not(:disabled), main .en-picker__row, main .en-row--destructive')) {
-    if (el.closest('[data-en-lighter]')) continue;
+    if (el.closest(OWN)) continue;
     const was = [el.getAttribute('data-focused'), el.getAttribute('data-pressed')];
     const red = /--destructive/.test(el.className), name = el.className;
     el.removeAttribute('data-pressed'); el.setAttribute('data-focused', 'true');
