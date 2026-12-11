@@ -4,6 +4,14 @@ A dated log of design decisions for the Enamel design system. Newest first.
 
 Kettle is the family of apps Enamel was built for; Kettle Video is the first of them and the first app built on Enamel.
 
+## 2026-12-11, the baseline look in the style guide (#54)
+
+**The menu's Look switch chooses Enamel or Baseline, and the lighter fallback's switch is labelled Lighter fallback.** Both were about to be called Look. The word now means one thing, and `data-en-lighter` keeps its name.
+
+**The Components page draws each component's main states in both looks, not every example.** Two of everything would double a page that is already long, and the Look switch shows any other state in either look.
+
+**A pair keeps its two looks whatever the switch says.** Inside the baseline look nothing can switch back, so the page's own styles, written by the build script from the tokens, put the Enamel values back on those examples only. Chosen over adding a rule to the files apps copy, because no app needs one.
+
 ## 2026-12-11, the workflow comes from the handbook plugin (#66)
 
 **Enamel keeps no copy of the workflow.** The commands, the helper agents, their guard and the workflow scripts, with their tests, are the Enamelware handbook plugin's, version 2.0.0. Chosen because a copy in each repo drifts from the others. Enamel keeps its own checks, its settings, and a short section in CLAUDE.md for what is only its own. Older entries in this log name files that are now gone.

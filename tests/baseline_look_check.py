@@ -171,6 +171,8 @@ STILL = r"""
 async (args) => {
   const root = document.documentElement;
   root.setAttribute('data-en-look', 'baseline'); root.setAttribute('data-en-motion', 'reduced');
+  // The pairs' Enamel examples keep their shadows (issue #54), so they are left out of the picture.
+  document.querySelectorAll('.site-looks').forEach(el => { el.style.display = 'none'; });
   if (args.bare) {
     const s = document.createElement('style');
     s.textContent = '.en-button, .en-picker__row, .en-row, .en-tile::after { box-shadow: none !important; }';
