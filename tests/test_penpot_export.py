@@ -22,6 +22,10 @@ checks:
   - the token is blamed only when Penpot itself refuses it: a 403 from the
     protection against bots (a web page, or its own JSON) gets its own plain
     message, and any other 403 blames nothing;
+  - a token with a line break or an unusual character in it stops with a plain
+    message that repeats no part of it, before anything is sent;
+  - a PENPOT_URL that isn't a web address, a change date that can't be read
+    and a folder that can't be written to each get a plain message;
   - the token is sent to no other server, by a link or by a redirect;
   - the token appears in no output and no written file, nor in any tracked
     file; the file id is kept in one place and the exports folder is ignored;
@@ -359,6 +363,88 @@ class Tool(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("can't be reached", said)
         self.assert_token_hidden(said)
+
+    def test_malformed_token_is_never_sent_or_shown(self):
+        os.makedirs(self.out)
+        for split in ("\n", "\r\n", "\n ", " ", "…", "é", "\x7f"):
+            with self.subTest(split=split):
+                token = f"invented-first{split}invented-last"
+                code, said = self.run_main(token=token)
+                self.assertEqual(code, 1)
+                self.assertIn(pe.BAD_TOKEN, said)
+                self.assertNotIn("invented", said)
+                self.assertEqual(self.written(), [])
+                with open(self.target(), "wb") as f:
+                    f.write(penpot_zip())
+                code, said = self.run_main("--check", token=token)
+                self.assertEqual(code, 2)
+                self.assertIn(pe.BAD_TOKEN, said)
+                self.assertNotIn("invented", said)
+                os.remove(self.target())
+                self.assertEqual(self.penpot.seen, [])
+
+    def test_malformed_token_from_the_command_line_is_not_shown(self):
+        env = {**os.environ, pe.TOKEN_VAR: "invented-first\ninvented-last"}
+        run = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "penpot_export.py"), "--out", self.out],
+                             capture_output=True, text=True, env=env)
+        self.assertEqual(run.returncode, 1)
+        self.assertIn(pe.BAD_TOKEN, run.stderr)
+        self.assertNotIn("invented", run.stdout + run.stderr)
+        self.assertNotIn("Traceback", run.stderr)
+
+    def test_unusable_address_is_plain(self):
+        for url in ("design.penpot.app", "localhost:9001", "ftp://127.0.0.1", "https://", "https://[bad",
+                    "http://127.0.0.1:port", "http://127.0.0.1:9/caf\u00e9"):
+            with self.subTest(url=url), mock.patch.dict(os.environ, {pe.URL_VAR: url}):
+                code, said = self.run_main(token=FAKE_KEY)
+                self.assertEqual(code, 1)
+                self.assertIn(pe.BAD_URL, said)
+                self.assert_token_hidden(said)
+        self.assertEqual(self.written(), [])
+
+    def test_unusable_link_is_plain(self):
+        for link in ("https://[bad", self.penpot.url + "/caf\u00e9"):
+            with self.subTest(link=link):
+                self.penpot.link = link
+                code, said = self.run_main(token=FAKE_KEY)
+                self.assertEqual(code, 1)
+                self.assertIn("Penpot's export link", said)
+                self.assertNotIn(pe.URL_VAR, said)
+                self.assertEqual(self.written(), [])
+
+    def test_unreadable_change_date_is_plain(self):
+        os.makedirs(self.out)
+        for date in ("yesterday", 12, ["2026"]):
+            with self.subTest(date=date):
+                self.penpot.changed = date
+                code, said = self.run_main(token=FAKE_KEY)
+                self.assertEqual(code, 1)
+                self.assertIn("date for the file's last change can't be read", said)
+                self.assertEqual(self.written(), [])
+                with open(self.target(), "wb") as f:
+                    f.write(penpot_zip())
+                code, said = self.run_main("--check", token=FAKE_KEY)
+                self.assertEqual(code, 2)
+                self.assertIn("date for the file's last change can't be read", said)
+                os.remove(self.target())
+
+    def test_unwritable_folder_is_plain(self):
+        blocker = os.path.join(os.path.dirname(self.out), "a-file")
+        with open(blocker, "w"):
+            pass
+        for folder in (blocker, os.path.join(blocker, "exports")):
+            with self.subTest(folder=folder):
+                code, said = self.run_main("--out", folder, token=FAKE_KEY)
+                self.assertEqual(code, 1)
+                self.assertIn("can't be written to the folder", said)
+                self.assertEqual(self.written(), [blocker])
+        for name in ("tempfile.mkstemp", "os.replace"):
+            with self.subTest(refused=name), mock.patch(name, side_effect=PermissionError(13, "Permission denied")):
+                code, said = self.run_main(token=FAKE_KEY)
+                self.assertEqual(code, 1)
+                self.assertIn("can't be written to the folder", said)
+                self.assertIn("Permission denied", said)
+                self.assertEqual(self.written(), [blocker])
 
     def test_missing_file_id_stops(self):
         with mock.patch.object(pe, "FILE_ID", ""):

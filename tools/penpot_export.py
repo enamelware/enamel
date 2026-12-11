@@ -50,6 +50,9 @@ CLIENT = "design-file-export/1.0"
 TOKEN_PLACE = "Penpot › Your account › Integrations › Personal access tokens"
 NO_TOKEN = (f"No Penpot access token: {TOKEN_VAR} is not set. Make one in {TOKEN_PLACE}, "
             f"set it as docs/penpot.md \"Set up the token\" says, then run this again. Nothing was written.")
+BAD_TOKEN = (f"The access token in {TOKEN_VAR} can't be used: it holds a space, a line break or a character that no "
+             f"token has. Copy it again, all on one line, or make a new one in {TOKEN_PLACE}. Nothing was sent.")
+BAD_URL = f"The address in {URL_VAR} can't be used: it must be a web address that starts with https://."
 NO_FILE_ID = ("The id of the \"Enamel - Design System\" file isn't filled in yet: set FILE_ID in "
               "tools/penpot_export.py. Nothing was written.")
 
@@ -75,8 +78,22 @@ def _token():
     return os.environ.get(TOKEN_VAR, "").strip()
 
 
+def _check_token(token):
+    """Stops on a token that can't be sent as it is: Python's own error for one would quote it in full."""
+    if not re.fullmatch(r"[!-~]+", token):
+        raise PenpotError(BAD_TOKEN)
+
+
 def _base_url():
-    return (os.environ.get(URL_VAR, "").strip() or DEFAULT_URL).rstrip("/")
+    url = (os.environ.get(URL_VAR, "").strip() or DEFAULT_URL).rstrip("/")
+    try:
+        parts = urllib.parse.urlsplit(url)
+        usable = parts.scheme in ("http", "https") and parts.hostname and (parts.port is None or parts.port)
+    except ValueError:
+        usable = False
+    if not usable:
+        raise PenpotError(BAD_URL)
+    return url
 
 
 def _hide(text, token):
@@ -85,7 +102,10 @@ def _hide(text, token):
 
 
 def _server(url):
-    parts = urllib.parse.urlsplit(url)
+    try:
+        parts = urllib.parse.urlsplit(url)
+    except ValueError:
+        return None
     return parts.scheme, parts.netloc
 
 
@@ -116,6 +136,7 @@ def _refusal(error, token):
 
 
 def _request(url, token, body=None, accept="application/json"):
+    _check_token(token)
     headers = {"Accept": accept, "Authorization": f"Token {token}", "User-Agent": CLIENT}
     data = None
     if body is not None:
@@ -130,6 +151,10 @@ def _request(url, token, body=None, accept="application/json"):
     except (urllib.error.URLError, OSError, http.client.HTTPException) as e:
         reason = getattr(e, "reason", e)
         raise PenpotError(_hide(f"Penpot can't be reached at {_base_url()}: {reason}.", token))
+    except ValueError:
+        # An address Python can't use. Its own message isn't repeated, as it may quote what was sent.
+        raise PenpotError(BAD_URL if url.startswith(_base_url() + METHODS)
+                          else "Penpot's export link can't be used.") from None
 
 
 def _call(method, params, token):
@@ -160,7 +185,11 @@ def file_info(token, file_id):
         pages = [info["data"]["pagesIndex"][page]["name"] for page in info["data"]["pages"]]
     except (KeyError, TypeError):
         raise PenpotError("Penpot didn't say which pages the file has.")
-    return {"name": info.get("name", ""), "changed": _parse_time(changed), "pages": pages}
+    try:
+        changed = _parse_time(changed)
+    except ValueError:
+        raise PenpotError("Penpot's date for the file's last change can't be read.")
+    return {"name": info.get("name", ""), "changed": changed, "pages": pages}
 
 
 def _sse_events(text):
@@ -231,14 +260,25 @@ def make_export(out=None, file_id=None):
     token = _token()
     if not token:
         raise PenpotError(NO_TOKEN)
+    _check_token(token)
     file_id = FILE_ID if file_id is None else file_id
     if not file_id:
         raise PenpotError(NO_FILE_ID)
     info = file_info(token, file_id)
     data = download_export(token, file_id)
     out = out or EXPORTS
-    os.makedirs(out, exist_ok=True)
     target = export_path(version(), out)
+    try:
+        _write_export(data, target, info["pages"])
+    except OSError as e:
+        raise PenpotError(f"The export can't be written to the folder {out}: {e.strerror or e}. It wasn't kept.")
+    return target, info
+
+
+def _write_export(data, target, expected):
+    """Writes the export's bytes to target, once they prove to be a .penpot file with the expected pages."""
+    out = os.path.dirname(target)
+    os.makedirs(out, exist_ok=True)
     fd, temp = tempfile.mkstemp(dir=out, suffix=".part")
     try:
         with os.fdopen(fd, "wb") as f:
@@ -246,14 +286,13 @@ def make_export(out=None, file_id=None):
         if not zipfile.is_zipfile(temp):
             raise PenpotError("Penpot's export isn't a .penpot file, so it wasn't kept.")
         pages = export_pages(temp)
-        if sorted(pages) != sorted(info["pages"]):
+        if sorted(pages) != sorted(expected):
             raise PenpotError("The export's pages aren't the file's pages, so it wasn't kept: "
-                              f"{', '.join(pages)} instead of {', '.join(info['pages'])}.")
+                              f"{', '.join(pages)} instead of {', '.join(expected)}.")
         os.replace(temp, target)
     finally:
         if os.path.exists(temp):
             os.remove(temp)
-    return target, info
 
 
 def check(out=None, file_id=None):

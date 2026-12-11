@@ -297,7 +297,7 @@ python3 tools/penpot_export.py --check
 
 says whether the export for the current version is there and was made after the file last changed in Penpot. It flags a missing export, and one older than the file, which means the file changed after the export was made and the export should be made again.
 
-**The access token.** The tool signs in to Penpot with an access token, read from the environment variable `PENPOT_ACCESS_TOKEN`; "Set up the token" below says how to make and set it. When it is missing, the tool says so, says where to make one, and stops without writing anything; the check can still flag a missing export but can't tell whether one is up to date. If Penpot refuses the token, it has expired or been removed: make a new one. A request can also be stopped by the protection against bots in front of Penpot; the tool then says so, and the token is not the cause. `PENPOT_URL` points the tool at another Penpot server than design.penpot.app.
+**The access token.** The tool signs in to Penpot with an access token, read from the environment variable `PENPOT_ACCESS_TOKEN`; "Set up the token" below says how to make and set it. When it is missing, the tool says so, says where to make one, and stops without writing anything; the check can still flag a missing export but can't tell whether one is up to date. If Penpot refuses the token, it has expired or been removed: make a new one. If it was copied with a line break or a stray character in it, the tool says so, without repeating it, and sends nothing. A request can also be stopped by the protection against bots in front of Penpot; the tool then says so, and the token is not the cause. `PENPOT_URL` points the tool at another Penpot server than design.penpot.app.
 
 ### Set up the token
 
