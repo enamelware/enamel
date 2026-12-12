@@ -15,13 +15,16 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 import build_styleguide as sg  # noqa: E402
 import components_page as cp  # noqa: E402
 import enamel_tokens as en  # noqa: E402
+import glossary_links as gl  # noqa: E402
 
 PAGES = ["overview.html", "index.html", "components.html", "motion.html", "resize.html", "artwork.html"]
 
 
 def read(*parts):
+    """A file's text; a page without its links to the glossary and their intro line (#57)."""
     with open(os.path.join(ROOT, *parts), encoding="utf-8") as f:
-        return f.read()
+        text = f.read()
+    return gl.unlinked(text) if parts[-1].endswith(".html") else text
 
 
 def switches(text):
