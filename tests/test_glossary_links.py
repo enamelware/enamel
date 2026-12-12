@@ -1,0 +1,241 @@
+# Copyright (c) 2026 Mario Carabotta
+# SPDX-License-Identifier: MIT
+"""Issue #57, glossary links: the first use of each glossary term on every
+style guide page links to its entry on "How to read this guide", and each
+page's intro has the line "New to these terms? See How to read this guide."
+(tools/glossary_links.py, run by tools/build_styleguide.py; added by hand to
+the Overview page). Checks that every page passes, that the check in
+tools/check_guide.py fails on a page that uses a term without linking its
+first use and on a link to an entry that doesn't exist, where links don't go
+(headings, the menu, code, the HTML to copy, working examples, text already a
+link, the glossary's own entry titles), that an everyday word the glossary's
+wordings leave out is left alone, that the links are plain links with a quiet
+dotted underline that is never the accent colour, and that the Overview page
+changed only by its links and its intro line.
+tests/glossary_links_check.py checks the links in Firefox.
+
+    scripts/test.sh unit tests.test_glossary_links
+"""
+import copy, os, re, subprocess, sys, unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import build_styleguide as sg  # noqa: E402
+import check_guide as cg  # noqa: E402
+import glossary_links as gl  # noqa: E402
+import glossary_page as gp  # noqa: E402
+import release_files as rf  # noqa: E402
+
+DATA = gp.load()
+
+
+def read(rel):
+    with open(os.path.join(ROOT, rel), encoding="utf-8") as f:
+        return f.read()
+
+
+def page(body, intro=True):
+    """A small test page: a title, an intro paragraph, the intro line and then body."""
+    return (f"<!doctype html><html><head><title>Token test</title></head><body><nav>Tokens and focus</nav>"
+            f"<main><h1>Test</h1><p>A page for the test.</p>{chr(10) + gl.INTRO if intro else ''}"
+            f"<h2>Part</h2>{body}</main></body></html>")
+
+
+def link(term, words=None, page_name="index.html"):
+    return f'<a class="site-term" href="{gl.href_for(term, page_name)}">{words or term}</a>'
+
+
+class EveryPage(unittest.TestCase):
+    def test_every_page_links_the_first_use_of_each_term(self):
+        for p in cg.PAGES:
+            with self.subTest(page=p):
+                text = read(f"docs/{p}")
+                self.assertEqual(gl.problems(text, p, DATA), [])
+                self.assertGreater(len(gl.linked_terms(text, p, DATA)), 3)
+
+    def test_every_page_but_the_glossary_has_the_intro_line(self):
+        self.assertEqual(gl.INTRO, '<p>New to these terms? See <a href="how-to-read.html">How to read this guide</a>.</p>')
+        for p in cg.PAGES:
+            with self.subTest(page=p):
+                text = read(f"docs/{p}")
+                self.assertEqual(text.count(gl.INTRO), 0 if p == gp.PAGE else 1)
+                if p != gp.PAGE:
+                    self.assertLess(text.index("</h1>"), text.index(gl.INTRO))
+
+    def test_the_build_writes_the_links_and_a_second_run_changes_nothing(self):
+        page_text, _, version = sg.build()
+        self.assertIn('<a class="site-term" href="how-to-read.html#term-token">token</a>', page_text)
+        for path, text in [(sg.OUT, page_text)] + sg.other_pages(version):
+            name = os.path.basename(path)
+            with self.subTest(page=name):
+                self.assertEqual(read(f"docs/{name}"), text)
+                again = gl.link_page(text, name, DATA)
+                self.assertEqual(again, text)
+
+    def test_check_guide_runs_the_link_check_and_a_change_runs_every_page_in_firefox(self):
+        self.assertIn("check_glossary_links()", read("tools/check_guide.py").split("def main():", 1)[1])
+        self.assertEqual(cg.touched_pages(["tools/glossary_links.py"])[0], cg.PAGES)
+        self.assertIn("how-to-read.html", cg.touched_pages(["docs/glossary.json"])[0])
+
+
+class TheCheck(unittest.TestCase):
+    def assertFound(self, found, words):
+        self.assertTrue(any(words in p for p in found), f"{words!r} not in {found}")
+
+    def test_a_term_used_without_linking_its_first_use_fails(self):
+        text = page("<p>Every token has a name.</p>")
+        self.assertFound(gl.problems(text, "index.html", DATA), "uses the glossary term 'Token' without linking its first use")
+        # Linking a later use is not enough: the first use must be the link.
+        later = page(f"<p>Every token has a name.</p><p>A {link('Token')} again.</p>")
+        self.assertFound(gl.problems(later, "index.html", DATA), "'Token' without linking its first use")
+        self.assertEqual(gl.problems(gl.link_page(text, "index.html", DATA), "index.html", DATA), [])
+
+    def test_a_link_to_an_entry_that_does_not_exist_fails(self):
+        text = page('<p>A <a class="site-term" href="how-to-read.html#term-no-such-thing">thing</a>.</p>')
+        self.assertFound(gl.problems(text, "index.html", DATA), "which is no glossary entry")
+        # On another page, a link to the entry has to name the glossary's page.
+        text = page('<p>A <a class="site-term" href="#term-token">token</a>.</p>')
+        self.assertFound(gl.problems(text, "index.html", DATA), "which is no glossary entry")
+
+    def test_a_term_linked_twice_fails(self):
+        text = page(f"<p>{link('Token', 'token')} and {link('Token', 'tokens')}.</p>")
+        self.assertFound(gl.problems(text, "index.html", DATA), "links 'Token' 2 times")
+
+    def test_a_link_in_a_heading_an_example_or_code_fails(self):
+        for where in ("<h3>{}</h3>", '<div class="site-stage">{}</div>', '<div class="en-row">{}</div>',
+                      "<code>{}</code>"):
+            with self.subTest(where=where):
+                text = page(where.format(link("Token", "token")))
+                self.assertFound(gl.problems(text, "index.html", DATA), "which is not ordinary text")
+
+    def test_a_missing_intro_line_fails_and_the_glossary_page_has_none(self):
+        self.assertFound(gl.problems(page("<p>Plain words.</p>", intro=False), "index.html", DATA),
+                         "does not have the line")
+        self.assertFound(gl.problems(page("<p>Plain words.</p>"), gp.PAGE, DATA), "leads to the page itself")
+        self.assertEqual(gl.problems(page("<p>Plain words.</p>", intro=False), gp.PAGE, DATA), [])
+
+
+class WhereLinksGo(unittest.TestCase):
+    def linked(self, body, page_name="index.html"):
+        out = gl.link_page(page(body), page_name, DATA)
+        return re.findall(r'<a class="site-term" href="([^"]*)">([^<]*)</a>', out), out
+
+    def test_only_the_first_use_is_linked(self):
+        links, _ = self.linked("<p>A token, a token and two tokens.</p>")
+        self.assertEqual(links, [("how-to-read.html#term-token", "token")])
+
+    def test_never_in_headings_the_menu_code_examples_buttons_or_links(self):
+        body = ("<h3>Token</h3><pre class=\"site-code\"><code>token</code></pre><code>token</code>"
+                '<div class="site-stage"><p>token</p></div><div class="en-row">token</div>'
+                '<button>token</button><a href="index.html">token</a><div role="img">token</div>'
+                '<figure class="site-state"><figcaption>Tokens</figcaption></figure>')
+        links, _ = self.linked(body)
+        # The menu holds "Tokens and focus" and the title "Token test": neither is linked.
+        self.assertEqual(links, [("how-to-read.html#term-token", "Tokens")])
+
+    def test_an_everyday_word_the_wordings_leave_out_is_not_linked(self):
+        x = next(e for e in gp.entries(DATA) if e["term"] == "Gap")
+        self.assertNotIn("gaps", x["wordings"])
+        links, out = self.linked("<p>Gaps are filed as issues.</p>")
+        self.assertEqual(links, [])
+        self.assertEqual(gl.problems(out, "index.html", DATA), [])
+        links, _ = self.linked("<p>The gap between tiles.</p>")
+        self.assertEqual([w for _, w in links], ["gap", "tiles"])
+        # A row in a table is not a list row.
+        links, _ = self.linked("<p>The accent row of the table.</p>")
+        self.assertEqual([w for _, w in links], ["accent"])
+
+    def test_the_longest_wording_wins_and_the_first_letter_is_either_case(self):
+        links, _ = self.linked("<p>Destructive row, then a list row. Focus, then focus.</p>")
+        self.assertEqual(links, [("how-to-read.html#term-destructive-row", "Destructive row"),
+                                 ("how-to-read.html#term-row", "list row"), ("how-to-read.html#term-focus", "Focus")])
+        links, _ = self.linked("<p>FOCUS in capitals is not a wording.</p>")
+        self.assertEqual(links, [])
+
+    def test_whole_words_only_and_the_text_is_kept_as_written(self):
+        links, out = self.linked("<p>The user&#x27;s text size, 16px, focus-visible, aria-pressed.</p>")
+        self.assertIn(link("User's text size", "user&#x27;s text size"), out)
+        self.assertEqual([w for _, w in links], ["user&#x27;s text size", "focus-visible", "aria-pressed"])
+
+    def test_on_the_glossary_page_links_stay_on_the_page_and_entry_titles_are_not_linked(self):
+        body = '<dl><div class="site-entry" id="term-token"><dt>Token</dt><dd>A named value.</dd></div></dl><p>A token.</p>'
+        links, _ = self.linked(body, gp.PAGE)
+        self.assertEqual(links, [("#term-token", "token")])
+        text = read(f"docs/{gp.PAGE}")
+        self.assertNotRegex(text, r"<dt>[^<]*<a ")
+        self.assertNotIn('href="how-to-read.html#term-', text)
+
+
+class TheWordings(unittest.TestCase):
+    def test_every_entry_has_wordings_and_none_is_shared(self):
+        self.assertEqual(gl.wording_problems(DATA), [])
+        data = copy.deepcopy(DATA)
+        gp.entries(data)[0]["wordings"] = []
+        self.assertTrue(any("has no wordings" in p for p in gl.wording_problems(data)))
+        data = copy.deepcopy(DATA)
+        gp.entries(data)[0]["wordings"] = ["token"]
+        self.assertTrue(any("the wording 'token' also belongs to" in p for p in gl.wording_problems(data)))
+
+    def test_the_everyday_words_are_narrowed(self):
+        words = {x["term"]: x["wordings"] for x in gp.entries(DATA)}
+        self.assertEqual(words["Gap"], ["gap"])
+        self.assertNotIn("row", words["Row"])
+        self.assertIn("focus", words["Focus"])
+        self.assertIn("tile", words["Tile"])
+
+
+class TheLinksLook(unittest.TestCase):
+    def rule(self, selector):
+        css = cg.strip_comments(read("docs/site.css"))
+        m = re.search(re.escape(selector) + r"\s*\{([^}]*)\}", css)
+        self.assertIsNotNone(m, selector)
+        return m.group(1)
+
+    def test_a_quiet_dotted_underline_never_in_the_accent(self):
+        rule = self.rule("a.site-term")
+        self.assertIn("text-decoration-style: dotted", rule)
+        self.assertIn("text-decoration-color: var(--en-text-muted)", rule)
+        self.assertIn("color: inherit", rule)
+        self.assertNotIn("accent", rule)
+        self.assertNotIn("focus", rule)
+
+    def test_focus_shows_the_ring(self):
+        rule = self.rule("a.site-term:focus-visible")
+        self.assertIn("outline: var(--en-focus-ring-width) solid var(--en-focus-ring)", rule)
+
+    def test_plain_links_that_work_without_scripts(self):
+        ids = set(re.findall(r'\sid="([^"]+)"', read(f"docs/{gp.PAGE}")))
+        for p in cg.PAGES:
+            text = read(f"docs/{p}")
+            for tag, href in re.findall(r'(<a class="site-term" href="([^"]*)"[^>]*>)', text):
+                with self.subTest(page=p, href=href):
+                    self.assertNotRegex(tag, r"\son\w+=")
+                    self.assertIn(href.split("#", 1)[1], ids)
+        self.assertNotIn("site-term", read("docs/site.js"))
+        self.assertNotIn("site-term", read("components/enamel-components.js"))
+
+
+class TheOverviewPage(unittest.TestCase):
+    def test_only_its_links_and_intro_line_were_added(self):
+        text = read("docs/overview.html")
+        self.assertIn('<a class="site-term" href="how-to-read.html#term-accent">accent</a>', text)
+        before = subprocess.run(["git", "show", "origin/main:docs/overview.html"], cwd=ROOT, capture_output=True,
+                                text=True)
+        if before.returncode != 0:
+            self.skipTest("no origin/main in this clone")
+        outside = lambda t: re.sub(re.escape(sg.MENU_START) + ".*?" + re.escape(sg.MENU_END), "", t, flags=re.S)
+        self.assertEqual(outside(gl.unlinked(text)), outside(gl.unlinked(before.stdout)))
+        # The build never rewrites it: it only writes the menu.
+        self.assertNotIn("overview.html", [os.path.basename(p) for p, _ in sg.other_pages("0")])
+
+
+class Version(unittest.TestCase):
+    def test_the_series_version_says_what_this_adds(self):
+        notes = rf.changelog_entry("0.18.0")["notes"]
+        self.assertEqual(rf.changelog_entry("0.18.0")["kind"], "docs")
+        self.assertIn("#57", notes)
+        self.assertIn("Apps need to change nothing", notes)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -181,6 +181,13 @@ def add_intro(text):
     return text[:end] + "\n" + INTRO + text[end:]
 
 
+def unlinked(text):
+    """The page without its links to the glossary and its intro line: what it
+    was before them, for the before and after comparison of the Overview page."""
+    text = text.replace("\n" + INTRO, "")
+    return re.sub(r'<a class="' + CLASS + r'" href="[^"]*">(.*?)</a>', r"\1", text, flags=re.S)
+
+
 def uses(text, page, data=None):
     """[(term, linked, words)] for each use of a term on a page, in order,
     and [problem] for the links to entries that are out of place or go nowhere."""

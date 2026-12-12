@@ -21,6 +21,7 @@ import build_styleguide as sg  # noqa: E402
 import check_guide as cg  # noqa: E402
 import enamel_tokens as en  # noqa: E402
 import glossary_page as gp  # noqa: E402
+import glossary_links as gl  # noqa: E402
 import release_files as rf  # noqa: E402
 
 PERSON = re.compile(r"\b(?:I|me|my|we|We|us|our|Our|you|You|your|Your|yours)\b")
@@ -60,7 +61,7 @@ class ThePage(unittest.TestCase):
     def test_it_is_made_from_the_glossary_file(self):
         self.assertIn("from docs/glossary.json and tools/glossary_page.py. Do not edit by hand.", self.page)
         _, _, version = sg.build()
-        self.assertEqual(self.page, gp.page(sg.menu(version, gp.PAGE), sg.MENU_PAGES))
+        self.assertEqual(self.page, sg.finish(gp.page(sg.menu(version, gp.PAGE), sg.MENU_PAGES), gp.PAGE))
 
     def test_it_has_both_parts_and_every_entry(self):
         self.assertIn('<section id="reading">', self.page)
@@ -228,7 +229,7 @@ class Examples(unittest.TestCase):
     def test_links_and_marks_become_html_and_markdown(self):
         data = gp.load()
         self.assertEqual(gp.render("[[rem|grows]] and **Look** and `a<b`", CTX, data),
-                         '<a href="#term-rem">grows</a> and <b>Look</b> and <code>a&lt;b</code>')
+                         '<a class="site-term" href="#term-rem">grows</a> and <b>Look</b> and <code>a&lt;b</code>')
         self.assertEqual(gp.render("[[rem|grows]] and `a<b` {value:--en-radius}", CTX, data, md=True),
                          "grows and `a<b` `2px`")
 
@@ -264,11 +265,14 @@ class Version(unittest.TestCase):
 
 class TheOverviewPage(unittest.TestCase):
     def test_only_its_menu_changed(self):
+        # #57 adds its links to the glossary and its intro line by hand: those are
+        # taken out on both sides too (tests/test_glossary_links.py checks them).
         main = subprocess.run(["git", "show", "origin/main:docs/overview.html"], cwd=ROOT, capture_output=True,
                               text=True)
         if main.returncode != 0:
             self.skipTest("no origin/main in this clone")
-        outside = lambda t: re.sub(re.escape(sg.MENU_START) + ".*?" + re.escape(sg.MENU_END), "", t, flags=re.S)
+        outside = lambda t: gl.unlinked(re.sub(re.escape(sg.MENU_START) + ".*?" + re.escape(sg.MENU_END), "", t,
+                                               flags=re.S))
         self.assertEqual(outside(read("docs/overview.html")), outside(main.stdout))
 
 

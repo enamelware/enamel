@@ -24,6 +24,10 @@ style guide page, stylesheet and script. Then checks that:
     a meaning, an example and a place in the guide, every place and link
     goes somewhere, every unit, colour format and curve in the token tables
     has an entry, and DESIGN.md's Glossary section is up to date;
+  - the links to the glossary (#57, see glossary_links.py): on every page the
+    first use of each term in ordinary text links to its entry, once, every
+    link to an entry lands on one, and every page but the glossary's has the
+    line "New to these terms? See How to read this guide." in its intro;
   - nothing in tokens/, components/, the style guide pages and styles in
     docs/, DESIGN.md or README.md names a device, an aspect ratio or a screen
     size (check_no_screens; the history is left alone, as agreed on #2);
@@ -74,6 +78,7 @@ import build_speckle as speckle
 import build_artwork as artwork
 import build_design_md
 import glossary_page
+import glossary_links
 
 DOCS = os.path.join(en.ROOT, "docs")
 COMPONENTS = os.path.join(en.ROOT, "components", "enamel-components.css")
@@ -345,6 +350,24 @@ def check_glossary():
     print(f"Glossary: {len(glossary_page.entries(data))} terms in {len(data['groups'])} groups, each with a meaning, "
           "an example read from Enamel and places in the guide that exist; every value format in the token tables "
           f"has an entry ({', '.join(formats)}); DESIGN.md's Glossary matches the page")
+
+
+def check_glossary_links():
+    """Links to the glossary (#57): on every page the first use of each term in
+    ordinary text links to its entry, only once, and every link to an entry
+    lands on one; every page but the glossary's has the intro line; every
+    entry has wordings, none shared."""
+    data = glossary_page.load()
+    for problem in glossary_links.wording_problems(data):
+        fail(problem)
+    counts = []
+    for p in PAGES:
+        text = read(os.path.join(DOCS, p))
+        for problem in glossary_links.problems(text, p, data):
+            fail(problem)
+        counts.append(f"{p} {len(glossary_links.linked_terms(text, p, data))}")
+    print("Glossary links: on every page the first use of each term links to its entry, and every link lands on "
+          f"one; the intro line on every page but the glossary's. Terms linked: {', '.join(counts)}")
 
 
 def check_menu():
@@ -998,6 +1021,9 @@ def touched_pages(files):
             # every component and both behaviours are on these two pages
             pages.update(["components.html", "motion.html"])
             frames = True
+        elif f == "tools/glossary_links.py":
+            # every page links to the glossary
+            pages.update(PAGES)
         elif f in ("tools/browser_check.py", "tools/check_guide.py", "tools/browser_session.py"):
             # the check itself changed: every page, and the frame checks
             pages.update(PAGES)
@@ -1045,6 +1071,7 @@ def main():
     check_fetch()
     check_generated()
     check_glossary()
+    check_glossary_links()
     check_braces()
     check_menu()
     check_colours()
