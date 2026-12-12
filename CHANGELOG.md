@@ -6,7 +6,7 @@ Each version of Enamel, newest first. Apps copy a version and re-sync after a ne
 
 The message (#67): a part for a message that stands on its own, outside any row, above a list or filling an otherwise empty screen. Kettle Video found the gap on its folder choice screens, where a failed search for folders turns the line above the list into an error. Nothing apps already use looks or moves differently.
 
-**Renamed or removed: none.** Two component classes are new; no token, component class, component variable, state attribute, or script function or event was renamed, removed or added.
+**Renamed or removed: none.** Two component classes are new; no token, component class, component variable, state attribute, or script function or event was renamed or removed, and no token, component variable, state attribute, or script function or event was added.
 
 **Who should adopt it, and when:** Kettle Video, whenever it next re-syncs, then moves its own message style on the folder choice screens to the new part and drops that style. Other apps whenever they need a message of this kind.
 
