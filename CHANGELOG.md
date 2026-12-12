@@ -16,7 +16,7 @@ Added:
 
 ## 0.16.0, 2026-12-11 (visual)
 
-The baseline look (#53): a new look an app can opt in to, flat and quiet, in place of Enamel's own material. An app that doesn't ask for it looks and moves exactly as before.
+The baseline look (#53, #54): a new look an app can opt in to, flat and quiet, in place of Enamel's own material. An app that doesn't ask for it looks and moves exactly as before.
 
 **Renamed or removed: none.** Four tokens, one component variable and one state attribute are new; no token, component class, component variable, or script function or event was renamed or removed.
 
@@ -33,6 +33,9 @@ Added (visual):
 
 Rules (DESIGN.md):
 - A new "Looks" section says what the baseline look changes, and Part 1 lists the value of every token it changes. Its 2px corners are an exception to the rule that every size is a multiple of 4.
+
+Style guide:
+- A Look switch in the menu, Enamel or Baseline, changes the whole guide; the Components page shows each component in both looks, side by side; and the Overview page says what the baseline look changes and how to turn it on. The lighter fallback's switch, which was labelled Look, is now labelled Lighter fallback.
 
 ## 0.15.0, 2026-12-02 (feature)
 

@@ -147,6 +147,7 @@ code { font-family: inherit; font-size: var(--en-text-small); color: var(--en-te
 <li><a class="en-menu__item" href="#focus">Focus</a></li>
 <li><a class="en-menu__item" href="#type">Type</a></li>
 <li><a class="en-menu__item" href="#space">Space and shape</a></li>
+<li><a class="en-menu__item" href="#looks">Baseline look</a></li>
 <li><a class="en-menu__item" href="#rules">Rules</a></li>
 </ul></li>
 <li><a class="en-menu__item" href="index.html">Token reference</a></li>
@@ -162,6 +163,13 @@ code { font-family: inherit; font-size: var(--en-text-small); color: var(--en-te
 <button class="en-tab" role="tab" aria-selected="false" data-accent="sage">Sage</button>
 </div>
 </div>
+<div class="site-switch site-look" hidden>
+<p class="site-switch__label">Look</p>
+<div class="en-tabs" role="tablist" aria-label="Look">
+<button class="en-tab" role="tab" aria-selected="true" data-look="enamel">Enamel</button>
+<button class="en-tab" role="tab" aria-selected="false" data-look="baseline">Baseline</button>
+</div>
+</div>
 <div class="site-switch site-motion" hidden>
 <p class="site-switch__label">Motion</p>
 <div class="en-tabs" role="tablist" aria-label="Motion">
@@ -169,11 +177,11 @@ code { font-family: inherit; font-size: var(--en-text-small); color: var(--en-te
 <button class="en-tab" role="tab" aria-selected="false" data-motion="reduced">Reduced</button>
 </div>
 </div>
-<div class="site-switch site-look" hidden>
-<p class="site-switch__label">Look</p>
-<div class="en-tabs" role="tablist" aria-label="Look">
-<button class="en-tab" role="tab" aria-selected="true" data-look="false">Full</button>
-<button class="en-tab" role="tab" aria-selected="false" data-look="true">Lighter</button>
+<div class="site-switch site-lighter" hidden>
+<p class="site-switch__label">Lighter fallback</p>
+<div class="en-tabs" role="tablist" aria-label="Lighter fallback">
+<button class="en-tab" role="tab" aria-selected="true" data-lighter="false">Full</button>
+<button class="en-tab" role="tab" aria-selected="false" data-lighter="true">Lighter</button>
 </div>
 </div>
 </nav>
@@ -295,6 +303,23 @@ code { font-family: inherit; font-size: var(--en-text-small); color: var(--en-te
 <div class="m"><span class="draw"><span class="shape" style="border-radius: var(--en-radius)"></span></span><span class="txt"><span class="name">Standard, 2px</span><span class="plain">Steam's own corner</span></span></div>
 <div class="m"><span class="draw"><span class="shape" style="border-radius: var(--en-radius-pill)"></span></span><span class="txt"><span class="name">Pill</span><span class="plain">Tabs, toggles, button glyphs</span></span></div>
 </div>
+</div>
+</section>
+
+<section class="part" id="looks">
+<h2>Baseline look</h2>
+<p>The plain, flat style Enamel was built on, for an app that wants a quieter screen. The Look switch in the menu shows the whole guide this way.</p>
+<ul class="rules">
+<li>Surfaces are flat, with no soft shadows and no speckle.</li>
+<li>Focus on buttons and picker rows is a white fill with dark text, with no colour underneath.</li>
+<li>Nothing lifts or presses down. A focused tile keeps its ring but loses its glow.</li>
+<li>Corners are 2px. Pills and round shapes stay round.</li>
+<li>The accent, the sizes, reduced motion and the lighter fallback work as before.</li>
+</ul>
+<div class="care">
+<h3>Switch it on</h3>
+<p>An app adds one attribute to its page's root:</p>
+<code>&lt;html data-en-look="baseline"&gt;</code>
 </div>
 </section>
 

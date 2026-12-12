@@ -70,7 +70,7 @@ It has six pages, with the same left menu on each:
 - [`docs/resize.html`](docs/resize.html), the Resize page: every component in a frame that resizes by dragging its corner, and a row of fixed frames from the smallest supported box to very wide, each labelled by its width.
 - [`docs/artwork.html`](docs/artwork.html), the App artwork page: the five Steam library images the app artwork kit renders, shown for an invented example app with the safe areas drawn over them, what an app provides and the one command that renders its set.
 
-Each page's menu is written with that page already marked, so it works without scripts. The menu's layout is in `docs/site.css`; `docs/site.js` marks the section in view while scrolling, runs the accent and motion switches at the bottom of the menu, and runs the Motion page demos.
+Each page's menu is written with that page already marked, so it works without scripts. The menu's layout is in `docs/site.css`; `docs/site.js` marks the section in view while scrolling, runs the accent, look, motion and lighter fallback switches at the bottom of the menu, and runs the Motion page demos.
 
 ## Other files
 

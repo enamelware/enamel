@@ -19,8 +19,10 @@ section in view while scrolling.
 
 The named accents (see enamel_tokens.accents) get their own section on the
 token reference, with the accent check, and a switcher at the bottom of the
-menu that docs/site.js runs. Next to it is the motion switch (Full or
-Reduced), which sets data-en-motion on <html>.
+menu that docs/site.js runs. Next to it are the look switch (Enamel or
+Baseline), the motion switch (Full or Reduced) and the lighter fallback
+switch (Full or Lighter), which set data-en-look, data-en-motion and
+data-en-lighter on <html>.
 
 It also writes the version from VERSION into the header comments of
 tokens/enamel.css, components/enamel-components.css and
@@ -124,7 +126,7 @@ LONGEST = "--en-pulse-duration"
 # components_page; the overview ones must match the ids on that page.
 MENU_PAGES = [
     ("overview.html", "Overview", [("colour", "Colour"), ("focus", "Focus"), ("type", "Type"),
-                                   ("space", "Space and shape"), ("rules", "Rules")]),
+                                   ("space", "Space and shape"), ("looks", "Baseline look"), ("rules", "Rules")]),
     ("index.html", "Token reference", [(sid, title) for sid, title, _ in SECTIONS] + [("rules", "Rules")]),
     ("components.html", "Components", components_page.MENU_SECTIONS),
     ("motion.html", "Motion", motion_page.MENU_SECTIONS),
@@ -392,6 +394,12 @@ def menu(version, page):
         out.append(f'<button class="en-tab" role="tab" aria-selected="{str(a["default"]).lower()}" '
                    f'data-accent="{e(a["name"])}">{e(a["name"].capitalize())}</button>')
     out += ['</div>', '</div>']
+    # Look switch; hidden until site.js runs. Without scripts the guide shows the Enamel look.
+    out += ['<div class="site-switch site-look" hidden>', '<p class="site-switch__label">Look</p>',
+            '<div class="en-tabs" role="tablist" aria-label="Look">',
+            '<button class="en-tab" role="tab" aria-selected="true" data-look="enamel">Enamel</button>',
+            '<button class="en-tab" role="tab" aria-selected="false" data-look="baseline">Baseline</button>',
+            '</div>', '</div>']
     # Motion switch; hidden until site.js runs. Without scripts the guide follows the device.
     out += ['<div class="site-switch site-motion" hidden>', '<p class="site-switch__label">Motion</p>',
             '<div class="en-tabs" role="tablist" aria-label="Motion">',
@@ -399,10 +407,10 @@ def menu(version, page):
             '<button class="en-tab" role="tab" aria-selected="false" data-motion="reduced">Reduced</button>',
             '</div>', '</div>']
     # Lighter fallback switch, also hidden until site.js runs.
-    out += ['<div class="site-switch site-look" hidden>', '<p class="site-switch__label">Look</p>',
-            '<div class="en-tabs" role="tablist" aria-label="Look">',
-            '<button class="en-tab" role="tab" aria-selected="true" data-look="false">Full</button>',
-            '<button class="en-tab" role="tab" aria-selected="false" data-look="true">Lighter</button>',
+    out += ['<div class="site-switch site-lighter" hidden>', '<p class="site-switch__label">Lighter fallback</p>',
+            '<div class="en-tabs" role="tablist" aria-label="Lighter fallback">',
+            '<button class="en-tab" role="tab" aria-selected="true" data-lighter="false">Full</button>',
+            '<button class="en-tab" role="tab" aria-selected="false" data-lighter="true">Lighter</button>',
             '</div>', '</div>']
     out += ['</nav>', '<script src="site.js"></script>', MENU_END]
     return "\n".join(out)

@@ -111,7 +111,7 @@ class OverviewSentences(unittest.TestCase):
     text = read("docs", "overview.html")
 
     def test_rule_sentence(self):
-        rules = re.search(r'<ul class="rules">(.*?)</ul>', self.text, re.S).group(1)
+        rules = re.search(r'id="rules">.*?<ul class="rules">(.*?)</ul>', self.text, re.S).group(1)
         items = re.findall(r"<li>(.*?)</li>", rules)
         self.assertIn("Layouts adapt to the space they are given, never to a screen size, a device or an "
                       "aspect ratio.", items)

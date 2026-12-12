@@ -107,7 +107,7 @@ class OverviewPickerRule(unittest.TestCase):
 
     def test_focus_rule_has_the_picker_sentence(self):
         text = read("docs", "overview.html")
-        rules = re.search(r'<ul class="rules">(.*?)</ul>', text, re.S).group(1)
+        rules = re.search(r'id="rules">.*?<ul class="rules">(.*?)</ul>', text, re.S).group(1)
         focus = [li for li in re.findall(r"<li>(.*?)</li>", rules) if li.startswith("Focus is ")]
         self.assertEqual(len(focus), 1)
         self.assertTrue(focus[0].endswith(" " + self.SENTENCE), focus[0])

@@ -77,6 +77,7 @@ async (args) => {
                   'en-picker__row desc': document.querySelector('main .en-picker__row:not(.en-picker__row--destructive):has(.en-picker__desc)') };
 
   for (const row of document.querySelectorAll(args.rows)) {
+    if (row.closest('figure[data-en-look="baseline"]')) continue;  // drawn in the baseline look (issue #54), without the lift and round corners
     seen.rows++;
     const kind = row.classList.contains('en-row') ? 'en-row' : 'en-picker__row';
     const what = `the destructive ${kind === 'en-row' ? 'list' : 'picker'} row "${name(row)}"`;

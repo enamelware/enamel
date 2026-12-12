@@ -1,7 +1,7 @@
 // Enamel style guide menu: marks the section in view while scrolling, and
-// runs the accent, motion and lighter fallback switches. The current page is already marked in
+// runs the accent, look, motion and lighter fallback switches. The current page is already marked in
 // the HTML, so the menu works without this; without it the guide shows the
-// default accent and follows the device's motion setting.
+// default accent in the Enamel look and follows the device's motion setting.
 // It also runs the demos on the Motion page and the Components page's live
 // examples, including the pointer switch. Plain JavaScript, no libraries.
 (function () {
@@ -42,9 +42,10 @@
   }
   var deviceReduced = matchMedia("(prefers-reduced-motion: reduce)");
   switcher(".site-accent", "data-accent", "data-en-accent", root.getAttribute("data-en-accent"));
+  switcher(".site-look", "data-look", "data-en-look", root.getAttribute("data-en-look") || "enamel");
   switcher(".site-motion", "data-motion", "data-en-motion",
            root.getAttribute("data-en-motion") || (deviceReduced.matches ? "reduced" : "full"));
-  switcher(".site-look", "data-look", "data-en-lighter", root.getAttribute("data-en-lighter") || "false");
+  switcher(".site-lighter", "data-lighter", "data-en-lighter", root.getAttribute("data-en-lighter") || "false");
 
   // ---- Motion page demos ------------------------------------------------
 
