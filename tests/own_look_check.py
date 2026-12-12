@@ -87,32 +87,34 @@ async (args) => {
     if (!cs(el).boxShadow.includes(`${ACCENT} 0px 4px 0px`)) fail(`${name}: no 4px accent underside: ${cs(el).boxShadow}`);
   };
 
-  // Full motion.
-  root.setAttribute('data-en-motion', 'full');
+  // Full motion. Each transition is read straight after the change that starts
+  // it (getAnimations flushes style itself): waiting frames first lets a 100ms
+  // transition finish and disappear on a busy machine.
+  root.setAttribute('data-en-motion', 'full'); await frame();
   for (const [id, name] of [['b', 'button'], ['primary', 'primary button'], ['p1', 'picker row']]) {
     const el = $(id);
     if (id === 'primary' && cs(el).backgroundColor !== ACCENT) fail('a primary button at rest is not the accent colour');
     const restSize = [el.offsetWidth, el.offsetHeight];
-    el.setAttribute('data-focused', 'true'); await frame();
+    el.setAttribute('data-focused', 'true');
+    const up = trans(el, 'transform');
     const focusSize = [el.offsetWidth, el.offsetHeight];
     if (focusSize.join() !== restSize.join()) fail(`${name}: focus changes its size from ${restSize.join('x')} to ${focusSize.join('x')}`);
-    const up = trans(el, 'transform');
     if (!up || ms(up.effect.getComputedTiming().duration + 'ms') !== ms(MEDIUM)) fail(`${name}: rising takes ${up && up.effect.getComputedTiming().duration}, not ${MEDIUM}`);
     if (up && up.effect.getTiming().easing === 'linear' && !cs(el).transitionTimingFunction.startsWith('cubic-bezier(0.16')) fail(`${name}: rising does not use the standard curve`);
     await settle();
     cream(el, name);
     if (Math.abs(rise(el) + 4) > 0.01) fail(`${name}: rises ${rise(el)}px, not 4px`);
-    el.setAttribute('data-pressed', 'true'); await frame();
+    el.setAttribute('data-pressed', 'true');
     const drop = trans(el, 'transform');
     if (!drop || drop.effect.getComputedTiming().duration !== ms(FAST)) fail(`${name}: dropping takes ${drop && drop.effect.getComputedTiming().duration}, not ${FAST}`);
     await settle();
     if (Math.abs(rise(el)) > 0.01) fail(`${name}: pressed, it is still ${rise(el)}px up`);
     if (cs(el).backgroundColor !== PRESSED) fail(`${name}: pressed fill is ${cs(el).backgroundColor}`);
-    el.removeAttribute('data-pressed'); await frame();
+    el.removeAttribute('data-pressed');
     const back = trans(el, 'transform');
     if (!back || back.effect.getComputedTiming().duration !== ms(MEDIUM)) fail(`${name}: springing back takes ${back && back.effect.getComputedTiming().duration}, not ${MEDIUM}`);
     await settle();
-    el.removeAttribute('data-focused'); await frame();
+    el.removeAttribute('data-focused');
     const leave = trans(el, 'transform');
     if (!leave || leave.effect.getComputedTiming().duration !== ms(FAST)) fail(`${name}: settling takes ${leave && leave.effect.getComputedTiming().duration}, not ${FAST}`);
     await settle();

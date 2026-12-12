@@ -289,7 +289,7 @@ python3 tools/penpot_export.py
 
 It writes `exports/enamel-design-system-<version>.penpot`, named after the version in `VERSION`, for example `enamel-design-system-0.17.0.penpot`. The `exports` folder is ignored by git, so an export is never committed; `--out` writes it to another folder. The tool checks the export before keeping it: it must be a zip with a manifest, the form Penpot's import reads, and it must hold the same pages as the file. The tool doesn't try a real import; that is done by hand. The file is chosen by its id, kept in one place at the top of the tool, so renaming it in Penpot changes nothing.
 
-The export is then attached to the version's GitHub release by hand.
+The export is then attached to the version's GitHub release by hand, next to the release files ([release-files.md](release-files.md)).
 
 ```
 python3 tools/penpot_export.py --check
