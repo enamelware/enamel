@@ -57,22 +57,24 @@
   // Enamel shows focus; the page decides where it goes. The arrow keys move
   // the browser's focus through everything in <main> that can be pressed.
   const items = [...document.querySelectorAll("main button")];
+  // Mark the focused item too, so focus shows after a tap or a click as well.
+  function mark(target) {
+    for (const item of items) {
+      if (item === target) item.setAttribute("data-focused", "true");
+      else item.removeAttribute("data-focused");
+    }
+  }
+  function move(item) { item.focus(); mark(item); }
   document.addEventListener("keydown", (event) => {
     if (window.EnamelUI && EnamelUI.picker.isOpen()) return; // the open picker answers its own keys
     const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key];
     if (!step) return;
     event.preventDefault();
     const now = items.indexOf(document.activeElement);
-    items[Math.min(Math.max(now + step, 0), items.length - 1)].focus();
+    move(items[Math.min(Math.max(now + step, 0), items.length - 1)]);
   });
-  // Mark the focused item, so focus shows after a tap or a click too.
-  document.addEventListener("focusin", (event) => {
-    for (const item of items) {
-      if (item === event.target) item.setAttribute("data-focused", "true");
-      else item.removeAttribute("data-focused");
-    }
-  });
-  items[0].focus();
+  document.addEventListener("focusin", (event) => mark(event.target));
+  move(items[0]);
 
   // What each button does.
   const toggle = document.querySelector(".en-toggle");
