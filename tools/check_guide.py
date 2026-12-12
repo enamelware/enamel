@@ -72,7 +72,8 @@ import build_artwork as artwork
 DOCS = os.path.join(en.ROOT, "docs")
 COMPONENTS = os.path.join(en.ROOT, "components", "enamel-components.css")
 SITE_CSS = os.path.join(DOCS, "site.css")
-PAGES = ["overview.html", "index.html", "components.html", "motion.html", "resize.html", "artwork.html"]
+PAGES = ["overview.html", "getting-started.html", "index.html", "components.html", "motion.html", "resize.html",
+         "artwork.html"]
 FETCH = [f"docs/{p}" for p in PAGES] + ["docs/site.css", "docs/site.js", "components/enamel-components.js",
                                          "components/enamel-components.css", "tokens/enamel.css"]
 
@@ -320,7 +321,7 @@ def check_generated():
         old, new = sg.stamp_version(path, prefix, version)
         if old != new:
             fail(f"{os.path.relpath(path, en.ROOT)}: header version is not {version}")
-    print(f"Generated: token reference, Components, Motion, Resize and App artwork pages up to date; both stylesheets and the script say version {version}")
+    print(f"Generated: token reference, Components, Motion, Resize, App artwork and Getting started pages up to date; both stylesheets and the script say version {version}")
 
 
 def check_menu():
@@ -599,7 +600,8 @@ def check_accents():
             if not ok:
                 fail(f"accent check: {a['name']}, {what}: {value:.2f} (needs {need:g})")
     named_re = re.compile(r"--en-accent-(?:%s)\b" % "|".join(re.escape(a["name"]) for a in named))
-    paths = [COMPONENTS, SITE_CSS] + [os.path.join(DOCS, p) for p in ("overview.html", "components.html", "resize.html", "artwork.html")]
+    paths = [COMPONENTS, SITE_CSS] + [os.path.join(DOCS, p) for p in ("overview.html", "components.html", "resize.html", "artwork.html",
+                                                                     "getting-started.html")]
     for path in paths:
         for m in named_re.finditer(read(path)):
             fail(f"{os.path.relpath(path, en.ROOT)} names a specific accent: {m.group(0)}")
@@ -947,7 +949,8 @@ def check_motion_static():
 # Resize page) run too.
 BUILDERS = {"tools/build_styleguide.py": ["index.html"], "tools/components_page.py": ["components.html"],
             "tools/motion_page.py": ["motion.html"], "tools/resize_page.py": ["resize.html"],
-            "tools/artwork_page.py": ["artwork.html"], "tools/build_artwork.py": ["artwork.html"]}
+            "tools/artwork_page.py": ["artwork.html"], "tools/build_artwork.py": ["artwork.html"],
+            "tools/getting_started_page.py": ["getting-started.html"], "docs/getting-started.md": ["getting-started.html"]}
 
 
 def changed_files():

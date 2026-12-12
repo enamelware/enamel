@@ -1,8 +1,9 @@
 """Build the Enamel style guide: docs/index.html (the token reference, from
 tokens/enamel.css), docs/components.html (from tools/components_page.py),
 docs/motion.html (from tools/motion_page.py), docs/resize.html (from
-tools/resize_page.py) and docs/artwork.html (from tools/artwork_page.py), and
-write the left menu into the hand-written
+tools/resize_page.py), docs/artwork.html (from tools/artwork_page.py) and
+docs/getting-started.html (from the guide docs/getting-started.md, with
+tools/getting_started_page.py), and write the left menu into the hand-written
 docs/overview.html.
 
 The page links ../tokens/enamel.css and styles itself with --en- tokens only
@@ -38,6 +39,7 @@ import components_page
 import motion_page
 import resize_page
 import artwork_page
+import getting_started_page
 
 DOCS = os.path.join(en.ROOT, "docs")
 OUT = os.path.join(DOCS, "index.html")
@@ -45,6 +47,7 @@ COMPONENTS_OUT = os.path.join(DOCS, "components.html")
 MOTION_OUT = os.path.join(DOCS, "motion.html")
 RESIZE_OUT = os.path.join(DOCS, "resize.html")
 ARTWORK_OUT = os.path.join(DOCS, "artwork.html")
+GETTING_STARTED_OUT = os.path.join(DOCS, "getting-started.html")
 OVERVIEW = os.path.join(DOCS, "overview.html")  # hand-written; gets the menu between markers
 COMPONENTS_CSS = os.path.join(en.ROOT, "components", "enamel-components.css")
 COMPONENTS_JS = os.path.join(en.ROOT, "components", "enamel-components.js")
@@ -127,6 +130,7 @@ LONGEST = "--en-pulse-duration"
 MENU_PAGES = [
     ("overview.html", "Overview", [("colour", "Colour"), ("focus", "Focus"), ("type", "Type"),
                                    ("space", "Space and shape"), ("looks", "Baseline look"), ("rules", "Rules")]),
+    ("getting-started.html", "Getting started", getting_started_page.MENU_SECTIONS),
     ("index.html", "Token reference", [(sid, title) for sid, title, _ in SECTIONS] + [("rules", "Rules")]),
     ("components.html", "Components", components_page.MENU_SECTIONS),
     ("motion.html", "Motion", motion_page.MENU_SECTIONS),
@@ -538,7 +542,8 @@ def other_pages(version):
     return [(COMPONENTS_OUT, components_page.page(menu(version, "components.html"))),
             (MOTION_OUT, motion_page.page(menu(version, "motion.html"), en.load())),
             (RESIZE_OUT, resize_page.page(menu(version, "resize.html"))),
-            (ARTWORK_OUT, artwork_page.page(menu(version, "artwork.html")))]
+            (ARTWORK_OUT, artwork_page.page(menu(version, "artwork.html"))),
+            (GETTING_STARTED_OUT, getting_started_page.page(menu(version, "getting-started.html")))]
 
 
 def example_artwork():
