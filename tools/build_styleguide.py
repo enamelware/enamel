@@ -3,8 +3,9 @@ tokens/enamel.css), docs/components.html (from tools/components_page.py),
 docs/motion.html (from tools/motion_page.py), docs/resize.html (from
 tools/resize_page.py), docs/artwork.html (from tools/artwork_page.py) and
 docs/getting-started.html (from the guide docs/getting-started.md, with
-tools/getting_started_page.py), and write the left menu into the hand-written
-docs/overview.html.
+tools/getting_started_page.py) and docs/how-to-read.html (from the glossary
+docs/glossary.json, with tools/glossary_page.py), and write the left menu
+into the hand-written docs/overview.html.
 
 The page links ../tokens/enamel.css and styles itself with --en- tokens only
 (the one exception is layout widths). No network requests, no web fonts.
@@ -40,6 +41,7 @@ import motion_page
 import resize_page
 import artwork_page
 import getting_started_page
+import glossary_page
 
 DOCS = os.path.join(en.ROOT, "docs")
 OUT = os.path.join(DOCS, "index.html")
@@ -48,6 +50,7 @@ MOTION_OUT = os.path.join(DOCS, "motion.html")
 RESIZE_OUT = os.path.join(DOCS, "resize.html")
 ARTWORK_OUT = os.path.join(DOCS, "artwork.html")
 GETTING_STARTED_OUT = os.path.join(DOCS, "getting-started.html")
+HOW_TO_READ_OUT = os.path.join(DOCS, glossary_page.PAGE)
 OVERVIEW = os.path.join(DOCS, "overview.html")  # hand-written; gets the menu between markers
 COMPONENTS_CSS = os.path.join(en.ROOT, "components", "enamel-components.css")
 COMPONENTS_JS = os.path.join(en.ROOT, "components", "enamel-components.js")
@@ -130,6 +133,7 @@ LONGEST = "--en-pulse-duration"
 MENU_PAGES = [
     ("overview.html", "Overview", [("colour", "Colour"), ("focus", "Focus"), ("type", "Type"),
                                    ("space", "Space and shape"), ("looks", "Baseline look"), ("rules", "Rules")]),
+    (glossary_page.PAGE, glossary_page.TITLE, glossary_page.MENU_SECTIONS),
     ("getting-started.html", "Getting started", getting_started_page.MENU_SECTIONS),
     ("index.html", "Token reference", [(sid, title) for sid, title, _ in SECTIONS] + [("rules", "Rules")]),
     ("components.html", "Components", components_page.MENU_SECTIONS),
@@ -543,7 +547,8 @@ def other_pages(version):
             (MOTION_OUT, motion_page.page(menu(version, "motion.html"), en.load())),
             (RESIZE_OUT, resize_page.page(menu(version, "resize.html"))),
             (ARTWORK_OUT, artwork_page.page(menu(version, "artwork.html"))),
-            (GETTING_STARTED_OUT, getting_started_page.page(menu(version, "getting-started.html")))]
+            (GETTING_STARTED_OUT, getting_started_page.page(menu(version, "getting-started.html"))),
+            (HOW_TO_READ_OUT, glossary_page.page(menu(version, glossary_page.PAGE), MENU_PAGES))]
 
 
 def example_artwork():

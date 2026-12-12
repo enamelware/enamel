@@ -20,6 +20,10 @@ style guide page, stylesheet and script. Then checks that:
     box up, at the widths the browser check uses;
   - every token appears on the token reference and in DESIGN.md Part 1 with
     the same value;
+  - the glossary (docs/glossary.json, see glossary_page.py): every entry has
+    a meaning, an example and a place in the guide, every place and link
+    goes somewhere, every unit, colour format and curve in the token tables
+    has an entry, and DESIGN.md's Glossary section is up to date;
   - nothing in tokens/, components/, the style guide pages and styles in
     docs/, DESIGN.md or README.md names a device, an aspect ratio or a screen
     size (check_no_screens; the history is left alone, as agreed on #2);
@@ -68,12 +72,14 @@ import old_names
 import release_check
 import build_speckle as speckle
 import build_artwork as artwork
+import build_design_md
+import glossary_page
 
 DOCS = os.path.join(en.ROOT, "docs")
 COMPONENTS = os.path.join(en.ROOT, "components", "enamel-components.css")
 SITE_CSS = os.path.join(DOCS, "site.css")
-PAGES = ["overview.html", "getting-started.html", "index.html", "components.html", "motion.html", "resize.html",
-         "artwork.html"]
+PAGES = ["overview.html", "how-to-read.html", "getting-started.html", "index.html", "components.html", "motion.html",
+         "resize.html", "artwork.html"]
 FETCH = [f"docs/{p}" for p in PAGES] + ["docs/site.css", "docs/site.js", "components/enamel-components.js",
                                          "components/enamel-components.css", "tokens/enamel.css"]
 
@@ -321,7 +327,24 @@ def check_generated():
         old, new = sg.stamp_version(path, prefix, version)
         if old != new:
             fail(f"{os.path.relpath(path, en.ROOT)}: header version is not {version}")
-    print(f"Generated: token reference, Components, Motion, Resize, App artwork and Getting started pages up to date; both stylesheets and the script say version {version}")
+    print("Generated: token reference, Components, Motion, Resize, App artwork, Getting started and How to read this "
+          f"guide pages up to date; both stylesheets and the script say version {version}")
+
+
+def check_glossary():
+    """The glossary (#56): every entry complete, every link going somewhere, every
+    value format in the token tables explained, and DESIGN.md's copy up to date."""
+    data = glossary_page.load()
+    for problem in glossary_page.problems(data, sg.MENU_PAGES):
+        fail(problem)
+    design = read(build_design_md.DESIGN)
+    if build_design_md.expected(design) != design:
+        fail("DESIGN.md: the token tables or the Glossary section are out of date or edited by hand; "
+             "run build_design_md.py")
+    formats = sorted(glossary_page.used_formats(glossary_page.Context()))
+    print(f"Glossary: {len(glossary_page.entries(data))} terms in {len(data['groups'])} groups, each with a meaning, "
+          "an example read from Enamel and places in the guide that exist; every value format in the token tables "
+          f"has an entry ({', '.join(formats)}); DESIGN.md's Glossary matches the page")
 
 
 def check_menu():
@@ -601,7 +624,7 @@ def check_accents():
                 fail(f"accent check: {a['name']}, {what}: {value:.2f} (needs {need:g})")
     named_re = re.compile(r"--en-accent-(?:%s)\b" % "|".join(re.escape(a["name"]) for a in named))
     paths = [COMPONENTS, SITE_CSS] + [os.path.join(DOCS, p) for p in ("overview.html", "components.html", "resize.html", "artwork.html",
-                                                                     "getting-started.html")]
+                                                                     "getting-started.html", "how-to-read.html")]
     for path in paths:
         for m in named_re.finditer(read(path)):
             fail(f"{os.path.relpath(path, en.ROOT)} names a specific accent: {m.group(0)}")
@@ -950,7 +973,8 @@ def check_motion_static():
 BUILDERS = {"tools/build_styleguide.py": ["index.html"], "tools/components_page.py": ["components.html"],
             "tools/motion_page.py": ["motion.html"], "tools/resize_page.py": ["resize.html"],
             "tools/artwork_page.py": ["artwork.html"], "tools/build_artwork.py": ["artwork.html"],
-            "tools/getting_started_page.py": ["getting-started.html"], "docs/getting-started.md": ["getting-started.html"]}
+            "tools/getting_started_page.py": ["getting-started.html"], "docs/getting-started.md": ["getting-started.html"],
+            "tools/glossary_page.py": ["how-to-read.html"], "docs/glossary.json": ["how-to-read.html"]}
 
 
 def changed_files():
@@ -1020,6 +1044,7 @@ def main():
     shots = args[args.index("--screenshots") + 1] if "--screenshots" in args else None
     check_fetch()
     check_generated()
+    check_glossary()
     check_braces()
     check_menu()
     check_colours()

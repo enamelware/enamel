@@ -4,6 +4,18 @@ A dated log of design decisions for the Enamel design system. Newest first.
 
 Kettle is the family of apps Enamel was built for; Kettle Video is the first of them and the first app built on Enamel.
 
+## 2026-12-12, how to read this guide (#56)
+
+**The glossary is one JSON file, `docs/glossary.json`, and its examples never type in a value.** A placeholder reads each value from the tokens, the version or the change log when the page and DESIGN.md are built, so an example can't go out of date; the check fails on a number with a unit, a hex colour or a version number typed into an example.
+
+**Every value format the token tables use has an entry, found by reading the values themselves,** not from a list kept by hand: a new unit, colour format or curve in the tokens fails the check until the glossary explains it. That is why the glossary also explains seconds (`s`), `clamp(...)` with `vw`, `linear-gradient(...)` with `deg`, the word `transparent` and the named curve `ease-in-out`, which the issue's list didn't name.
+
+**"Attribute" has an entry of its own,** because eight other entries explain a term as an attribute, and an entry never explains one term with another that has none.
+
+**Three terms from the issue's list are left out, because the guide doesn't use them:** hairline, the reference screen and base tokens. "Scaling to the screen" is called "Scaling to the page", because Enamel's sizes follow the page's own width and nothing reads the screen.
+
+**The release tag test skips a version whose change log entry isn't on `main` yet.** A branch built on another series that hasn't been merged (this one, on #60's 0.17.0) can't have that version's tag yet, since only its merge step on `main` tags it; once the entry reaches `main`, the tag is required as before.
+
 ## 2026-12-12, getting started (#60)
 
 **The README's section is called "Use Enamel in a project".** The issue's name for it spoke to the reader in the second person, which Enamel's public text never does, so the heading says the same thing in the project voice.
