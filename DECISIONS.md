@@ -6,9 +6,11 @@ Kettle is the family of apps Enamel was built for; Kettle Video is the first of 
 
 ## 2026-12-12, getting started (#60)
 
-**The README's section is called "Use Enamel in a project".** The issue named it "Use Enamel in your project", but Enamel's public text speaks as the project, never to "you", so the heading says the same thing in the project voice.
+**The README's section is called "Use Enamel in a project".** The issue's name for it spoke to the reader in the second person, which Enamel's public text never does, so the heading says the same thing in the project voice.
 
-**The guide and the example load the newest version released before the one being built.** jsDelivr serves a version only once it is tagged, so they can't load the version in progress. A test fails as soon as `VERSION` moves past a release they don't load yet, so the first issue after a release moves them, as the release steps in `docs/release-files.md` say.
+**The CDN lines load a release by the full id of the commit its tag points at,** with the version named beside them, rather than by the shorter version address (`@v0.16.0`). While this was built, jsDelivr answered every version address for Enamel with "Failed to fetch version info", tags and `@latest` alike, though GitHub served the tags and jsDelivr's own data service listed the versions; the same files at the tag's commit loaded at once. jsDelivr's maintainers recommend a full commit id as the address that skips that step, and it never changes. A test checks that the commit is the one the named version's tag points at. If jsDelivr serves version addresses for Enamel later, the guide can move to them.
+
+**The guide and the example load the newest version released before the one being built.** jsDelivr serves a release's files only once its tag exists, so they can't load the version in progress. A test fails as soon as `VERSION` moves past a release they don't load yet, so the first issue after a release moves them, as the release steps in `docs/release-files.md` say.
 
 **The guide is written once, in Markdown, and the style guide page is made from it.** Links in the guide are written relative to `docs/`, so they work on GitHub; on the page, a link to a Markdown file or the licence opens it on GitHub, where it is shown as a document, instead of the raw text the published site would show.
 

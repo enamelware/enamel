@@ -32,8 +32,8 @@ def local_example():
     """The example page, loading the repo's own files instead of the CDN's."""
     with open(gs.EXAMPLE, encoding="utf-8") as f:
         text = f.read()
-    for version in gs.pinned(text):
-        text = text.replace(f"{gs.CDN}v{version}/", "/")
+    for commit in gs.pinned(text):
+        text = text.replace(f"{gs.CDN}{commit}/", "/")
     return text
 
 

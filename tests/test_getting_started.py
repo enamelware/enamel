@@ -77,44 +77,57 @@ def loads(text):
     return p.found
 
 
-class PinnedVersion(unittest.TestCase):
-    def test_the_guide_and_the_example_pin_one_and_the_same_version(self):
-        guide, example = gs.pinned(read("docs/getting-started.md")), gs.pinned(read("examples/minimal.html"))
-        self.assertEqual(len(guide), 1, f"the guide loads more than one version, or none: {guide}")
-        self.assertEqual(guide, example, "the guide and the example load different versions")
+def tag_commit(v):
+    """The commit the tag of version v points at, or None if there is no such tag."""
+    out = git("rev-parse", "--verify", "--quiet", f"v{v}^{{commit}}")
+    return out.stdout.strip() if out.returncode == 0 else None
 
-    def test_the_pinned_version_is_released_and_has_the_baseline_look(self):
-        known = tags()
-        if not known:
+
+class PinnedVersion(unittest.TestCase):
+    def setUp(self):
+        self.guide, self.example = read("docs/getting-started.md"), read("examples/minimal.html")
+
+    def test_the_guide_and_the_example_load_and_name_one_and_the_same_version(self):
+        guide, example = gs.pinned(self.guide), gs.pinned(self.example)
+        self.assertEqual(len(guide), 1, f"the guide loads Enamel from more than one commit, or none: {guide}")
+        self.assertEqual(guide, example, "the guide and the example load different commits")
+        self.assertEqual(len(gs.named(self.guide)), 1, f"the guide names more than one version: {gs.named(self.guide)}")
+        self.assertEqual(gs.named(self.guide), gs.named(self.example), "the guide and the example name different versions")
+        self.assertIn(f"`v{gs.named(self.guide)[0]}`", self.guide, "the guide doesn't name the tag it loads")
+
+    def test_they_load_the_commit_of_the_version_they_name_which_has_the_baseline_look(self):
+        if not tags():
             self.skipTest("this clone has no tags: run git fetch --tags origin to check the pinned version")
-        pin = gs.pinned(read("examples/minimal.html"))[0]
-        self.assertIn(version(pin), known, f"v{pin} was never tagged, so the CDN can't serve it")
+        v, commit = gs.named(self.example)[0], gs.pinned(self.example)[0]
+        self.assertIsNotNone(tag_commit(v), f"v{v} was never tagged, so it was never released")
+        self.assertEqual(commit, tag_commit(v), f"the CDN lines load {commit}, not the commit tagged v{v}")
         for rel in FILES:
             with self.subTest(file=rel):
-                self.assertEqual(git("cat-file", "-e", f"v{pin}:{rel}").returncode, 0, f"{rel} is not in v{pin}")
-        self.assertIn('[data-en-look="baseline"]', git("show", f"v{pin}:tokens/enamel.css").stdout,
-                      f"v{pin} has no baseline look")
+                self.assertEqual(git("cat-file", "-e", f"{commit}:{rel}").returncode, 0, f"{rel} is not in v{v}")
+        self.assertIn('[data-en-look="baseline"]', git("show", f"{commit}:tokens/enamel.css").stdout,
+                      f"v{v} has no baseline look")
 
-    def test_the_pinned_version_is_the_newest_release_before_this_one(self):
+    def test_the_version_is_the_newest_release_before_this_one(self):
         known = tags()
         if not known:
             self.skipTest("this clone has no tags: run git fetch --tags origin to check the pinned version")
-        now = version(read("VERSION"))
-        newest = max(t for t in known if t < now)
-        pin = version(gs.pinned(read("examples/minimal.html"))[0])
-        self.assertEqual(pin, newest, "the guide and the example must load the newest released version before "
-                         f"VERSION ({'.'.join(map(str, newest))}): move both to it, as docs/release-files.md says")
+        newest = max(t for t in known if t < version(read("VERSION")))
+        self.assertEqual(version(gs.named(self.example)[0]), newest,
+                         "the guide and the example must load the newest released version before VERSION "
+                         f"({'.'.join(map(str, newest))}): move both to it, as docs/release-files.md says")
 
     def test_the_cdn_lines_load_the_three_files_in_order(self):
-        for rel in ("docs/getting-started.md", "examples/minimal.html"):
-            text = read(rel)
-            pin = gs.pinned(text)[0]
-            found = [m for m in re.findall(re.escape(gs.CDN) + r"v[\d.]+/([\w/.-]+)", text)]
+        for rel, text in (("docs/getting-started.md", self.guide), ("examples/minimal.html", self.example)):
+            found = re.findall(re.escape(gs.CDN) + r"[0-9a-f]{40}/([\w/.-]+)", text)
             with self.subTest(file=rel):
                 self.assertEqual(found[:3], FILES)
-        example = loads(read("examples/minimal.html"))
-        self.assertEqual([a for _, a in example], [f"{gs.CDN}v{pin}/{f}" for f in FILES],
+        commit = gs.pinned(self.example)[0]
+        self.assertEqual([a for _, a in loads(self.example)], [f"{gs.CDN}{commit}/{f}" for f in FILES],
                          "the example loads something besides Enamel's three files from the CDN")
+
+    def test_the_tags_and_versions_read_back(self):
+        self.assertEqual(gs.pinned(f"{gs.CDN}{'a' * 40}/x {gs.CDN}v1.2.3/y"), ["a" * 40])
+        self.assertEqual(gs.named("Enamel 1.2.3 and Enamel 1.2.3, not Enamel's 2.0.0"), ["1.2.3"])
 
 
 class Guide(unittest.TestCase):
@@ -278,10 +291,6 @@ class Example(unittest.TestCase):
     def test_its_content_is_invented_and_names_nothing_of_valve(self):
         self.assertNotRegex(self.page, r"(?i)\b(?:steam|valve|gaming mode)\b")
         self.assertIn("Seed library", self.page)
-
-    def test_the_release_check_reads_the_cdn_address_as_no_email_address(self):
-        self.assertEqual(release_check.text_problems("x", f"{gs.CDN}v0.16.0/tokens/enamel.css"), [])
-        self.assertEqual(len(release_check.text_problems("x", "write to enamel@v0.16.example and ask")), 1)
 
     def test_it_carries_the_licence_header(self):
         self.assertIn("SPDX-License-Identifier: MIT", self.page)

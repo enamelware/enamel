@@ -12,18 +12,22 @@ become figures captioned by their alt text. Anything else is plain text.
 Links to other files in the repo, written relative to docs/ so they work on
 GitHub, point at GitHub on the page (see href).
 
-It also reads the version the guide and the example page (examples/minimal.html)
-pin on the CDN, for the checks in tests/test_getting_started.py. Standard
-library only.
+It also reads what the guide and the example page (examples/minimal.html)
+load from the CDN, and the version they name, for the checks in
+tests/test_getting_started.py. Standard library only.
 """
 import html, os, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GUIDE = os.path.join(ROOT, "docs", "getting-started.md")
 EXAMPLE = os.path.join(ROOT, "examples", "minimal.html")
-# Enamel on jsDelivr, at a released version's tag: CDN + "v<version>/" + the file.
+# Enamel on jsDelivr, at a released version: CDN + the full id of the commit its
+# tag points at + "/" + the file. jsDelivr doesn't serve Enamel's version
+# addresses (@v0.16.0) at the time of writing, and a full commit id never changes.
 CDN = "https://cdn.jsdelivr.net/gh/enamelware/enamel@"
-PINNED = re.compile(re.escape(CDN) + r"v(\d+\.\d+\.\d+)/")
+PINNED = re.compile(re.escape(CDN) + r"([0-9a-f]{40})/")
+# The version the guide and the example say they load, as in "Enamel 0.16.0".
+NAMED = re.compile(r"\bEnamel (\d+\.\d+\.\d+)\b")
 # The marked placeholder for the Penpot file's public link, until it is given.
 PENPOT_PLACEHOLDER = "(Penpot link to come.)"
 # Repo files other than pages, as GitHub shows them.
@@ -40,8 +44,13 @@ def read_guide():
 
 
 def pinned(text):
-    """The versions a text loads from the CDN, in the order they appear, each once."""
+    """The commits a text loads Enamel from on the CDN, in the order they appear, each once."""
     return list(dict.fromkeys(PINNED.findall(text)))
+
+
+def named(text):
+    """The versions a text says it loads, each once."""
+    return list(dict.fromkeys(NAMED.findall(text)))
 
 
 def slug(title):

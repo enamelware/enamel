@@ -76,10 +76,10 @@ body { margin: 0; background: var(--en-surface-page); color: var(--en-text);
 <p>Enamel is a design system for web pages that are used with a controller, a keyboard or a touchscreen and feel at home beside Steam&#x27;s Gaming Mode: two stylesheets and one small script, with nothing to install and no build step. This guide adds it to any web page in a few minutes. It is also a page of the style guide, made from <code>docs/getting-started.md</code>.</p>
 <section id="loading-enamel">
 <h2>Loading Enamel</h2>
-<p>Enamel is three files, loaded in this order: the tokens stylesheet, the components stylesheet, then the behaviour script. Copy these three lines into the page&#x27;s <code>&lt;head&gt;</code>. They load Enamel 0.16.0 from jsDelivr, a free public content delivery network (CDN) that serves files straight from Enamel&#x27;s GitHub repo.</p>
-<pre class="site-code"><code>&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/enamelware/enamel@v0.16.0/tokens/enamel.css&quot;&gt;
-&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/enamelware/enamel@v0.16.0/components/enamel-components.css&quot;&gt;
-&lt;script src=&quot;https://cdn.jsdelivr.net/gh/enamelware/enamel@v0.16.0/components/enamel-components.js&quot; defer&gt;&lt;/script&gt;</code></pre>
+<p>Enamel is three files, loaded in this order: the tokens stylesheet, the components stylesheet, then the behaviour script. Copy these three lines into the page&#x27;s <code>&lt;head&gt;</code>. They load Enamel 0.16.0 from jsDelivr, a free public content delivery network (CDN) that serves files straight from Enamel&#x27;s GitHub repo. The long number in each line is the full id of the commit that release&#x27;s tag, <code>v0.16.0</code>, points at: it never changes, and jsDelivr serves it reliably, while it doesn&#x27;t serve Enamel&#x27;s shorter version addresses, such as <code>@v0.16.0</code>, at the time of writing.</p>
+<pre class="site-code"><code>&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/enamelware/enamel@f5784b5f76179bc56193fc6211078b6ea443f86a/tokens/enamel.css&quot;&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/enamelware/enamel@f5784b5f76179bc56193fc6211078b6ea443f86a/components/enamel-components.css&quot;&gt;
+&lt;script src=&quot;https://cdn.jsdelivr.net/gh/enamelware/enamel@f5784b5f76179bc56193fc6211078b6ea443f86a/components/enamel-components.js&quot; defer&gt;&lt;/script&gt;</code></pre>
 <ul>
 <li><strong>The tokens stylesheet</strong> holds every colour, size, corner and timing as CSS custom properties starting with <code>--en-</code>.</li>
 <li><strong>The components stylesheet</strong> draws the components: rows, buttons, a toggle, tabs, tiles, a picker, a toast and more. Their classes start with <code>en-</code>.</li>
@@ -102,9 +102,9 @@ body { margin: 0; background: var(--en-surface-page); color: var(--en-text);
 &lt;meta charset=&quot;utf-8&quot;&gt;
 &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
 &lt;title&gt;Seed library&lt;/title&gt;
-&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/enamelware/enamel@v0.16.0/tokens/enamel.css&quot;&gt;
-&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/enamelware/enamel@v0.16.0/components/enamel-components.css&quot;&gt;
-&lt;script src=&quot;https://cdn.jsdelivr.net/gh/enamelware/enamel@v0.16.0/components/enamel-components.js&quot; defer&gt;&lt;/script&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/enamelware/enamel@f5784b5f76179bc56193fc6211078b6ea443f86a/tokens/enamel.css&quot;&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/enamelware/enamel@f5784b5f76179bc56193fc6211078b6ea443f86a/components/enamel-components.css&quot;&gt;
+&lt;script src=&quot;https://cdn.jsdelivr.net/gh/enamelware/enamel@f5784b5f76179bc56193fc6211078b6ea443f86a/components/enamel-components.js&quot; defer&gt;&lt;/script&gt;
 &lt;style&gt;
   body { margin: 0; background: var(--en-surface-page); color: var(--en-text);
     font-family: var(--en-font); line-height: var(--en-line-height); }
@@ -167,8 +167,8 @@ body { margin: 0; background: var(--en-surface-page); color: var(--en-text);
 </section>
 <section id="pinning-a-version">
 <h2>Pinning a version</h2>
-<p>Always load a fixed version, as the lines above do with <code>@v0.16.0</code>. Enamel&#x27;s version is still below 1.0, so the name of a token, class, attribute or function may still change in a new version. A pinned page keeps working until it is moved to a new version on purpose.</p>
-<p>To move to a new version, read its entry in <a href="https://github.com/enamelware/enamel/blob/main/CHANGELOG.md"><code>CHANGELOG.md</code></a> first: it says what changed and what a project must change for any rename or removal. Then change the version in all three lines. A version can only be loaded from the CDN once it is released, and released versions never change.</p>
+<p>Always load a fixed version, as the lines above do with the commit of <code>v0.16.0</code>, never a branch such as <code>@main</code>. Enamel&#x27;s version is still below 1.0, so the name of a token, class, attribute or function may still change in a new version. A pinned page keeps working until it is moved to a new version on purpose.</p>
+<p>To move to a new version, read its entry in <a href="https://github.com/enamelware/enamel/blob/main/CHANGELOG.md"><code>CHANGELOG.md</code></a> first: it says what changed and what a project must change for any rename or removal. Then put the new release&#x27;s commit id in all three lines. The release&#x27;s tag on GitHub links to its commit, and in a copy of the repo <code>git rev-parse &quot;v0.16.0^{commit}&quot;</code> prints the full id these lines use, as it does for any tag. A version can only be loaded from the CDN once it is released, and released versions never change.</p>
 </section>
 <section id="where-to-get-it">
 <h2>Where to get it</h2>

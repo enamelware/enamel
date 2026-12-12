@@ -18,8 +18,7 @@ and fails on:
     headless Firefox is not the Steam client and is allowed;
   - a tracked local settings file or CLAUDE.local.md;
   - a home folder or removable drive path, an email address other than the
-    GitHub noreply address (Enamel's own CDN address, enamel@v<version>,
-    is not one), a Steam ID or Steam user folder, a device's own
+    GitHub noreply address, a Steam ID or Steam user folder, a device's own
     login name, and anything that looks like a token, key or password.
 
 Some patterns would match their own text, so they are built from parts.
@@ -80,8 +79,6 @@ PATTERNS = [
 ]
 EMAIL = re.compile(r"(?<![\w.+-])[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 SSH_HOST = re.compile(r"^git@github\.com$")
-# Enamel's address on jsDelivr, before "enamel@v<version>/" (the getting-started guide, #60).
-CDN_PATH = "cdn.jsdelivr.net/gh/enamelware/"
 
 
 # The public-text check. The GitHub account and its public repos (one name in
@@ -235,8 +232,6 @@ def text_problems(rel, text):
             if m:
                 found.append(f"{rel} line {n}: {what} ({m.group(0)[:60]!r})")
         for m in EMAIL.finditer(line):
-            if line[:m.start()].endswith(CDN_PATH):
-                continue  # Enamel on the CDN at a version, not an address
             if not (NOREPLY.match(m.group(0)) or SSH_HOST.match(m.group(0))):
                 found.append(f"{rel} line {n}: an email address other than the GitHub noreply address ({m.group(0)!r})")
     return found
