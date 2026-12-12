@@ -282,7 +282,7 @@
         },
         {
           "term": "Gutter",
-          "meaning": "The space between the side of the screen and its content.",
+          "meaning": "The space between the edge of the page and its content.",
           "example": "`--en-space-gutter` is {value:--en-space-gutter}.",
           "where": ["index.html#spacing", "overview.html#space"]
         },
