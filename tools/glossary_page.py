@@ -308,8 +308,10 @@ html { background: var(--en-surface-page); }
 body { margin: 0; background: var(--en-surface-page); color: var(--en-text);
   font-family: var(--en-font); font-size: var(--en-text-body); line-height: var(--en-line-height); }
 .site-main code { overflow-wrap: anywhere; }
-.site-main h3 { margin: var(--en-space-gutter) 0 var(--en-space-gap); color: var(--en-text-strong);
-  font-size: var(--en-text-heading); }
+.site-main h3 { margin: var(--en-space-inset) 0 var(--en-space-tight); color: var(--en-text-strong);
+  font-size: var(--en-text-body); }
+.site-main section > h3:first-child { margin-top: var(--en-space-gutter); font-size: var(--en-text-caps);
+  letter-spacing: var(--en-caps-tracking); text-transform: uppercase; color: var(--en-text-muted); }
 .site-glossary { display: grid; gap: var(--en-space-gap); margin: 0; }
 .site-entry { min-width: 0; padding: var(--en-space-inset); border-radius: var(--en-radius);
   background: var(--en-surface-raised); }
