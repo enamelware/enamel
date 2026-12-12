@@ -118,6 +118,8 @@ STATES = [
     ("en-statpanel__number", None, "stat panel number"), ("en-statpanel__path", None, "stat panel path"),
     ("en-statpanel__notset", None, "stat panel, not set"),
     ("en-note", None, "note"),
+    ("en-message", None, "message"), ("en-message", 'role="status"', "message, announced"),
+    ("en-message--error", None, "message, error"),
     ("en-button", 'data-pressed="true"', "button, pressed"),
     ("en-picker__row", 'data-pressed="true"', "picker row, pressed"),
     ("en-row--destructive", None, "destructive list row"),
@@ -221,6 +223,9 @@ PAIRS = [
     ("Stat panel", "not set", "--en-text-muted", "--en-surface-raised", "text"),
     ("Note", "text", "--en-text-soft", "--en-surface-page", "text"),
     ("Note", "icon", "--en-text-soft", "--en-surface-page", "graphic"),
+    ("Message", "text", "--en-text-strong", "--en-surface-raised", "text"),
+    ("Message", "error mark's red disc", "--en-danger", "--en-surface-raised", "graphic"),
+    ("Message", "mark on its red disc", "--en-focus-fill-ink", "--en-danger", "graphic"),
     # Text that stands directly on the page ground, beside the page speckle.
     ("Speckle", "tab, by a cream fleck", "--en-text", ("fleck", "--en-cream"), "text"),
     ("Speckle", "muted text, by a cream fleck", "--en-text-muted", ("fleck", "--en-cream"), "text"),

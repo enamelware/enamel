@@ -4,6 +4,14 @@ A dated log of design decisions for the Enamel design system. Newest first.
 
 Kettle is the family of apps Enamel was built for; Kettle Video is the first of them and the first app built on Enamel.
 
+## 2026-12-13, the message (0.19.0, #67)
+
+**The error message is marked with the error mark of a message in a row, not a red bar at its start.** The mark already tells an error apart without its colour, apps know it from the message in a row, and it needs no new size. A bar is a line, so it would need a px size, and Enamel has none for it; this way no token is added.
+
+**It has no motion.** It stays until the problem is gone, so there is no leaving to show, and a message that fades in above a list would draw the eye away from the focus. It simply appears, in full and reduced motion alike.
+
+**It is version 0.19.0.** Versions 0.17.0 and 0.18.0 belong to two series of issues that wait to be merged, so this one, built on main beside them, takes the next free number.
+
 ## 2026-12-11, the baseline look in the style guide (#54)
 
 **The menu's Look switch chooses Enamel or Baseline, and the lighter fallback's switch is labelled Lighter fallback.** Both were about to be called Look. The word now means one thing, and `data-en-lighter` keeps its name.

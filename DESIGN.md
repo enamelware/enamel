@@ -320,6 +320,12 @@ Link `tokens/enamel.css`, then `components/enamel-components.css`. For the picke
 - Use it for one plain line of neutral information under other content ("12 files in Films look like episodes."). It never blocks anything and never goes inside a row; to say why a row can't be chosen, use a message in a row. Notes that follow each other stack `--en-c-note-gap` apart; keep them in a box of their own with no gap, since a parent's gap would add to it. A long note wraps.
 - Motion: none.
 
+### Message
+- Classes: `.en-message` (with `role="status"` and `aria-live="polite"`), and `.en-message--error` on the same element for an error, holding a `.en-icon` (the error mark of a message in a row, `aria-hidden="true"`) first and then the text. A neutral message has no mark.
+- State: empty while there is nothing to say; the text, and the error's mark, inside it while it shows. It never takes focus.
+- Use it for a message that stands on its own, outside any row: above a list, or filling an otherwise empty screen. The error message says something went wrong ("Couldn't search Internal storage for folders."); the neutral one is optional, for something in progress ("Rescanning…"). It is strong text on the raised surface, with the corners of a row, and uses no accent. The error is never shown by colour alone: it has the error mark, a red disc with a dark mark, and its text is never red. Keep the element on the page, empty, and put the text in it when it should show, so screen readers read it politely when it appears; while it is empty it takes no space. It stays until the problem is gone, never blocks anything and a long message wraps. To say why one row can't be chosen, use a message in a row; for a short message about something that just happened, a toast.
+- Motion: none.
+
 ### Page speckle
 - Classes: `.en-speckle`, on an empty area of the page ground.
 - State: none.

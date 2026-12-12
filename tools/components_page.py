@@ -137,11 +137,33 @@ def note(text, icon=False):
     return f'<p class="en-note">{INFO_ICON if icon else ""}{html.escape(text)}</p>'
 
 
+def message(text, error=False):
+    """A message that stands on its own. The error one has the error mark first;
+    the neutral one has none. Empty text leaves it empty, waiting."""
+    cls, mark = ("en-message en-message--error", ERROR_ICON) if error else ("en-message", "")
+    inner = f"{mark}{html.escape(text)}" if text else ""
+    return f'<p class="{cls}" role="status" aria-live="polite">{inner}</p>'
+
+
 STATS_MOVIES = stat_panel([(124, "movies")], "SD card › Films")
 STATS_SHOWS = stat_panel([(18, "TV shows"), (240, "episodes")], "Internal storage › Videos")
 # In their own box: a parent with a gap of its own would add it to the notes' gap.
 NOTES_TWO = ("<div>\n  " + note("4 files could not be read as a movie or an episode.")
              + "\n  " + note("12 files in Films look like episodes.") + "\n</div>")
+
+def above_list(*messages):
+    """Messages above a list. The space between them is the app's own layout,
+    here the rows' own gap."""
+    return ('<div style="display: flex; flex-direction: column; gap: var(--en-space-gap)">\n'
+            + "".join(f"  {m}\n" for m in messages)
+            + '  <ul class="en-rows">\n'
+            '    <li><button class="en-row">Videos <span class="en-row__meta">8 videos</span></button></li>\n'
+            '    <li><button class="en-row" data-focused="true">Downloads <span class="en-row__meta">3 videos</span>'
+            '</button></li>\n  </ul>\n</div>')
+
+
+MESSAGE_ABOVE_LIST = above_list(
+    message("Couldn't search Internal storage for folders. Showing the folders found before.", error=True))
 
 STEPS_THREE = ("Make one folder for movies and one for TV shows, on this device or on a card.",
                "Copy your videos in. Give each TV show its own folder.",
@@ -273,6 +295,7 @@ MOTION = {
     'steps': 'Motion: none.',
     'stat': 'Motion: none. A stat panel never takes focus.',
     'note': 'Motion: none. A note never takes focus.',
+    'standalone': 'Motion: none. A message never takes focus.',
     'speckle': 'Motion: none. Nothing animates.',
     'lighter': 'Motion: faces no longer rise or drop. Everything else moves as usual.',
 }
@@ -559,6 +582,21 @@ SECTIONS = [
         ex("Long text, narrow box", note("3 loose files in the TV Shows folder look like films, so they were "
                                          "left out of your shows.", icon=True)),
      ]),
+    ("standalone", "Message",
+     "A message that stands on its own, outside any row: above a list, or filling an otherwise empty screen. The "
+     "error message says something went wrong; the neutral one says something is in progress.",
+     "It never takes focus and never blocks anything. Keep it on the page, empty, and put the text in it when it "
+     "should show: role=\"status\" makes screen readers read it politely when it appears, and while it is empty it "
+     "takes no space. The error is never shown by colour alone: it has the error mark of a message in a row, and its "
+     "text stays white, since red text is too faint on the greys. It stays until the problem is gone.", [
+        ex("Error", message("Couldn't look in SD card › Films. Put the card back in, then choose Look again.",
+                            error=True), copy=True),
+        ex("Neutral", message("Rescanning…"), copy=True),
+        ex("Empty, waiting", message("", error=True)),
+        ex("Above a list", MESSAGE_ABOVE_LIST, wide=True, copy=True),
+        ex("Long text, narrow box", message("Couldn't read the folder SD card › Films › Holidays from the summer, "
+                                            "because the card was taken out while it was being read.", error=True)),
+     ]),
     ("speckle", "Page speckle",
      "Very faint flecks on the page ground, with the occasional one in the accent colour. Put it on an empty area "
      "of the page.",
@@ -604,6 +642,7 @@ BOTH_LOOKS = {
     "steps": ["Two steps"],
     "stat": ["Two counts"],
     "note": ["With an icon"],
+    "standalone": ["Error", "Neutral"],
     "speckle": ["An empty area"],
 }
 LOOKS = [("enamel", "Enamel"), ("baseline", "Baseline")]

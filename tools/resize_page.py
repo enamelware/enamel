@@ -65,6 +65,10 @@ GROUPS = (cp.band("SD card", "2 folders", outline=True) + '\n<ul class="en-rows"
 RESULT = (cp.stat_pair(cp.STATS_MOVIES, cp.STATS_SHOWS) + "\n" + cp.stat_pair(cp.stat_panel(None, "Movies"), cp.STATS_SHOWS)
           + "\n" + cp.NOTES_TWO)
 
+MESSAGES = cp.above_list(cp.message("Rescanning your folders. The list comes back here when it is done."),
+                         cp.message("Couldn't search Internal storage for folders. Showing the folders found before.",
+                                    error=True))
+
 ROWS = ('<ul class="en-rows">\n'
         '  <li><button class="en-row" data-focused="true">Copper Tide Rising <span class="en-row__meta">1995</span></button></li>\n'
         '  <li><div class="en-row">Keep screen awake while a video is paused'
@@ -125,6 +129,7 @@ BY_HAND = [
                                                       "a message makes its row taller, never wider.", ""),
     ("Stat panels and notes", RESULT, "", "The two panels sit side by side, and stack when they can't both fit at "
                                           "their minimum width. A long note wraps.", ""),
+    ("Messages", MESSAGES, "", "A long message wraps and gets taller, never wider than its space.", ""),
     ("Page speckle", '<div class="en-speckle" style="min-height: 15rem"></div>', "flush",
      "The flecks stay the same size; a bigger area shows more of them, with no visible repeat.", ""),
     ("Action bar", ACTIONBAR, "flush", "When its buttons don't fit on one line they wrap and the bar gets taller.", ""),
