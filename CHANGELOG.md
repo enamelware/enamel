@@ -2,7 +2,7 @@
 
 Each version of Enamel, newest first. Apps copy a version and re-sync after a new one; check the entry before updating. A version is released only once its entry is written and its git tag (for example `v0.6.0`) is pushed; each entry says which apps should adopt it and when. "Visual" means things look or move differently; no existing name changed unless the entry says so.
 
-## 0.17.0, 2026-12-11 (feature)
+## 0.17.0, 2026-12-12 (feature)
 
 An accent of a project's own (#58): set from the project's own styles, with a checker for any colour. Nothing apps already use looks or moves differently.
 
