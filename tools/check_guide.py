@@ -27,7 +27,9 @@ style guide page, stylesheet and script. Then checks that:
   - the links to the glossary (#57, see glossary_links.py): on every page the
     first use of each term in ordinary text links to its entry, once, every
     link to an entry lands on one, and every page but the glossary's has the
-    line "New to these terms? See How to read this guide." in its intro;
+    line "New to these terms? See How to read this guide." in its intro; on
+    the glossary page (#76) no entry links to itself, and its intro and
+    "Reading the guide" link each term once;
   - nothing in tokens/, components/, the style guide pages and styles in
     docs/, DESIGN.md or README.md names a device, an aspect ratio or a screen
     size (check_no_screens; the history is left alone, as agreed on #2);
@@ -355,8 +357,9 @@ def check_glossary():
 def check_glossary_links():
     """Links to the glossary (#57): on every page the first use of each term in
     ordinary text links to its entry, only once, and every link to an entry
-    lands on one; every page but the glossary's has the intro line; every
-    entry has wordings, none shared."""
+    lands on one; every page but the glossary's has the intro line; on the
+    glossary page no entry links to itself and, outside its entries, each term
+    is linked once (#76); every entry has wordings, none shared."""
     data = glossary_page.load()
     for problem in glossary_links.wording_problems(data):
         fail(problem)
