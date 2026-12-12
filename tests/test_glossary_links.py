@@ -102,7 +102,7 @@ class TheCheck(unittest.TestCase):
         self.assertFound(gl.problems(text, "index.html", DATA), "links 'Token' 2 times")
 
     def test_a_link_in_a_heading_an_example_or_code_fails(self):
-        for where in ("<h3>{}</h3>", '<div class="site-stage">{}</div>', '<div class="en-row">{}</div>',
+        for where in ("<h3>{}</h3>", '<div class="site-stage">{}</div>', '<div class="en-band">{}</div>',
                       "<code>{}</code>"):
             with self.subTest(where=where):
                 text = page(where.format(link("Token", "token")))
@@ -126,7 +126,7 @@ class WhereLinksGo(unittest.TestCase):
 
     def test_never_in_headings_the_menu_code_examples_buttons_or_links(self):
         body = ("<h3>Token</h3><pre class=\"site-code\"><code>token</code></pre><code>token</code>"
-                '<div class="site-stage"><p>token</p></div><div class="en-row">token</div>'
+                '<div class="site-stage"><p>token</p></div><div class="en-band">token</div>'
                 '<button>token</button><a href="index.html">token</a><div role="img">token</div>'
                 '<figure class="site-state"><figcaption>Tokens</figcaption></figure>')
         links, _ = self.linked(body)

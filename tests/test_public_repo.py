@@ -22,6 +22,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import release_check as rc  # noqa: E402
 import check_guide as cg  # noqa: E402
+import glossary_links as gl  # noqa: E402
 
 SELF = "tests/test_public_repo.py"
 # test_release_rules.py lists the removed tools to check they are gone, and
@@ -102,8 +103,9 @@ class Wording(unittest.TestCase):
         self.assertEqual(hits(re.compile(r"debug", re.I), text), [])
 
     def test_the_pages_name_the_new_source_labels(self):
-        self.assertIn("<b>Steam baseline</b>", read("docs/index.html"))
-        self.assertIn("<b>Steam baseline</b>", read("docs/motion.html"))
+        # Without the links to the glossary (#57) the words are as they were.
+        self.assertIn("<b>Steam baseline</b>", gl.unlinked(read("docs/index.html")))
+        self.assertIn("<b>Steam baseline</b>", gl.unlinked(read("docs/motion.html")))
         self.assertIn("**Steam baseline** = matched to Steam's Gaming Mode", read("DESIGN.md"))
 
 
