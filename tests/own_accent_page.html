@@ -1,0 +1,36 @@
+<!doctype html>
+<!-- Copyright (c) 2026 Mario Carabotta -->
+<!-- SPDX-License-Identifier: MIT -->
+<!-- A project's page that sets its own accents from its own styles (#58); checked by own_accent_check.py. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>An accent set from outside Enamel</title>
+<link rel="stylesheet" href="../tokens/enamel.css">
+<link rel="stylesheet" href="../components/enamel-components.css">
+<style>
+  /* The project's own styles, after Enamel's. */
+  :root { --en-accent: #7FB7E6; --en-accent-ink: #10243A; }
+  [data-en-accent="plum"] { --en-accent: #D9A0E8; --en-accent-ink: #2A1033; }
+
+  body { margin: 0; padding: var(--en-space-gutter); background: var(--en-surface-page); color: var(--en-text); font-family: var(--en-font); }
+  section > * { margin-bottom: var(--en-space-gutter); }
+</style>
+</head>
+<body>
+<section id="page">
+  <p>The whole page's accent: blue.</p>
+  <button class="en-button en-button--primary">Primary button</button>
+  <button class="en-button" data-focused="true">Focused button</button>
+  <div><button class="en-toggle" aria-pressed="true" data-focused="true" aria-label="Focused toggle"></button></div>
+  <a class="en-tile" href="#page" data-focused="true" style="display:block;width:var(--en-size-tile-portrait)"><div class="en-tile__frame">Focused tile</div></a>
+</section>
+<section id="part" data-en-accent="plum">
+  <p>The accent of this part of the page: plum.</p>
+  <button class="en-button en-button--primary">Primary button</button>
+  <button class="en-button" data-focused="true">Focused button</button>
+  <div><button class="en-toggle" aria-pressed="true" data-focused="true" aria-label="Focused toggle"></button></div>
+  <a class="en-tile" href="#part" data-focused="true" style="display:block;width:var(--en-size-tile-portrait)"><div class="en-tile__frame">Focused tile</div></a>
+</section>
+</body>
+</html>

@@ -420,4 +420,12 @@ The accent is a slot. Components use only the active accent: `--en-accent`, `--e
 
 - **Select one:** set `data-en-accent="<name>"` on `<html>` for the whole page, or on any element for everything inside it. Without the attribute, the default accent applies. The glow and the focus ring are calculated from the active accent wherever the attribute is set.
 - **Add one:** add the two values to Group B of `tokens/enamel.css`, add a `[data-en-accent="<name>"]` rule that points `--en-accent` and `--en-accent-ink` at them, then run `python3 tools/check_guide.py`. The accent check must pass: the accent needs 4.5:1 on `--en-surface-page` and `--en-surface-raised` and 3:1 on `--en-surface-control`; its ink needs 4.5:1 on the accent; and it must be at least 25 (CIE76 Delta E) away from `--en-green`, `--en-yellow` and `--en-red`.
+- **Set one from outside,** without editing Enamel: a project gives the accent and its ink in its own styles, loaded after `tokens/enamel.css`. The glow, the focus ring and the fills follow, in both looks.
+
+  ```css
+  :root { --en-accent: #7FB7E6; --en-accent-ink: #10243A; }
+  ```
+
+  For a part of the page only, the same two values go in a `[data-en-accent="<name>"]` rule, with a name Enamel doesn't use, and that part gets the attribute: `[data-en-accent="plum"] { --en-accent: #D9A0E8; --en-accent-ink: #2A1033; }`. Without the attribute, an element that sets the two values keeps the page's glow and focus ring.
+- **Check any accent:** `python3 tools/check_accent.py 7FB7E6 10243A` (the accent, then its ink) runs the same accent check and says in plain words what passed, what failed and by how much. An accent set from outside must pass it too.
 - Components never name a specific accent.
