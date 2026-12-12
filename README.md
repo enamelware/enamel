@@ -6,6 +6,15 @@ It holds design tokens (CSS custom properties), the rules for using them, and th
 
 Enamel is built with Claude Code from a designer's specs and decisions. [How this repo is built](docs/how-this-repo-is-built.md) explains how the work moves from an idea to a tested release: the planning board, the commands and helper agents, the issue sizes and their checks, and the decision log.
 
+## Use Enamel in a project
+
+Any web page can use Enamel: two stylesheets and one small script, loaded from a content delivery network (CDN) at a pinned version or copied in, with nothing to install and no build step.
+
+- **[Getting started](docs/getting-started.md):** the lines to copy, the smallest page that works, marking focus, switching the accent, motion and look, what Enamel does and leaves to each app, pinning a version, and the browsers it has been tried in. It is also a page of the style guide.
+- **[The example page](examples/minimal.html):** one page that loads Enamel from the CDN, with a list, buttons, a toggle, a picker, a toast and a few lines of plain JavaScript that move focus with the arrow keys.
+- **The live style guide:** https://enamelware.github.io/enamel/, with every token and component in both looks.
+- **The Penpot file:** "Enamel - Design System", for designing screens before they are built. (Penpot link to come.) [Enamel in Penpot](docs/penpot.md) says what it holds.
+
 ## The four token groups
 
 All tokens live in [`tokens/enamel.css`](tokens/enamel.css), in one `:root` block, and start with `--en-`. After it come the rules that switch the accent and the look.
@@ -62,9 +71,10 @@ Without the launcher, anyone with a copy of the repo can do the same: run `pytho
 
 The pages are served rather than opened as files because a sandboxed Firefox (for example a Flatpak install) can't read `tokens/enamel.css` from a page opened as a file, so a double-clicked page shows up unstyled.
 
-It has six pages, with the same left menu on each:
+It has seven pages, with the same left menu on each:
 
 - [`docs/overview.html`](docs/overview.html), the overview (written by hand).
+- [`docs/getting-started.html`](docs/getting-started.html), the Getting started page, made from the guide [`docs/getting-started.md`](docs/getting-started.md): how to add Enamel to any web page.
 - [`docs/index.html`](docs/index.html), the token reference: every token with its value, a sample and where it came from, plus contrast results and the rules.
 - [`docs/components.html`](docs/components.html), the Components page: every component in every state, with the HTML to copy.
 - [`docs/motion.html`](docs/motion.html), the Motion page: every motion token with a demo, focus moving along tiles and rows, working controls, and the same focus demo in reduced motion.
@@ -80,16 +90,18 @@ Each page's menu is written with that page already marked, so it works without s
 - `docs/how-this-repo-is-built.md`: how the work is planned, built and checked.
 - `docs/penpot.md`: Enamel's Penpot file, its rules, and how to set up and use the export tool.
 - `docs/release-files.md`: the files each GitHub release carries, the layout of the tokens as JSON, and the release steps.
+- `examples/minimal.html`: the example page the getting-started guide describes, loading Enamel from the CDN.
 - `CHANGELOG.md`: what changed in each version.
 - `LICENSE` and `NOTICE.md`: the licence and the notice that goes with it.
 - `tools/`: scripts (system Python, standard library only).
   - `build_design_md.py` regenerates the token tables in `DESIGN.md`.
-  - `build_styleguide.py` regenerates `docs/index.html`, `docs/components.html` (whose examples live in `components_page.py`), `docs/motion.html` (from `motion_page.py`), `docs/resize.html` (from `resize_page.py`) and `docs/artwork.html` (from `artwork_page.py`, with the example images it renders with `build_artwork.py`), writes the left menu into `docs/overview.html` between its menu markers, and writes the version from `VERSION` into the header comments of the two stylesheets.
+  - `build_styleguide.py` regenerates `docs/index.html`, `docs/components.html` (whose examples live in `components_page.py`), `docs/motion.html` (from `motion_page.py`), `docs/resize.html` (from `resize_page.py`), `docs/artwork.html` (from `artwork_page.py`, with the example images it renders with `build_artwork.py`) and `docs/getting-started.html` (from the guide `docs/getting-started.md`, with `getting_started_page.py`), writes the left menu into `docs/overview.html` between its menu markers, and writes the version from `VERSION` into the header comments of the two stylesheets.
   - `check_guide.py` checks the style guide and components: pages, menu, colours, sizes, contrast and motion, and that nothing in the tokens, components, style guide, `DESIGN.md` or this README names a device, an aspect ratio or a screen size. With `browser_check.py` it also loads every page in the device's Firefox, in full and in reduced motion.
   - `check_accent.py` says in plain words whether any accent and its ink pass the accent check, for example `python3 tools/check_accent.py EE8A72 0E141B`.
   - `release_check.py`, run by `check_guide.py`, fails if anything that would be published holds Steam's own names or anything personal (personal paths, email addresses, Steam IDs, secrets); it allows a GitHub noreply address. Its public-text check also fails on what the "Public writing" rule in `CLAUDE.md` rules out and a pattern can find: home folder paths, "owner" wording, the old account name, the commit form of that noreply address (the one git records as a commit's author), claude.ai links, and links to private repos or the private planning board.
   - `serve.py` serves the repo locally and opens the style guide (used by the launcher).
   - `penpot_export.py` makes a `.penpot` copy of the "Enamel - Design System" file through Penpot's API, and `--check` says whether that copy is there for this version and newer than the file's last change. It needs a Penpot access token in the environment, which is never kept in the repo; the export is attached to the GitHub release by hand.
+  - `getting_started_shots.py` takes the getting-started guide's two screenshots of the example page, in the Enamel look and the baseline look, in the device's Firefox; it is run by hand when the look changes.
   - `release_files.py` builds the files each GitHub release carries, the tokens as JSON included; on its own it is a dry run that shows what the next release would carry and publishes nothing, and `publish <version>` publishes a tagged version's release with GitHub's `gh` command.
 
 ## Licence

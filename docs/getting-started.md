@@ -48,8 +48,8 @@ A page needs the three files, a background and text from the tokens, and Enamel'
 <main>
   <ul class="en-rows">
     <li><button class="en-row">Runner beans <span class="en-row__meta">12 packets</span></button></li>
-    <li><div class="en-row">Remind me to sow
-      <button class="en-toggle" aria-pressed="false" aria-label="Remind me to sow"></button></div></li>
+    <li><div class="en-row">Sowing reminders
+      <button class="en-toggle" aria-pressed="false" aria-label="Sowing reminders"></button></div></li>
   </ul>
   <p><button class="en-button en-button--primary">Save the list</button></p>
 </main>
