@@ -20,8 +20,8 @@ version isn't the one in VERSION, has no CHANGELOG.md entry, has no tag on
 GitHub, differs from its tag, or already has a release. Otherwise it adds a
 release to the existing tag (gh release create --verify-tag, so a tag is
 never made or moved here), titled "Enamel <version>", with the changelog
-entry as its notes and the four files attached. The merge step runs it once
-the version is tagged, as the settings' releases.afterRelease. The Penpot
+entry as its notes and the four files attached. It is run on main once the
+version is tagged (docs/release-files.md, "How a version is released"). The Penpot
 export is attached by hand afterwards (docs/release-files.md).
 
 Exits 0 when done, 1 when it stopped. Standard library only, with git and
