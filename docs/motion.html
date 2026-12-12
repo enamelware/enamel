@@ -70,16 +70,17 @@ body { margin: 0; background: var(--en-surface-page); color: var(--en-text);
 <!-- enamel-menu:end -->
 <main class="site-main">
 <h1>Motion</h1>
-<p>Motion marks focus or a change of state, nothing else. Its durations and curves are matched to Steam's
-Gaming Mode where a clear match was found (<b>Steam baseline</b>), so moving into an Enamel app feels familiar, and are
-Enamel's choice otherwise (<b>Enamel</b>).</p>
-<p class="site-note">Use the Motion switch at the bottom of the menu to see the whole guide in reduced motion. Without
+<p>Motion marks <a class="site-term" href="how-to-read.html#term-focus">focus</a> or a change of state, nothing else. Its durations and <a class="site-term" href="how-to-read.html#term-cubic-bezier">curves</a> are matched to Steam's
+Gaming Mode where a clear match was found (<b><a class="site-term" href="how-to-read.html#term-steam-baseline-a-source-label">Steam baseline</a></b>), so moving into an Enamel app feels familiar, and are
+<a class="site-term" href="how-to-read.html#term-enamel-a-source-label">Enamel's choice</a> otherwise (<b>Enamel</b>).</p>
+<p>New to these terms? See <a href="how-to-read.html">How to read this guide</a>.</p>
+<p class="site-note">Use the Motion switch at the bottom of the menu to see the whole guide in <a class="site-term" href="how-to-read.html#term-reduced-motion">reduced motion</a>. Without
 a choice there, the guide follows the device's setting. The demos are shown side by side, so several look focused
 at once. In an app, only one element shows focus at a time.</p>
 
 <section id="tokens">
 <h2>Motion tokens</h2>
-<p>Every token in the Motion group, with a demo. Press Replay to run it again.</p>
+<p>Every <a class="site-term" href="how-to-read.html#term-token">token</a> in the Motion group, with a demo. Press Replay to run it again.</p>
 <div class="site-states">
 <figure class="site-state site-token"><div class="site-stage site-stage--center"><div class="site-track" id="demo-motion-fast" data-motion-demo="duration" data-token="--en-motion-fast"><span class="site-track__dot"></span></div></div><figcaption><code class="site-token__name">--en-motion-fast</code> <code>100ms</code> <span class="site-label">Steam baseline</span></figcaption><p class="site-note">A dot crosses the track in this time.</p><div class="site-actions"><button class="en-button" data-replay="demo-motion-fast">Replay</button></div></figure>
 <figure class="site-state site-token"><div class="site-stage site-stage--center"><div class="site-track" id="demo-motion-medium" data-motion-demo="duration" data-token="--en-motion-medium"><span class="site-track__dot"></span></div></div><figcaption><code class="site-token__name">--en-motion-medium</code> <code>200ms</code> <span class="site-label">Steam baseline</span></figcaption><p class="site-note">A dot crosses the track in this time.</p><div class="site-actions"><button class="en-button" data-replay="demo-motion-medium">Replay</button></div></figure>
@@ -87,10 +88,10 @@ at once. In an app, only one element shows focus at a time.</p>
 <figure class="site-state site-token"><div class="site-stage site-stage--center"><svg class="site-curve" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 C16 5.6 43 0.4 100 0"/></svg><div class="site-track" id="demo-ease-standard" data-motion-demo="curve" data-token="--en-ease-standard"><span class="site-track__dot"></span></div></div><figcaption><code class="site-token__name">--en-ease-standard</code> <code>cubic-bezier(0.16, 0.86, 0.43, 0.99)</code> <span class="site-label">Steam baseline</span></figcaption><p class="site-note">The dot crosses over --en-motion-slow with this curve, drawn above it.</p><div class="site-actions"><button class="en-button" data-replay="demo-ease-standard">Replay</button></div></figure>
 <figure class="site-state site-token"><div class="site-stage site-stage--center"><svg class="site-curve" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 C0 10.8 48 0 100 0"/></svg><div class="site-track" id="demo-ease-enter" data-motion-demo="curve" data-token="--en-ease-enter"><span class="site-track__dot"></span></div></div><figcaption><code class="site-token__name">--en-ease-enter</code> <code>cubic-bezier(0, 0.73, 0.48, 1)</code> <span class="site-label">Steam baseline</span></figcaption><p class="site-note">The dot crosses over --en-motion-slow with this curve, drawn above it.</p><div class="site-actions"><button class="en-button" data-replay="demo-ease-enter">Replay</button></div></figure>
 <figure class="site-state site-token"><div class="site-stage site-stage--center"><svg class="site-curve" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 C42 40 58 0 100 0"/></svg><div class="site-track" id="demo-ease-pulse" data-motion-demo="curve" data-token="--en-ease-pulse"><span class="site-track__dot"></span></div></div><figcaption><code class="site-token__name">--en-ease-pulse</code> <code>ease-in-out</code> <span class="site-label">Steam baseline</span></figcaption><p class="site-note">The dot crosses over --en-motion-slow with this curve, drawn above it. Each half of a breath uses it, so the ring dims and brightens smoothly.</p><div class="site-actions"><button class="en-button" data-replay="demo-ease-pulse">Replay</button></div></figure>
-<figure class="site-state site-token"><div class="site-stage site-stage--center"><div class="site-grow" id="demo-focus-scale" data-motion-demo="scale" data-token="--en-focus-scale"></div></div><figcaption><code class="site-token__name">--en-focus-scale</code> <code>1.024</code> <span class="site-label">Steam baseline</span></figcaption><p class="site-note">The box grows to this size over --en-motion-slow, as a focused tile does.</p><div class="site-actions"><button class="en-button" data-replay="demo-focus-scale">Replay</button></div></figure>
+<figure class="site-state site-token"><div class="site-stage site-stage--center"><div class="site-grow" id="demo-focus-scale" data-motion-demo="scale" data-token="--en-focus-scale"></div></div><figcaption><code class="site-token__name">--en-focus-scale</code> <code>1.024</code> <span class="site-label">Steam baseline</span></figcaption><p class="site-note">The box grows to this size over --en-motion-slow, as a focused <a class="site-term" href="how-to-read.html#term-tile">tile</a> does.</p><div class="site-actions"><button class="en-button" data-replay="demo-focus-scale">Replay</button></div></figure>
 <figure class="site-state site-token"><div class="site-stage site-stage--center"><div class="site-ring" id="demo-focus-ring-start" data-motion-demo="ringin" data-token="--en-focus-ring-start"></div></div><figcaption><code class="site-token__name">--en-focus-ring-start</code> <code>12px</code> <span class="site-label">Steam baseline</span></figcaption><p class="site-note">The ring starts this thick and narrows to --en-focus-ring-width.</p><div class="site-actions"><button class="en-button" data-replay="demo-focus-ring-start">Replay</button></div></figure>
 <figure class="site-state site-token"><div class="site-stage site-stage--center"><div class="site-ring" id="demo-motion-ring" data-motion-demo="ringin" data-token="--en-motion-ring"></div></div><figcaption><code class="site-token__name">--en-motion-ring</code> <code>400ms</code> <span class="site-label">Steam baseline</span></figcaption><p class="site-note">The ring narrows to its width in this time; the breathing starts after it.</p><div class="site-actions"><button class="en-button" data-replay="demo-motion-ring">Replay</button></div></figure>
-<figure class="site-state site-token"><div class="site-stage site-stage--center"><div class="site-track" id="demo-motion-dialog" data-motion-demo="duration" data-token="--en-motion-dialog"><span class="site-track__dot"></span></div></div><figcaption><code class="site-token__name">--en-motion-dialog</code> <code>500ms</code> <span class="site-label">Steam baseline</span></figcaption><p class="site-note">A picker dialog&#x27;s panel fades in, and out, in this time.</p><div class="site-actions"><button class="en-button" data-replay="demo-motion-dialog">Replay</button></div></figure>
+<figure class="site-state site-token"><div class="site-stage site-stage--center"><div class="site-track" id="demo-motion-dialog" data-motion-demo="duration" data-token="--en-motion-dialog"><span class="site-track__dot"></span></div></div><figcaption><code class="site-token__name">--en-motion-dialog</code> <code>500ms</code> <span class="site-label">Steam baseline</span></figcaption><p class="site-note">A <a class="site-term" href="how-to-read.html#term-picker">picker</a> dialog&#x27;s panel fades in, and out, in this time.</p><div class="site-actions"><button class="en-button" data-replay="demo-motion-dialog">Replay</button></div></figure>
 <figure class="site-state site-token"><div class="site-stage site-stage--center"><div class="site-ring" id="demo-pulse-duration" data-motion-demo="pulse" data-token="--en-pulse-duration"></div></div><figcaption><code class="site-token__name">--en-pulse-duration</code> <code>1.2s</code> <span class="site-label">Steam baseline</span></figcaption><p class="site-note">One breath of the ring takes this long.</p><div class="site-actions"><button class="en-button" data-replay="demo-pulse-duration">Replay</button></div></figure>
 <figure class="site-state site-token"><div class="site-stage site-stage--center"><div class="site-ring" id="demo-pulse-count" data-motion-demo="pulse" data-token="--en-pulse-count"></div></div><figcaption><code class="site-token__name">--en-pulse-count</code> <code>4</code> <span class="site-label">Enamel</span></figcaption><p class="site-note">The ring breathes this many times, then rests fully visible.</p><div class="site-actions"><button class="en-button" data-replay="demo-pulse-count">Replay</button></div></figure>
 <figure class="site-state site-token"><div class="site-stage site-stage--center"><div class="site-ring" id="demo-pulse-min" data-motion-demo="pulse" data-token="--en-pulse-min"></div></div><figcaption><code class="site-token__name">--en-pulse-min</code> <code>0.4</code> <span class="site-label">Steam baseline</span></figcaption><p class="site-note">The ring dims to this opacity half-way through each breath.</p><div class="site-actions"><button class="en-button" data-replay="demo-pulse-min">Replay</button></div></figure>
@@ -99,7 +100,7 @@ at once. In an app, only one element shows focus at a time.</p>
 
 <section id="focus">
 <h2>Focus</h2>
-<p>Move focus along a shelf of tiles and a list. A focused tile grows to <code>--en-focus-scale</code> over
+<p>Move focus along a <a class="site-term" href="how-to-read.html#term-shelf">shelf</a> of tiles and a list. A focused tile grows to <code>--en-focus-scale</code> over
 <code>--en-motion-slow</code> without moving its neighbours. Its ring appears <code>--en-focus-ring-start</code> thick and
 narrows over <code>--en-motion-ring</code>, then breathes <code>--en-pulse-count</code> times and rests fully visible,
 about five seconds after focus arrived. Each time focus arrives it all starts again. When focus leaves, the tile and
@@ -130,14 +131,14 @@ ring return over <code>--en-motion-fast</code>. A row's colours fade over <code>
   <li><div class="en-row">Copper Tide Rising <span class="en-row__meta">1995</span></div></li>
   <li><div class="en-row">Driftwood <span class="en-row__meta">Episode 5</span></div></li>
 </ul>
-</div><figcaption>List rows</figcaption><div class="site-actions"><button class="en-button" data-move-focus="focus-rows">Move focus</button></div></figure>
+</div><figcaption><a class="site-term" href="how-to-read.html#term-row">List rows</a></figcaption><div class="site-actions"><button class="en-button" data-move-focus="focus-rows">Move focus</button></div></figure>
 </div>
 </section>
 
 <section id="press">
 <h2>Lift and press</h2>
 <p>Only things that can be pressed move physically: buttons and picker rows. When focus arrives the face rises
-<code>--en-lift</code> over <code>--en-motion-medium</code> as its underside appears, and settles back over
+<code>--en-lift</code> over <code>--en-motion-medium</code> as its <a class="site-term" href="how-to-read.html#term-underside">underside</a> appears, and settles back over
 <code>--en-motion-fast</code> when focus leaves. Hold a press: it drops onto its underside over
 <code>--en-motion-fast</code> and darkens, and release springs it back over <code>--en-motion-medium</code>.</p>
 <div class="site-states">
@@ -178,7 +179,7 @@ ring return over <code>--en-motion-fast</code>. A row's colours fade over <code>
   <button class="en-tab" role="tab" aria-selected="false">Music <span class="en-tab__count">0</span></button>
 </div>
 </div><figcaption>Tabs</figcaption>
-<p class="site-note">Press one. The selected pill's background fades over --en-motion-medium. The new dot fades in over --en-motion-medium.</p>
+<p class="site-note">Press one. The selected <a class="site-term" href="how-to-read.html#term-pill">pill</a>'s background fades over --en-motion-medium. The new dot fades in over --en-motion-medium.</p>
 <div class="site-actions"><button class="en-button" data-new-dot="demo-new-tab">Show the new dot again</button></div></figure>
 <figure class="site-state site-state--wide"><div class="site-stage site-stage--raised site-stage--flush">
 <ul class="en-menu" id="demo-menu">
@@ -197,7 +198,7 @@ ring return over <code>--en-motion-fast</code>. A row's colours fade over <code>
 <h2>Picker, toast and action bar</h2>
 <p>Open each picker and close it with its Cancel row, Escape, or by choosing a row. The darkened, blurred page
 appears at once and the panel fades in over <code>--en-motion-dialog</code>; it leaves the same way. The focused row
-rises and presses as a button does. A toast slides in from the right over <code>--en-motion-slow</code> with
+rises and presses as a button does. A <a class="site-term" href="how-to-read.html#term-toast">toast</a> slides in from the right over <code>--en-motion-slow</code> with
 <code>--en-ease-enter</code>; three seconds after its last update it fades out where it is, over the same time with
 the same curve, as Steam's own toast does. All of this is run by
 <code>components/enamel-components.js</code>, the same file apps use.</p>
@@ -266,7 +267,7 @@ like every other button.</p>
 <h2>Reduced motion</h2>
 <p>The same focus demo, forced into reduced motion with <code>data-en-motion="reduced"</code> on this section. There
 is no breathing, no growing, no narrowing, no rising and no sliding: the ring simply appears, a focused button turns
-cream at once, a press only darkens, the colours still fade over <code>--en-motion-fast</code>, and focus ends up
+<a class="site-term" href="how-to-read.html#term-cream">cream</a> at once, a press only darkens, the colours still fade over <code>--en-motion-fast</code>, and focus ends up
 exactly as visible as in full motion.</p>
 <div class="site-states">
 <figure class="site-state site-state--wide"><div class="site-stage">

@@ -102,6 +102,15 @@ body { padding-left: var(--site-menu-width); }
 .site-main code { font-family: inherit; color: var(--en-text); }
 .site-main a { color: var(--en-text-strong); }
 .site-note { font-size: var(--en-text-small); }
+
+/* A glossary term's first use on a page links to its meaning (#57, see
+   tools/glossary_links.py): the text's own colour with a quiet dotted
+   underline in the muted grey, never the accent, so it isn't mistaken for a
+   control. Focused, it shows the same ring as every other link. */
+a.site-term { color: inherit; text-decoration-line: underline; text-decoration-style: dotted;
+  text-decoration-color: var(--en-text-muted); }
+a.site-term:focus-visible { outline: var(--en-focus-ring-width) solid var(--en-focus-ring);
+  outline-offset: var(--en-focus-ring-offset); border-radius: var(--en-radius); }
 /* A page title inside an example (the step label sits above one). */
 .site-stage h1, .site-resize h1 { margin: 0; }
 .site-states {

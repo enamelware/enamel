@@ -187,7 +187,7 @@ def render(text, ctx, data, md=False):
             shown = label or ref
             if ref.lower() not in known:
                 raise ValueError(f"[[{ref}]] links to no entry")
-            out.append(shown if md else f'<a href="#{anchor(known[ref.lower()]["term"])}">{html.escape(shown)}</a>')
+            out.append(shown if md else f'<a class="site-term" href="#{anchor(known[ref.lower()]["term"])}">{html.escape(shown)}</a>')
         else:
             value, is_code = ctx.fill(kind, arg)
             if md:
