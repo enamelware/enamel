@@ -296,6 +296,39 @@ class Example(unittest.TestCase):
         self.assertIn("SPDX-License-Identifier: MIT", self.page)
 
 
+class CdnCheck(unittest.TestCase):
+    """The slower check (tests/getting_started_check.py) tells "no connection", which it skips and says so, from
+    a CDN that answers wrongly, which fails."""
+
+    def setUp(self):
+        sys.path.insert(0, os.path.join(ROOT, "tests"))
+        import getting_started_check
+        self.gc = getting_started_check
+        self.real = self.gc.urllib.request.urlopen
+
+    def tearDown(self):
+        self.gc.urllib.request.urlopen = self.real
+
+    def answer(self, error):
+        def urlopen(url, timeout=None):
+            raise error
+        self.gc.urllib.request.urlopen = urlopen
+        return self.gc.cdn_problem()
+
+    def test_no_connection_is_not_run(self):
+        import urllib.error
+        no_connection, said = self.answer(urllib.error.URLError("Name or service not known"))
+        self.assertTrue(no_connection)
+        self.assertIn("Name or service not known", said)
+
+    def test_a_wrong_answer_fails(self):
+        import io, urllib.error
+        no_connection, said = self.answer(urllib.error.HTTPError(gs.CDN, 502, "Bad Gateway", {},
+                                                                 io.BytesIO(b"Failed to fetch version info")))
+        self.assertFalse(no_connection)
+        self.assertIn("502 Failed to fetch version info", said)
+
+
 class Readme(unittest.TestCase):
     def test_use_enamel_in_a_project_links_everything(self):
         section = readme_section()
