@@ -158,7 +158,7 @@ def above_list(*messages):
             + "".join(f"  {m}\n" for m in messages)
             + '  <ul class="en-rows">\n'
             '    <li><button class="en-row">Videos <span class="en-row__meta">8 videos</span></button></li>\n'
-            '    <li><button class="en-row" data-focused="true">Downloads <span class="en-row__meta">3 videos</span>'
+            '    <li><button class="en-row" data-focused="true">SD card › Films <span class="en-row__meta">62 videos</span>'
             '</button></li>\n  </ul>\n</div>')
 
 
