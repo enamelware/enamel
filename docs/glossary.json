@@ -1,0 +1,406 @@
+{
+  "about": "The glossary of the Enamel style guide (#56). tools/build_styleguide.py makes the page docs/how-to-read.html from it and tools/build_design_md.py the Glossary section of DESIGN.md, so the two always agree. Each entry has a term, its meaning in plain words, an example from Enamel and where it appears in the guide. In the text, `code` is shown as code and [[term]] links to another entry ([[term|other words]] shows other words). Examples never type in a value: {value:--en-name} is a token's value as written, {final:--en-name} the colour or size it ends up as, {px:--en-name} a rem size in pixels at the normal text size, {label:--en-name} its source label, {contrast:--en-a:--en-b} the contrast of one colour on another, {count:tokens} how many tokens there are, {count:baseline} how many the baseline look changes, {accents} the named accents, {version} the version, and {changelog:label} the newest version with that label. An entry's formats say which value formats in the token tables it explains; tools/check_guide.py fails if one has no entry.",
+  "groups": [
+    {
+      "id": "value-formats",
+      "name": "Value formats",
+      "entries": [
+        {
+          "term": "% (percent)",
+          "meaning": "A share of something, out of 100. Enamel uses it for how strong a mix is and for the interface size.",
+          "example": "`--en-root-size` is {value:--en-root-size}: everything at its normal size.",
+          "where": ["index.html#spacing", "index.html#colour"],
+          "formats": ["%"]
+        },
+        {
+          "term": "4px grid rule",
+          "meaning": "Every size is a multiple of 4: 4px for a size that stays the same, and 0.25rem for one that grows with the [[user's text size]]. Both are 4px at the normal text size. A few sizes are exceptions, each for a clear reason: thin lines and small corners of 1 or 2px, [[pill]] shapes, the [[speckle]], text sizes, values matched to Steam, which are never rounded, and the growing part of a [[clamp(...) and vw|growing size]].",
+          "example": "`--en-space-tight` is {value:--en-space-tight} and `--en-size-target` is {value:--en-size-target}: both are multiples of 4.",
+          "where": ["index.html#rules", "overview.html#rules"]
+        },
+        {
+          "term": "Breaking (a change log label)",
+          "meaning": "A version marked breaking renames or removes something apps use. Its entry in the change log says what each app must change before it updates. See [[version number]].",
+          "example": "The newest version marked breaking is {changelog:breaking}.",
+          "where": ["getting-started.html#pinning-a-version"]
+        },
+        {
+          "term": "clamp(...) and vw",
+          "meaning": "A size that grows a little on wide pages. clamp(...) holds three parts: the smallest size, how it grows, and the largest size. vw is a hundredth of the page's width, which is what makes it grow. Enamel's growing sizes start to grow on a page 100rem wide and are a fifth bigger at 160rem. See [[scaling to the page]].",
+          "example": "`--en-space-gutter` is {value:--en-space-gutter}.",
+          "where": ["index.html#type", "index.html#spacing"],
+          "formats": ["clamp", "vw"]
+        },
+        {
+          "term": "color-mix(...)",
+          "meaning": "A colour worked out from two others, mixed in a given share. Enamel uses it so that a colour follows the [[accent]] by itself. The word transparent, here and in other values, means no colour at all: fully see-through.",
+          "example": "`--en-accent-glow` is {value:--en-accent-glow}: part accent, part see-through.",
+          "where": ["index.html#colour"],
+          "formats": ["color-mix", "transparent"]
+        },
+        {
+          "term": "Contrast ratio",
+          "meaning": "How much lighter one colour is than another, from 1:1 (the same) to 21:1 (white on black). Text needs at least 4.5:1 against what is behind it. Icons, fills and focus rings need at least 3:1.",
+          "example": "`--en-text` on `--en-surface-page` is {contrast:--en-text:--en-surface-page}.",
+          "where": ["index.html#colour", "index.html#accents"]
+        },
+        {
+          "term": "cubic-bezier(...)",
+          "meaning": "A curve that says how a movement speeds up and slows down. Its four numbers draw the curve. A curve can also have a name: ease-in-out starts slowly and ends slowly.",
+          "example": "`--en-ease-standard` is {value:--en-ease-standard}, and `--en-ease-pulse` is {value:--en-ease-pulse}.",
+          "where": ["index.html#motion", "motion.html#tokens"],
+          "formats": ["cubic-bezier", "ease-in-out"]
+        },
+        {
+          "term": "Docs (a change log label)",
+          "meaning": "A version marked docs changes only the explanations: the style guide and the documents. Nothing apps use looks or works differently, and apps need to change nothing. See [[version number]].",
+          "example": "The newest version marked docs is {changelog:docs}.",
+          "where": ["getting-started.html#pinning-a-version"]
+        },
+        {
+          "term": "em",
+          "meaning": "A size measured against the text it belongs to: 1em is the size of that text. Enamel uses it for the space between letters, so the space grows with the letters.",
+          "example": "`--en-caps-tracking` is {value:--en-caps-tracking}.",
+          "where": ["index.html#type"],
+          "formats": ["em"]
+        },
+        {
+          "term": "Feature (a change log label)",
+          "meaning": "A version marked feature adds something new for apps to use, and changes nothing they already use. See [[version number]].",
+          "example": "The newest version marked feature is {changelog:feature}.",
+          "where": ["getting-started.html#pinning-a-version"]
+        },
+        {
+          "term": "#RRGGBB",
+          "meaning": "A colour written as three pairs of digits or letters, for red, green and blue, each from 00 (none) to FF (full). A fourth pair, as in #RRGGBBAA, says how solid the colour is, from 00 (see-through) to FF (solid).",
+          "example": "`--en-cream` is {value:--en-cream}. `--en-shadow-1` is {value:--en-shadow-1}, a see-through black.",
+          "where": ["index.html#colour", "index.html#shadows"],
+          "formats": ["#RRGGBB", "#RRGGBBAA"]
+        },
+        {
+          "term": "linear-gradient(...) and deg",
+          "meaning": "A colour that changes gradually from one to another across a surface. Its first part is the direction, in degrees (deg): 180deg runs from top to bottom.",
+          "example": "`--en-satin-light` is {value:--en-satin-light}: a faint light at the top that fades out.",
+          "where": ["index.html#satin"],
+          "formats": ["linear-gradient", "deg"]
+        },
+        {
+          "term": "ms and s",
+          "meaning": "Milliseconds and seconds, for how long a movement takes. 1000ms is one second.",
+          "example": "`--en-motion-fast` is {value:--en-motion-fast}, and `--en-pulse-duration` is {value:--en-pulse-duration}.",
+          "where": ["index.html#motion", "motion.html#tokens"],
+          "formats": ["ms", "s"]
+        },
+        {
+          "term": "px",
+          "meaning": "Pixels: a size that stays the same when the [[user's text size]] changes. Enamel uses it for lines, corners, shadows and the focus ring.",
+          "example": "`--en-focus-ring-width` is {value:--en-focus-ring-width}.",
+          "where": ["index.html", "index.html#focus"],
+          "formats": ["px"]
+        },
+        {
+          "term": "rem",
+          "meaning": "A size that grows with the [[user's text size]]. 1rem is that text size: 16px, unless the user changes it. Enamel uses it for text, rows and the space between blocks of text.",
+          "example": "`--en-size-row` is {value:--en-size-row}, which is {px:--en-size-row} at the normal text size.",
+          "where": ["index.html", "index.html#spacing"],
+          "formats": ["rem"]
+        },
+        {
+          "term": "rgba(...)",
+          "meaning": "A colour written as four numbers: red, green and blue, each from 0 (none) to 255 (full), then how solid it is, from 0 (see-through) to 1 (solid).",
+          "example": "`--en-press-shadow` is {value:--en-press-shadow}, a soft shadow in see-through black.",
+          "where": ["index.html#satin"],
+          "formats": ["rgba"]
+        },
+        {
+          "term": "Version number",
+          "meaning": "Three numbers that name one release of Enamel. The first changes for a big step, the middle one when something is added or changed, and the last one for a small fix. Each version has an entry in the change log, the file CHANGELOG.md, that says what changed and what apps must do. The entry's label says what kind of change it is: [[visual (a change log label)|visual]], [[breaking (a change log label)|breaking]], [[feature (a change log label)|feature]] or [[docs (a change log label)|docs]].",
+          "example": "This guide is version {version}; the version is also at the top of the menu.",
+          "where": ["index.html", "getting-started.html#pinning-a-version"]
+        },
+        {
+          "term": "Visual (a change log label)",
+          "meaning": "A version marked visual changes how something looks or moves. Apps show the change once they update. See [[version number]].",
+          "example": "The newest version marked visual is {changelog:visual}.",
+          "where": ["getting-started.html#pinning-a-version"]
+        }
+      ]
+    },
+    {
+      "id": "token-words",
+      "name": "Token words",
+      "entries": [
+        {
+          "term": "--en- (the prefix)",
+          "meaning": "Every Enamel [[token]] name starts with --en-, so it can't be mixed up with an app's own names.",
+          "example": "`--en-surface-page`, `--en-accent` and `--en-motion-fast` are three of Enamel's {count:tokens} tokens.",
+          "where": ["index.html"]
+        },
+        {
+          "term": "Accent",
+          "meaning": "The one colour Enamel adds to the greys. It marks the focus, what is selected or on, and how far something has got. It is coral by default, and an app can choose another.",
+          "example": "`--en-accent` is {final:--en-accent}.",
+          "where": ["index.html#colour", "index.html#accents"]
+        },
+        {
+          "term": "Cream",
+          "meaning": "Enamel's warm off-white. A focused button or picker row is filled with it. It is a neutral colour, never a second [[accent]].",
+          "example": "`--en-cream` is {value:--en-cream}.",
+          "where": ["index.html#colour", "index.html#focus"]
+        },
+        {
+          "term": "Enamel (a source label)",
+          "meaning": "A value that is Enamel's own choice, not matched to anything else.",
+          "example": "`--en-cream` is labelled {label:--en-cream}.",
+          "where": ["index.html"]
+        },
+        {
+          "term": "Ink",
+          "meaning": "The colour of text and marks drawn on the [[accent]], chosen so they stay easy to read on it.",
+          "example": "`--en-accent-ink` is {final:--en-accent-ink}, at {contrast:--en-accent-ink:--en-accent} on the accent.",
+          "where": ["index.html#colour", "index.html#accents"]
+        },
+        {
+          "term": "Semantic token",
+          "meaning": "A [[token]] named for its job, such as the page's background, not for its colour. Apps use these, so a colour can change without renaming anything.",
+          "example": "`--en-surface-page` is {value:--en-surface-page}, which is {final:--en-surface-page}.",
+          "where": ["index.html#surfaces", "index.html#rules"]
+        },
+        {
+          "term": "Status colours",
+          "meaning": "Green, yellow and red, kept for success, warning and error only, so they always mean the same thing.",
+          "example": "`--en-success` is {final:--en-success}, `--en-warning` is {final:--en-warning} and `--en-danger` is {final:--en-danger}.",
+          "where": ["index.html#colour"]
+        },
+        {
+          "term": "Steam baseline (a source label)",
+          "meaning": "A value designed to match Steam's Gaming Mode, so Enamel apps sit naturally beside it. Enamel is not affiliated with Valve.",
+          "example": "`--en-motion-medium` is {value:--en-motion-medium}, labelled {label:--en-motion-medium}.",
+          "where": ["index.html", "motion.html#tokens"]
+        },
+        {
+          "term": "Token",
+          "meaning": "A named value, such as a colour or a size, that apps use instead of writing the value itself. Change the token, and everything that uses it follows. A token's value can point to another token, written var(--en-name).",
+          "example": "`--en-space-gap` is {value:--en-space-gap}.",
+          "where": ["index.html", "overview.html"]
+        }
+      ]
+    },
+    {
+      "id": "states-and-switches",
+      "name": "States and switches",
+      "entries": [
+        {
+          "term": "aria-current",
+          "meaning": "An [[attribute]] that marks where the user is now: the current page in a menu, or the current choice in a [[picker]].",
+          "example": "`aria-current=\"page\"` marks the current page's item in the style guide's menu.",
+          "where": ["components.html#menu", "components.html#picker"]
+        },
+        {
+          "term": "aria-pressed",
+          "meaning": "An [[attribute]] that says whether an on or off switch is on: \"true\" for on, \"false\" for off.",
+          "example": "`aria-pressed=\"true\"` on a `.en-toggle` that is on.",
+          "where": ["components.html#toggle"]
+        },
+        {
+          "term": "aria-selected",
+          "meaning": "An [[attribute]] that marks the selected tab in a set of tabs.",
+          "example": "`aria-selected=\"true\"` is on the chosen tab of each switch at the bottom of the menu.",
+          "where": ["components.html#tabs"]
+        },
+        {
+          "term": "Attribute",
+          "meaning": "A name and a value written inside an HTML tag, the code a web page is made of. Enamel reads attributes to know an element's state, such as whether it is on or has the [[focus]].",
+          "example": "In `<button class=\"en-toggle\" aria-pressed=\"true\">`, the attribute `aria-pressed` has the value \"true\".",
+          "where": ["components.html"]
+        },
+        {
+          "term": "data-en-accent",
+          "meaning": "An [[attribute]] that chooses the [[accent]] by name, for the whole page or for one part of it. Without it, the default accent applies.",
+          "example": "Enamel's named accents are {accents}.",
+          "where": ["index.html#accents", "getting-started.html#accent-motion-and-look"]
+        },
+        {
+          "term": "data-en-look",
+          "meaning": "An [[attribute]] that chooses the look: \"baseline\" for the flat, plain look, or \"enamel\" for Enamel's own look, which is the default.",
+          "example": "`data-en-look=\"baseline\"` changes {count:baseline} tokens.",
+          "where": ["index.html#looks", "overview.html#looks"]
+        },
+        {
+          "term": "data-en-motion",
+          "meaning": "An [[attribute]] that sets [[reduced motion]] (\"reduced\") or full motion (\"full\"), whatever the device asks for. Without it, Enamel follows the device's setting.",
+          "example": "`data-en-motion=\"reduced\"` is on the Motion page's last section.",
+          "where": ["motion.html#reduced", "getting-started.html#accent-motion-and-look"]
+        },
+        {
+          "term": "data-focused",
+          "meaning": "An [[attribute]] an app sets to \"true\" on the element that has the [[focus]], when the app moves the focus itself, for example with a controller. It looks exactly like [[focus-visible]].",
+          "example": "Every focused example on the Components page has `data-focused=\"true\"`.",
+          "where": ["components.html", "getting-started.html#marking-focus"]
+        },
+        {
+          "term": "disabled",
+          "meaning": "An [[attribute]] on a button that can't be used right now. The button is drawn faint and can't be pressed.",
+          "example": "`<button class=\"en-button\" disabled>Remove</button>`, the Disabled example on the Components page.",
+          "where": ["components.html#button"]
+        },
+        {
+          "term": "Focus",
+          "meaning": "The one element that the next press acts on. Enamel draws it so it is always easy to see, and only one element shows it at a time.",
+          "example": "A focused tile's ring is `--en-focus-ring-width` wide: {value:--en-focus-ring-width}.",
+          "where": ["overview.html#focus", "index.html#focus"]
+        },
+        {
+          "term": "focus-visible",
+          "meaning": "The browser's own sign that an element has the [[focus]] from a keyboard or a controller, not from a tap or a click. Enamel draws it and [[data-focused]] the same way.",
+          "example": "`.en-tab:focus-visible` draws a tab's ring, for keyboard use only.",
+          "where": ["components.html#tabs", "getting-started.html#marking-focus"]
+        },
+        {
+          "term": "Lighter fallback",
+          "meaning": "A lighter way to draw Enamel, for devices that stutter: no soft shadows and no [[lift and press]] movement. Everything else stays. `data-en-lighter=\"true\"` turns it on.",
+          "example": "The Lighter fallback switch at the bottom of the menu.",
+          "where": ["components.html#lighter"]
+        },
+        {
+          "term": "Reduced motion",
+          "meaning": "A setting for people who prefer less movement. Nothing grows, slides or breathes, and changes are instant; colours still fade. The focus is just as easy to see.",
+          "example": "In reduced motion, colours still fade over `--en-motion-fast`, {value:--en-motion-fast}.",
+          "where": ["motion.html#reduced", "overview.html#rules"]
+        }
+      ]
+    },
+    {
+      "id": "layout-and-scaling",
+      "name": "Layout and scaling",
+      "entries": [
+        {
+          "term": "Gap",
+          "meaning": "The space between items next to each other, such as the rows in a list.",
+          "example": "`--en-space-gap` is {value:--en-space-gap}.",
+          "where": ["index.html#spacing", "overview.html#space"]
+        },
+        {
+          "term": "Gutter",
+          "meaning": "The space between the side of the screen and its content.",
+          "example": "`--en-space-gutter` is {value:--en-space-gutter}.",
+          "where": ["index.html#spacing", "overview.html#space"]
+        },
+        {
+          "term": "Inset",
+          "meaning": "The space inside a box, between its edge and what it holds.",
+          "example": "`--en-space-inset` is {value:--en-space-inset}.",
+          "where": ["index.html#spacing", "overview.html#space"]
+        },
+        {
+          "term": "Pill",
+          "meaning": "A shape with fully round ends, as on the selected tab. Its corners are so large that any height gets round ends.",
+          "example": "`--en-radius-pill` is {value:--en-radius-pill}.",
+          "where": ["index.html#radius", "overview.html#space"]
+        },
+        {
+          "term": "Scaling to the page",
+          "meaning": "Text and spacing grow a little on wide pages, by up to a fifth, so they keep their place on a big screen. Nothing reads the size of the screen or names a device: sizes follow the page's own width, with [[clamp(...) and vw]].",
+          "example": "`--en-text-body` is {value:--en-text-body}.",
+          "where": ["index.html#type", "index.html#spacing"]
+        },
+        {
+          "term": "User's text size",
+          "meaning": "The text size a person chooses in their browser or on their device. Sizes in [[rem]] grow with it, and sizes in [[px]] don't. Of each size, Enamel asks: should it grow when the text gets bigger? Text and rows do. Lines, corners and shadows don't.",
+          "example": "`--en-size-row` is {value:--en-size-row} and grows; `--en-focus-ring-width` is {value:--en-focus-ring-width} and doesn't.",
+          "where": ["index.html", "overview.html#rules"]
+        }
+      ]
+    },
+    {
+      "id": "enamels-own-words",
+      "name": "Enamel's own words",
+      "entries": [
+        {
+          "term": "Destructive row",
+          "meaning": "A [[row]] for an action that closes, removes or deletes. It looks like the rows around it until it has the [[focus]]. Then it turns red and rises onto the [[underside]].",
+          "example": "`.en-row--destructive` in a list, and `.en-picker__row--destructive` in a [[picker]].",
+          "where": ["components.html#destructive"]
+        },
+        {
+          "term": "Glyph",
+          "meaning": "A small drawing of a controller button, such as A or B, in the [[hint bar]].",
+          "example": "`.en-glyph` draws the A before \"Resume\" in the hint bar on the Components page.",
+          "where": ["components.html#hintbar"]
+        },
+        {
+          "term": "Hint bar",
+          "meaning": "The bar along the bottom of a screen that says what each controller button does.",
+          "example": "`.en-hintbar`, at least `--en-size-bar` tall: {value:--en-size-bar}.",
+          "where": ["components.html#hintbar"]
+        },
+        {
+          "term": "Lift and press",
+          "meaning": "A focused button rises a little, as if lifted. Pressed, it drops back down onto its [[underside]]. Only things that can be pressed move like this.",
+          "example": "A focused button rises `--en-lift`: {value:--en-lift}.",
+          "where": ["motion.html#press", "index.html#satin"]
+        },
+        {
+          "term": "Lip",
+          "meaning": "A dark line, one pixel thick, just below a raised surface, part of its [[satin]].",
+          "example": "The last part of `--en-satin-edge`.",
+          "where": ["index.html#satin", "index.html#rules"]
+        },
+        {
+          "term": "Picker",
+          "meaning": "A panel of choices that opens over the screen: a list of actions, a list to choose one from, or a question with Cancel.",
+          "example": "`.en-picker`, in a `.en-dialog`.",
+          "where": ["components.html#picker"]
+        },
+        {
+          "term": "Rim",
+          "meaning": "A faint light line, one pixel thick, around the edge of a raised surface, part of its [[satin]].",
+          "example": "The first part of `--en-satin-edge`.",
+          "where": ["index.html#satin", "index.html#rules"]
+        },
+        {
+          "term": "Row",
+          "meaning": "One item in a list, such as a film or a setting, as wide as the list.",
+          "example": "`.en-row`, at least `--en-size-row` tall: {value:--en-size-row}.",
+          "where": ["components.html#row"]
+        },
+        {
+          "term": "Satin",
+          "meaning": "Enamel's soft sheen on raised surfaces: a very faint light along the top, a [[rim]], a [[lip]] and a short soft shadow. Satin, never gloss: nothing shines.",
+          "example": "`--en-satin-light` is the light along the top.",
+          "where": ["index.html#satin"]
+        },
+        {
+          "term": "Shelf",
+          "meaning": "A row of [[tile|tiles]] that scrolls sideways.",
+          "example": "`.en-shelf`.",
+          "where": ["components.html#tile"]
+        },
+        {
+          "term": "Speckle",
+          "meaning": "Very faint cream flecks, with the odd one in the [[accent]], on empty parts of the page and in a progress fill. Nothing that can be selected is speckled.",
+          "example": "`.en-speckle` on an empty part of the page, drawn with `--en-speckle-page`.",
+          "where": ["index.html#satin", "components.html#speckle"]
+        },
+        {
+          "term": "Tile",
+          "meaning": "A picture with a title under it, for one video on a [[shelf]].",
+          "example": "`.en-tile`, and `.en-tile--large` for the one item a screen is about.",
+          "where": ["components.html#tile"]
+        },
+        {
+          "term": "Toast",
+          "meaning": "A short message that slides in at the bottom right, stays a few seconds and goes by itself. It never takes the [[focus]].",
+          "example": "`.en-toast`, as in \"Library updated: 3 new films\" on the Components page.",
+          "where": ["components.html#toast"]
+        },
+        {
+          "term": "Underside",
+          "meaning": "The [[accent]]-coloured edge a focused button sits on, like the side of a raised key. It is coral with the default accent.",
+          "example": "`--en-focus-underside` is {value:--en-focus-underside}.",
+          "where": ["index.html#focus", "components.html#button"]
+        }
+      ]
+    }
+  ]
+}

@@ -2,6 +2,19 @@
 
 Each version of Enamel, newest first. Apps copy a version and re-sync after a new one; check the entry before updating. A version is released only once its entry is written and its git tag (for example `v0.6.0`) is pushed; each entry says which apps should adopt it and when. "Visual" means things look or move differently; no existing name changed unless the entry says so.
 
+## 0.18.0, 2026-12-12 (docs)
+
+How to read this guide (#56): a new style guide page that explains how the guide's pages work and what every term, value format and label on them means. Nothing apps use looks, moves or works differently.
+
+**Renamed or removed: none.** No token, component class, state attribute, component variable, or script function or event was renamed, removed or added.
+
+**Who should adopt it, and when:** Kettle Video and any other app, whenever it next re-syncs. Apps need to change nothing.
+
+Added:
+- The style guide's "How to read this guide" page, second in the menu: how the token tables, the component sections, the motion demos and the menu's switches work, then a glossary of every term, value format and label the guide uses, in five groups, each with its meaning, an example read from the tokens and where it appears in the guide.
+- One data file, `docs/glossary.json`, holds the glossary. The build scripts make both the page and a new Glossary section at the end of DESIGN.md from it, so the two always agree.
+- A new change log label, "docs": a version that changes only the explanations, the style guide and the documents.
+
 ## 0.17.0, 2026-12-12 (feature)
 
 An accent of a project's own (#58): set from the project's own styles, with a checker for any colour. Release files (#59): each GitHub release carries Enamel's files, ready to download. Getting started (#60): a guide and an example page for adding Enamel to any web page. Nothing apps already use looks or moves differently.
