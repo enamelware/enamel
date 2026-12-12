@@ -125,10 +125,11 @@ def guide_section(title):
 
 
 def cdn_problem():
-    """None if the CDN serves the pinned version's three files; otherwise (no connection, what happened)."""
-    version = gs.pinned(gs.read_guide())[0]
+    """None if the CDN serves the pinned commit's three files, at the addresses the guide and the example use;
+    otherwise (no connection, what happened)."""
+    commit = gs.pinned(gs.read_guide())[0]
     for rel in FILES:
-        url = f"{gs.CDN}v{version}/{rel}"
+        url = f"{gs.CDN}{commit}/{rel}"
         try:
             with urllib.request.urlopen(url, timeout=30) as r:
                 if r.status != 200 or not r.read(64):
