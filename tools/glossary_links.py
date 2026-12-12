@@ -37,10 +37,12 @@ INTRO = f'<p>New to these terms? See <a href="{PAGE}">How to read this guide</a>
 SKIP_TAGS = {"head", "title", "h1", "h2", "h3", "h4", "h5", "h6", "nav", "code", "pre", "a", "button", "script",
              "style", "svg", "dt", "template", "textarea", "select", "label"}
 # Working examples: the style guide's example frames and samples, and the
-# Overview page's drawn examples (its screen, focus stages, type specimens and
-# the small drawings beside the accent's uses). Any en- class is an example too.
+# Overview page's drawn examples (its screen, focus stages, type specimens, the
+# small drawings beside the accent's uses and the accent's own coral block, whose
+# background is the accent, so the focus ring would vanish on it). Any en- class
+# is an example too.
 EXAMPLE_CLASSES = {"site-stage", "site-resize", "site-fixed", "site-art__frame", "sample", "demo",
-                   "screen", "stage", "spec", "eg"}
+                   "screen", "stage", "spec", "eg", "coral-block"}
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 
 TOKEN = re.compile(r"<!--.*?-->|<(/?)([a-zA-Z][\w-]*)((?:[^>\"']|\"[^\"]*\"|'[^']*')*)>|[^<]+|<", re.S)

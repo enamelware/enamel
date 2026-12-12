@@ -5,7 +5,9 @@ own temporary profile). On every style guide page, in both looks and with
 every named accent:
 
   - every link to the glossary is drawn with a dotted underline whose colour
-    is never the accent's, in text that is not the accent's either;
+    is never the accent's, in text that is not the accent's either, and never
+    on a background of the accent colour, where the accent focus ring would
+    disappear;
   - every link can be seen: it has a size and is not hidden.
 
 Then, in a Firefox with JavaScript turned off, following a link from each page
@@ -48,6 +50,13 @@ async (args) => {
     if (s.textDecorationColor === accent) fail(`${what}'s underline is the accent colour (${accent})`);
     if (s.color === accent) fail(`${what} is drawn in the accent colour (${accent})`);
     if (r.width === 0 || r.height === 0 || s.visibility !== 'visible') fail(`${what} can't be seen`);
+    // The focus ring is the accent, so a link on an accent background would lose it.
+    let behind = 'rgba(0, 0, 0, 0)';
+    for (let e = a; e && behind === 'rgba(0, 0, 0, 0)'; e = e.parentElement) {
+      const bg = getComputedStyle(e).backgroundColor;
+      if (bg !== 'transparent') behind = bg;
+    }
+    if (behind === accent) fail(`${what} sits on the accent colour (${accent}), where its focus ring can't be seen`);
   }
   return JSON.stringify({ errors, links: links.length, accent });
 }

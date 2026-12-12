@@ -10,7 +10,8 @@ first use and on a link to an entry that doesn't exist, where links don't go
 (headings, the menu, code, the HTML to copy, working examples, text already a
 link, the glossary's own entry titles), that an everyday word the glossary's
 wordings leave out is left alone, that the links are plain links with a quiet
-dotted underline that is never the accent colour, and that the Overview page
+dotted underline that is never the accent colour and never sit on an accent
+background (where the accent focus ring would vanish), and that the Overview page
 changed only by its links and its intro line.
 tests/glossary_links_check.py checks the links in Firefox.
 
@@ -202,6 +203,51 @@ class TheLinksLook(unittest.TestCase):
     def test_focus_shows_the_ring(self):
         rule = self.rule("a.site-term:focus-visible")
         self.assertIn("outline: var(--en-focus-ring-width) solid var(--en-focus-ring)", rule)
+
+    @staticmethod
+    def accent_classes(css):
+        """The classes a stylesheet paints with the accent as their background (the last part of each selector)."""
+        out = set()
+        for sel, body in re.findall(r"([^{}]+)\{([^{}]*)\}", cg.strip_comments(css)):
+            if re.search(r"background(?:-color)?\s*:\s*var\(--en-accent\)", body):
+                for one in sel.split(","):
+                    last = re.split(r"[\s>+~]+", one.strip())[-1]
+                    out |= set(re.findall(r"\.([\w-]+)", last))
+        return out
+
+    def links_on_the_accent(self, text):
+        """The words of each link to the glossary that sits inside an element with an accent background."""
+        hot = self.accent_classes(read("docs/site.css") + "".join(re.findall(r"<style>(.*?)</style>", text, re.S)))
+        stack, out = [], []
+        for m in gl.TOKEN.finditer(text):
+            if not m.group(2):
+                continue
+            closing, tag, rest = m.group(1) == "/", m.group(2).lower(), m.group(3)
+            if closing:
+                for i in range(len(stack) - 1, -1, -1):
+                    if stack[i][0] == tag:
+                        del stack[i:]
+                        break
+                continue
+            if tag in gl.VOID or rest.rstrip().endswith("/"):
+                continue
+            classes = set((gl.attrs(rest).get("class") or "").split())
+            if tag == "a" and gl.CLASS in classes and any(s[1] & hot for s in stack):
+                out.append(re.sub(r"<[^>]+>", "", text[m.end():text.find("</a>", m.end())]))
+            stack.append((tag, classes))
+        return out
+
+    def test_no_link_sits_on_an_accent_background(self):
+        # The focus ring is the accent, so on an accent background it would disappear.
+        self.assertIn("coral-block", self.accent_classes(read("docs/overview.html")))
+        for p in cg.PAGES:
+            with self.subTest(page=p):
+                self.assertEqual(self.links_on_the_accent(read(f"docs/{p}")), [])
+        # The test itself catches one, and the links never go there.
+        hot = page(f'<style>.hot {{ background: var(--en-accent); }}</style><div class="hot"><p>A {link("Token", "token")}.</p></div>')
+        self.assertEqual(self.links_on_the_accent(hot), ["token"])
+        self.assertNotIn("site-term", gl.link_page(page('<div class="coral-block"><span>Labels use the accent ink.</span></div>'),
+                                                   "index.html", DATA))
 
     def test_plain_links_that_work_without_scripts(self):
         ids = set(re.findall(r'\sid="([^"]+)"', read(f"docs/{gp.PAGE}")))
