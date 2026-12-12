@@ -4,6 +4,16 @@ A dated log of design decisions for the Enamel design system. Newest first.
 
 Kettle is the family of apps Enamel was built for; Kettle Video is the first of them and the first app built on Enamel.
 
+## 2026-12-12, getting started (#60)
+
+**The README's section is called "Use Enamel in a project".** The issue named it "Use Enamel in your project", but Enamel's public text speaks as the project, never to "you", so the heading says the same thing in the project voice.
+
+**The guide and the example load the newest version released before the one being built.** jsDelivr serves a version only once it is tagged, so they can't load the version in progress. A test fails as soon as `VERSION` moves past a release they don't load yet, so the first issue after a release moves them, as the release steps in `docs/release-files.md` say.
+
+**The guide is written once, in Markdown, and the style guide page is made from it.** Links in the guide are written relative to `docs/`, so they work on GitHub; on the page, a link to a Markdown file or the licence opens it on GitHub, where it is shown as a document, instead of the raw text the published site would show.
+
+**The screenshots are taken from the example page with the repo's own files,** by `tools/getting_started_shots.py`, run by hand when the look changes, and never by the build: two runs of a browser screenshot are not always byte for byte the same, and the build must change nothing on a second run.
+
 ## 2026-12-12, release files (#59)
 
 **The files keep the repo's names on every release:** `enamel.css`, `enamel-components.css`, `enamel-components.js`, and `enamel-tokens.json` for the tokens as JSON. Chosen over names with the version in them, so the same link works for any release and a project's copy keeps the name its pages already use; the version is in each file's header and in the JSON.
