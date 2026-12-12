@@ -19,10 +19,20 @@ code, the HTML to copy, the glossary's own entry titles, working examples
 and samples, and the Overview page's drawn examples) and text that is already
 a link. Text already linked to an entry counts as that term's use.
 
+On the glossary page itself (#76), a term is never linked inside its own
+entry: that link would lead to the entry already being read, so a use there
+doesn't count as the term's first use. Links between different entries stay
+wherever an entry leans on another term. Outside the entries, in the page's
+intro and "Reading the guide", each term is linked once, like ordinary text
+everywhere else: a hand-written link (from glossary_page.py) to a term already
+linked counts as a later use, so link_page() keeps its words and drops the link.
+
 problems() lists everything wrong with one page, for tools/check_guide.py
 and the unit tests: a term whose first use isn't linked, a term linked twice
-(only the first use is), a link in a heading, an example or code, a link to an
-entry that doesn't exist, and a missing intro line. Standard library only.
+(only the first use is; on the glossary page, outside its entries), a link in
+a heading, an example or code, a glossary entry that links to itself, a link
+to an entry that doesn't exist, and a missing intro line. Standard library
+only.
 """
 import html, os, re, sys
 
@@ -31,6 +41,8 @@ import glossary_page as gp
 
 PAGE = gp.PAGE
 CLASS = "site-term"
+# The class of one entry on the glossary page (glossary_page.py), whose id is the entry's anchor.
+ENTRY = "site-entry"
 INTRO = f'<p>New to these terms? See <a href="{PAGE}">How to read this guide</a>.</p>'
 
 # Elements whose text is never ordinary text.
@@ -59,6 +71,12 @@ def skipped(tag, a):
     classes = set((a.get("class") or "").split())
     return (tag in SKIP_TAGS or bool(classes & EXAMPLE_CLASSES) or any(c.startswith("en-") for c in classes)
             or a.get("role") == "img" or a.get("aria-hidden") == "true" or "hidden" in a)
+
+
+def entry_of(a):
+    """The anchor of the glossary entry this element is, or None."""
+    anchor = a.get("id") or ""
+    return anchor if ENTRY in (a.get("class") or "").split() and anchor.startswith("term-") else None
 
 
 def entry_anchors(data):
@@ -110,10 +128,12 @@ def unescape_with_offsets(raw):
 
 def walk(text, page):
     """Yield (kind, raw, info) for each piece of a page: ("tag", raw, None), or
-    ("text", raw, None) for ordinary text, ("other", raw, None) for any other
-    text, and ("linked", raw, anchor) for the text inside a link to an entry,
-    with info["where"] saying what a link to an entry sits in."""
-    stack = []      # (tag, skipped, entry anchor or None)
+    ("text", raw, entry) for ordinary text, ("other", raw, None) for any other
+    text, ("linked", raw, anchor) for the text inside a link to an entry, and
+    ("link", raw, info) for the opening tag of a link to an entry, with
+    info["inside"] saying what it sits in. entry, and info["entry"], is the
+    anchor of the glossary entry the piece is part of, or None."""
+    stack = []      # (tag, skipped, the anchor it links to or None, the anchor of the entry it is or None)
     body = False
     for m in TOKEN.finditer(text):
         raw = m.group(0)
@@ -130,11 +150,13 @@ def walk(text, page):
                 a = attrs(rest)
                 anchor = target(a.get("href"), page) if tag == "a" else None
                 where = next((s[0] for s in stack if s[1]), None)
-                stack.append((tag, skipped(tag, a), anchor))
+                entry = next((s[3] for s in reversed(stack) if s[3]), None)
+                stack.append((tag, skipped(tag, a), anchor, entry_of(a)))
                 if anchor is not None or CLASS in (a.get("class") or "").split():
                     close = text.find("</a>", m.end())
                     words = html.unescape(re.sub(r"<[^>]+>", "", text[m.end():close if close >= 0 else len(text)]))
-                    yield "link", raw, {"anchor": anchor, "inside": where, "href": a.get("href"), "words": words}
+                    yield "link", raw, {"anchor": anchor, "inside": where, "href": a.get("href"), "words": words,
+                                        "entry": entry}
                     continue
             yield "tag", raw, None
             continue
@@ -147,7 +169,7 @@ def walk(text, page):
         elif any(s[1] for s in stack):
             yield "other", raw, None
         else:
-            yield "text", raw, None
+            yield "text", raw, next((s[3] for s in reversed(stack) if s[3]), None)
 
 
 def link_page(text, page, data=None):
@@ -155,10 +177,18 @@ def link_page(text, page, data=None):
     data = data or gp.load()
     pattern, owner = matcher(data)
     anchors = entry_anchors(data)
-    seen, out = set(), []
+    seen, out, unwrapping = set(), [], False
     for kind, raw, info in walk(text, page):
         if kind == "link" and info["anchor"] in anchors:
-            seen.add(anchors[info["anchor"]])
+            term = anchors[info["anchor"]]
+            if page == PAGE and info["entry"] is None and term in seen:
+                # A later use outside the glossary's entries: its words stay, its link goes.
+                unwrapping = True
+                continue
+            seen.add(term)
+        if unwrapping and kind == "tag" and raw.lower().startswith("</a"):
+            unwrapping = False
+            continue
         if kind != "text" or pattern is None:
             out.append(raw)
             continue
@@ -166,7 +196,8 @@ def link_page(text, page, data=None):
         pos, pieces = 0, []
         for m in pattern.finditer(plain):
             term = owner[m.group(0).lower()]
-            if term in seen:
+            if term in seen or gp.anchor(term) == info:
+                # Already linked, or inside its own entry, where a link would lead nowhere new.
                 continue
             seen.add(term)
             start, end = offsets[m.start()], offsets[m.end()]
@@ -191,8 +222,10 @@ def unlinked(text):
 
 
 def uses(text, page, data=None):
-    """[(term, linked, words)] for each use of a term on a page, in order,
-    and [problem] for the links to entries that are out of place or go nowhere."""
+    """[(term, linked, words, entry)] for each use of a term on a page, in
+    order, entry being the anchor of the glossary entry it is in or None, and
+    [problem] for the links to entries that are out of place or go nowhere. A
+    use of a term inside its own entry is no use of it."""
     data = data or gp.load()
     pattern, owner = matcher(data)
     anchors = entry_anchors(data)
@@ -204,12 +237,15 @@ def uses(text, page, data=None):
                 wrong.append(f"links {words!r} to {info['href']}, which is no glossary entry")
             elif info["inside"]:
                 wrong.append(f"links {words!r} inside {info['inside']}, which is not ordinary text")
+            elif info["anchor"] == info["entry"]:
+                wrong.append(f"links {words!r} inside its own entry, {anchors[info['anchor']]!r}, "
+                             "which leads to the entry already being read")
             else:
-                found.append((anchors[info["anchor"]], True, words))
+                found.append((anchors[info["anchor"]], True, words, info["entry"]))
         elif kind == "text" and pattern is not None:
             plain, _ = unescape_with_offsets(raw)
-            found += [(owner[m.group(0).lower()], False, plain[max(0, m.start() - 30):m.end() + 30].strip())
-                      for m in pattern.finditer(plain)]
+            found += [(owner[m.group(0).lower()], False, plain[max(0, m.start() - 30):m.end() + 30].strip(), info)
+                      for m in pattern.finditer(plain) if gp.anchor(owner[m.group(0).lower()]) != info]
     return found, wrong
 
 
@@ -219,15 +255,17 @@ def problems(text, page, data=None):
     found, out = uses(text, page, data)
     out = [f"docs/{page}: {p}" for p in out]
     first, links = {}, {}
-    for term, linked, words in found:
+    for term, linked, words, entry in found:
         first.setdefault(term, (linked, words))
-        if linked:
+        # On the glossary page, links between entries stay; outside them, as on every other page, one link per term.
+        if linked and entry is None:
             links[term] = links.get(term, 0) + 1
     for term, (linked, words) in first.items():
         if not linked:
             out.append(f"docs/{page}: uses the glossary term {term!r} without linking its first use (...{words}...)")
-    if page != PAGE:
-        out += [f"docs/{page}: links {term!r} {n} times; only its first use is linked" for term, n in links.items() if n > 1]
+    where = " in its intro and \"Reading the guide\"" if page == PAGE else ""
+    out += [f"docs/{page}: links {term!r} {n} times{where}; only its first use is linked"
+            for term, n in links.items() if n > 1]
     has_intro = text.count(INTRO)
     if page == PAGE and has_intro:
         out.append(f"docs/{page}: has the intro line, which leads to the page itself")
@@ -252,4 +290,4 @@ def wording_problems(data):
 def linked_terms(text, page, data=None):
     """The terms a page links to the glossary, in order, each once."""
     found, _ = uses(text, page, data)
-    return list(dict.fromkeys(term for term, linked, _ in found if linked))
+    return list(dict.fromkeys(term for term, linked, _, _ in found if linked))
