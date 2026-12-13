@@ -1,0 +1,107 @@
+# Copyright (c) 2026 Mario Carabotta
+# SPDX-License-Identifier: MIT
+"""Issue #68, tokens for font weights and a tight line height: the four tokens
+are in the tokens file with today's values, in DESIGN.md Part 1 and on the
+Token reference page, and the components use them in place of plain numbers.
+
+    scripts/test.sh unit tests.test_weight_tokens
+"""
+import os
+import re
+import sys
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import build_migration  # noqa: E402
+import enamel_tokens as en  # noqa: E402
+
+
+def read(*parts):
+    with open(os.path.join(ROOT, *parts), encoding="utf-8") as f:
+        return f.read()
+
+
+NEW = {"--en-weight-regular": "400", "--en-weight-bold": "700", "--en-weight-heavy": "800",
+       "--en-line-height-tight": "1"}
+GROUPS = en.load()
+CSS = re.sub(r"/\*.*?\*/", "", read("components", "enamel-components.css"), flags=re.S)
+
+
+def rules():
+    """(selector, body) for every rule in the components stylesheet."""
+    return [(s.strip(), b) for s, b in re.findall(r"([^{}]+)\{([^{}]*)\}", CSS)]
+
+
+class Tokens(unittest.TestCase):
+    def test_the_four_tokens_have_todays_values_in_group_c(self):
+        group_c = {t["name"]: t for g in GROUPS if g["key"] == "C" for t in g["tokens"]}
+        for name, value in NEW.items():
+            self.assertIn(name, group_c)
+            self.assertEqual(group_c[name]["value"], value)
+            self.assertEqual(group_c[name]["label"], "Enamel")
+
+    def test_no_look_or_accent_changes_them(self):
+        for decls in en.looks().values():
+            self.assertFalse(set(NEW) & set(decls))
+
+    def test_they_are_in_design_md_part_1(self):
+        part1 = read("DESIGN.md").split("<!-- enamel-tokens:start", 1)[1].split("<!-- enamel-tokens:end -->", 1)[0]
+        for name, value in NEW.items():
+            self.assertIn(f"| `{name}` | `{value}` | Enamel |", part1)
+
+    def test_they_are_on_the_token_reference_in_the_type_section(self):
+        section = read("docs", "index.html").split('<section id="type">', 1)[1].split("</section>", 1)[0]
+        for name, value in NEW.items():
+            self.assertIn(f'<code class="tok">{name}</code><code class="val">{value}</code>', section)
+        for name in ("--en-weight-regular", "--en-weight-bold", "--en-weight-heavy"):
+            self.assertIn(f"font-weight: var({name})", section)
+        self.assertIn("line-height: var(--en-line-height-tight)", section)
+
+
+class Components(unittest.TestCase):
+    def test_every_weight_is_a_weight_token(self):
+        weights = re.findall(r"font-weight\s*:\s*([^;]+);", CSS)
+        self.assertTrue(weights)
+        for value in weights:
+            self.assertRegex(value.strip(), r"^var\(--en-weight-(regular|bold|heavy)\)$")
+        self.assertNotRegex(CSS, r"\bfont\s*:\s*[^;]*\b[1-9]00\b")
+
+    def test_no_line_height_is_a_plain_number(self):
+        heights = re.findall(r"line-height\s*:\s*([^;]+);", CSS)
+        self.assertTrue(heights)
+        for value in heights:
+            self.assertRegex(value.strip(), r"^var\(--en-line-height(-tight)?\)$")
+
+    def test_glyph_letters_and_step_numbers_use_heavy_and_tight(self):
+        by_sel = dict(rules())
+        for sel in (".en-glyph", ".en-steps > li::before"):
+            self.assertIn("font-weight: var(--en-weight-heavy)", by_sel[sel])
+            self.assertIn("line-height: var(--en-line-height-tight)", by_sel[sel])
+
+    def test_nothing_looks_different(self):
+        """The weights resolve to the numbers the components wrote before."""
+        tokens = {t["name"]: t["value"] for t in en.all_tokens(GROUPS)}
+        used = re.findall(r"font-weight\s*:\s*var\((--en-weight-[a-z]+)\)", CSS)
+        self.assertEqual({tokens[n] for n in used}, {"400", "700", "800"})
+
+
+class Release(unittest.TestCase):
+    def test_the_release_entry(self):
+        self.assertGreaterEqual(tuple(map(int, read("VERSION").strip().split("."))), (0, 20, 0))
+        entry = read("CHANGELOG.md").split("## 0.20.0, ", 1)[1].split("\n## ", 1)[0]
+        self.assertIn("**Renamed or removed: none.**", entry)
+        self.assertIn("Apps need no change.", entry)
+        for name in NEW:
+            self.assertIn(f"`{name}`", entry)
+        self.assertEqual(build_migration.ADDED_SINCE["0.20.0"], list(NEW))
+
+    def test_the_penpot_doc_no_longer_says_enamel_lacks_them(self):
+        penpot = read("docs", "penpot.md")
+        self.assertNotIn("Enamel has no weight tokens", penpot)
+        self.assertNotIn("Enamel has no token for it", penpot)
+        self.assertIn("--en-line-height-tight", penpot)
+
+
+if __name__ == "__main__":
+    unittest.main()
