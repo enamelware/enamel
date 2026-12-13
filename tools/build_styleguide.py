@@ -523,10 +523,18 @@ def stamp_version(path, prefix, version):
     return text, new
 
 
-def write(path, new, old):
+def write(path, new):
+    """Write new (text, or bytes for an image) to path only when it differs from
+    what is there, and print "<file> updated" or "<file> already up to date".
+    The old file is read the same way as new: bytes are never decoded."""
+    binary = isinstance(new, bytes)
+    old = None
+    if os.path.exists(path):
+        with open(path, "rb") if binary else open(path, encoding="utf-8") as f:
+            old = f.read()
     name = os.path.relpath(path, en.ROOT)
     if new != old:
-        with open(path, "w", encoding="utf-8") as f:
+        with open(path, "wb") if binary else open(path, "w", encoding="utf-8") as f:
             f.write(new)
         print(f"{name} updated")
     else:
@@ -550,20 +558,8 @@ def example_artwork():
         with tempfile.TemporaryDirectory(prefix="enamel-example-") as tmp:
             artwork_page.ba.render(artwork_page.EXAMPLE_INPUTS, tmp)
             for kind in artwork_page.ba.SIZES:
-                path = os.path.join(DOCS, artwork_page.EXAMPLE, f"{kind}.png")
                 with open(os.path.join(tmp, f"{kind}.png"), "rb") as f:
-                    new = f.read()
-                old = None
-                if os.path.exists(path):
-                    with open(path, "rb") as f:
-                        old = f.read()
-                name = os.path.relpath(path, en.ROOT)
-                if new != old:
-                    with open(path, "wb") as f:
-                        f.write(new)
-                    print(f"{name} updated")
-                else:
-                    print(f"{name} already up to date")
+                    write(os.path.join(DOCS, artwork_page.EXAMPLE, f"{kind}.png"), f.read())
     except artwork_page.ba.ArtworkError as err:
         print(f"docs/{artwork_page.EXAMPLE}: example artwork not rendered: {err}")
 
@@ -571,18 +567,13 @@ def example_artwork():
 def main():
     page, results, version = build()
     for path, prefix in STAMPED:
-        old, new = stamp_version(path, prefix, version)
-        write(path, new, old)
-    pages = [(OUT, page)] + other_pages(version)
-    for path, new in pages:
-        old = None
-        if os.path.exists(path):
-            with open(path, encoding="utf-8") as f:
-                old = f.read()
-        write(path, new, old)
+        _, new = stamp_version(path, prefix, version)
+        write(path, new)
+    for path, new in [(OUT, page)] + other_pages(version):
+        write(path, new)
     with open(OVERVIEW, encoding="utf-8") as f:
         old = f.read()
-    write(OVERVIEW, put_menu(old, menu(version, "overview.html"), "overview.html"), old)
+    write(OVERVIEW, put_menu(old, menu(version, "overview.html"), "overview.html"))
     example_artwork()
     for fg, bg, r, text, graphics in results:
         print(f"  {fg:18} on {bg:22} {r:5.2f}:1  text {text:4}  graphics {graphics}")
