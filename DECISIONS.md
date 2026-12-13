@@ -4,6 +4,12 @@ A dated log of design decisions for the Enamel design system. Newest first.
 
 Kettle is the family of apps Enamel was built for; Kettle Video is the first of them and the first app built on Enamel.
 
+## 2026-12-13, tokens for font weights and a tight line height (0.20.0, #68)
+
+**The four tokens are in Group C, labelled Enamel.** They sit with the font, type sizes and caps tracking, which apps already use. They are labelled Enamel, not Steam baseline, because these weights and this line height were never measured from Gaming Mode; `--en-line-height` stays the baseline one in Group A.
+
+**Version 0.20.0.** 0.17.0, 0.18.0 and 0.19.0 belong to work that waits to be merged, so this change takes the next free number.
+
 ## 2026-12-11, the baseline look in the style guide (#54)
 
 **The menu's Look switch chooses Enamel or Baseline, and the lighter fallback's switch is labelled Lighter fallback.** Both were about to be called Look. The word now means one thing, and `data-en-lighter` keeps its name.

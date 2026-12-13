@@ -1,5 +1,5 @@
 /*
- * Enamel design tokens, version 0.16.0.
+ * Enamel design tokens, version 0.20.0.
  * Copyright (c) 2026 Mario Carabotta
  * SPDX-License-Identifier: MIT
  * One :root block in four groups. Apps use Group C (semantic) and Group D
@@ -94,6 +94,10 @@
   --en-text-small: clamp(1.16667rem, 0.77778rem + 0.38889vw, 1.4rem); /* steam baseline: grows by at most a fifth on pages wider than 100rem */
   --en-text-caps: clamp(1.0625rem, 0.70833rem + 0.35417vw, 1.275rem); /* steam baseline: grows by at most a fifth on pages wider than 100rem */
   --en-caps-tracking: 0.06em;
+  --en-weight-regular: 400; /* regular text */
+  --en-weight-bold: 700; /* bold text */
+  --en-weight-heavy: 800; /* button letters in the hint bar and the numbers of numbered steps */
+  --en-line-height-tight: 1; /* the same letters and numbers, which sit alone in a small shape */
   --en-space-gutter: clamp(2.25rem, 1.5rem + 0.75vw, 2.7rem); /* steam baseline: the side gutter of lists; grows by at most a fifth on pages wider than 100rem */
   --en-space-gutter-grid: clamp(3rem, 2rem + 1vw, 3.6rem); /* steam baseline: the side gutter of grids and shelves; grows by at most a fifth on pages wider than 100rem */
   --en-space-inset: clamp(1.25rem, 0.83333rem + 0.41667vw, 1.5rem); /* steam baseline: grows by at most a fifth on pages wider than 100rem */

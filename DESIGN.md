@@ -99,6 +99,10 @@ A size in rem grows with the user's text size and a size in px does not (see "Sc
 | `--en-text-small` | `clamp(1.16667rem, 0.77778rem + 0.38889vw, 1.4rem)` | Steam baseline |
 | `--en-text-caps` | `clamp(1.0625rem, 0.70833rem + 0.35417vw, 1.275rem)` | Steam baseline |
 | `--en-caps-tracking` | `0.06em` | Enamel |
+| `--en-weight-regular` | `400` | Enamel |
+| `--en-weight-bold` | `700` | Enamel |
+| `--en-weight-heavy` | `800` | Enamel |
+| `--en-line-height-tight` | `1` | Enamel |
 | `--en-space-gutter` | `clamp(2.25rem, 1.5rem + 0.75vw, 2.7rem)` | Steam baseline |
 | `--en-space-gutter-grid` | `clamp(3rem, 2rem + 1vw, 3.6rem)` | Steam baseline |
 | `--en-space-inset` | `clamp(1.25rem, 0.83333rem + 0.41667vw, 1.5rem)` | Steam baseline |

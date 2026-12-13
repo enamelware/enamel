@@ -64,6 +64,7 @@ ADDED_SINCE = {
     "0.14.0": ["data-en-selectable", "data-en-pointer"],
     "0.16.0": ["--en-focus-rise", "--en-focus-glow", "--en-focus-fill-pressed", "--en-toggle-knob",
                "--en-c-underside-spread", "data-en-look"],
+    "0.20.0": ["--en-weight-regular", "--en-weight-bold", "--en-weight-heavy", "--en-line-height-tight"],
 }
 ADDED = {name for names in ADDED_SINCE.values() for name in names}
 
