@@ -947,7 +947,9 @@ def check_motion_static():
 # Resize page) run too.
 BUILDERS = {"tools/build_styleguide.py": ["index.html"], "tools/components_page.py": ["components.html"],
             "tools/motion_page.py": ["motion.html"], "tools/resize_page.py": ["resize.html"],
-            "tools/artwork_page.py": ["artwork.html"], "tools/build_artwork.py": ["artwork.html"]}
+            "tools/artwork_page.py": ["artwork.html"], "tools/build_artwork.py": ["artwork.html"],
+            # the frame and helpers shared by the page builders above
+            "tools/page_frame.py": ["index.html", "components.html", "motion.html", "resize.html", "artwork.html"]}
 
 
 def changed_files():
@@ -966,7 +968,7 @@ def touched_pages(files):
             frames = frames or f == "docs/resize.html"
         elif f in BUILDERS:
             pages.update(BUILDERS[f])
-            frames = frames or f == "tools/resize_page.py"
+            frames = frames or f in ("tools/resize_page.py", "tools/page_frame.py")
         elif f.startswith(("tokens/", "components/")) or f in ("docs/site.css", "docs/site.js"):
             # every component and both behaviours are on these two pages
             pages.update(["components.html", "motion.html"])

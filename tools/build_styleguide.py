@@ -30,10 +30,11 @@ components/enamel-components.js.
 
     python3 tools/build_styleguide.py
 """
-import html, os, re, sys
+import os, re, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import enamel_tokens as en
+from page_frame import NORMAL_PX, e
 import components_page
 import motion_page
 import resize_page
@@ -116,8 +117,6 @@ SECTIONS = [
         (None, ["--en-pulse-min"], "opacity"),
     ]),
 ]
-# The browser's normal font size, at which each rem size is Enamel's baseline.
-NORMAL_PX = 16
 # Duration samples are drawn to scale: the longest motion duration fills the bar.
 LONGEST = "--en-pulse-duration"
 
@@ -211,10 +210,6 @@ td.fg { background: var(--en-surface-raised); color: var(--en-text-strong); font
 footer { color: var(--en-text-muted); font-size: var(--en-text-small);
   padding-top: var(--en-space-gutter); padding-bottom: var(--en-space-gutter); }
 """
-
-
-def e(s):
-    return html.escape(str(s), quote=True)
 
 
 def ms(value):
