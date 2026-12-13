@@ -103,7 +103,7 @@ class Styles(unittest.TestCase):
         for body in small:
             decl = declarations(body)
             self.assertEqual(decl.get("color"), "var(--en-text-strong)")
-            self.assertEqual(decl.get("font-weight"), "700")
+            self.assertEqual(decl.get("font-weight"), "var(--en-weight-bold)")
         for cls in CLASSES:
             for sel, body in rules(CSS, cls):
                 self.assertNotIn("font-size", declarations(body), f"{sel} changes the text size")
