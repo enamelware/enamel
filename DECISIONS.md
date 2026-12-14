@@ -4,6 +4,10 @@ A dated log of design decisions for the Enamel design system. Newest first.
 
 Kettle is the family of apps Enamel was built for; Kettle Video is the first of them and the first app built on Enamel.
 
+## 2026-12-13, one page frame for the style guide pages (#64)
+
+**The style guide pages share one frame, in `tools/page_frame.py`.** The Components, Motion, Resize and App artwork pages are wrapped by one function there, with the text-escaping helper and the 16 pixels per rem the builders shared, so a change to the frame is made once. Chosen over keeping it in `tools/components_page.py`, because the frame is not part of the Components page. The token reference keeps its own frame, since its styling differs and it loads no component script. A change to the new file checks every page it builds in the quick check.
+
 ## 2026-12-12, glossary links (#57)
 
 **Which words count as a use of a term is listed in the glossary file, entry by entry,** and the everyday words are narrowed so a link always leads to the meaning the word has where it stands: "Row" counts as "rows", "list row" and "list rows" (a single "row" is often a table row or a line of things), "Gap" as "gap" only ("gaps" also means problems), "Rim" as "rims" only (the App artwork page's "coral rim" is the artwork's plate), "Lift and press" only as the whole phrase (rows also "lift", which that entry doesn't describe), and the change log labels only as "marked visual" and the like. At one place in the text the longest wording wins, so "destructive row" is never a use of "Row".
@@ -35,6 +39,8 @@ Kettle is the family of apps Enamel was built for; Kettle Video is the first of 
 **The guide is written once, in Markdown, and the style guide page is made from it.** Links in the guide are written relative to `docs/`, so they work on GitHub; on the page, a link to a Markdown file or the licence opens it on GitHub, where it is shown as a document, instead of the raw text the published site would show.
 
 **The screenshots are taken from the example page with the repo's own files,** by `tools/getting_started_shots.py`, run by hand when the look changes, and never by the build: two runs of a browser screenshot are not always byte for byte the same, and the build must change nothing on a second run.
+
+**On the Getting started page, the two screenshots stand one above the other** (added 2026-12-14), each across the text column and never drawn larger than the image itself. Side by side, in the App artwork page's grid, each was drawn at well under half its size, too small to see the focus fill, the underside and the corners that tell the two looks apart; one above the other, each is drawn at about nine tenths of its size at a common screen width.
 
 ## 2026-12-12, release files (#59)
 
