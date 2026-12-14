@@ -65,7 +65,11 @@ A failed check sends the issue to the fixer; after two rounds of fixes that stil
 
 ## The Penpot export
 
-Enamel's Penpot file, described in [penpot.md](penpot.md), goes with each release as a .penpot export that anyone can open in Penpot. `tools/penpot_export.py` makes it through Penpot's API, signed in with an access token that is read from the environment and never kept in the repo, and names it after the version. `tools/penpot_export.py --check` flags a version whose export is missing, or older than the last change to the Penpot file. For now the export is attached to the GitHub release by hand. This is the one Enamel tool that talks to an outside service, and it is not part of the automated checks.
+Enamel's Penpot file, described in [penpot.md](penpot.md), goes with each release as a .penpot export that anyone can open in Penpot. `tools/penpot_export.py` makes it through Penpot's API, signed in with an access token that is read from the environment and never kept in the repo, and names it after the version. `tools/penpot_export.py --check` flags a version whose export is missing, or older than the last change to the Penpot file. The export is attached to the GitHub release by hand. This tool and the release files tool below are the Enamel tools that talk to an outside service, and the automated checks never let either of them do so.
+
+## Release files
+
+Each GitHub release carries Enamel's files ready to download: the two stylesheets, the script and the tokens as JSON. `tools/release_files.py` builds them, shows in a dry run what a release would carry, and publishes the release once the version is tagged, as the step that follows the tag. [release-files.md](release-files.md) describes the files, the JSON's layout and the release steps.
 
 ## The decision log
 

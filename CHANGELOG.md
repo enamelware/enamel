@@ -4,7 +4,7 @@ Each version of Enamel, newest first. Apps copy a version and re-sync after a ne
 
 ## 0.17.0, 2026-12-12 (feature)
 
-An accent of a project's own (#58): set from the project's own styles, with a checker for any colour. Nothing apps already use looks or moves differently.
+An accent of a project's own (#58): set from the project's own styles, with a checker for any colour. Release files (#59): each GitHub release carries Enamel's files, ready to download. Nothing apps already use looks or moves differently.
 
 **Renamed or removed: none.** No token, component class, state attribute, component variable, or script function or event was renamed, removed or added.
 
@@ -13,6 +13,7 @@ An accent of a project's own (#58): set from the project's own styles, with a ch
 Added:
 - The Accents section of DESIGN.md says how to set an accent without editing Enamel's files: two values, the accent and its ink, in the app's own styles after `enamel.css`.
 - `tools/check_accent.py`: given an accent and its ink, it says in plain words whether they pass Enamel's accent check, what failed and by how much. For example, `python3 tools/check_accent.py EE8A72 0E141B`.
+- Release files: from this version on, each GitHub release carries `enamel.css`, `enamel-components.css`, `enamel-components.js` and `enamel-tokens.json`, the tokens as JSON for tools that read JSON, with this entry as its notes. `docs/release-files.md` describes the files and the JSON's layout. `tools/release_files.py` builds them; on its own it shows what the next release would carry and publishes nothing.
 
 ## 0.16.0, 2026-12-11 (visual)
 
