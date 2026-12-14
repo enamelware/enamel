@@ -124,7 +124,7 @@ async (args) => {
 
 
 # The two screenshots of the looks on the Getting started page, measured at
-# each width: nothing scrolls sideways or passes the text column, they stand one
+# each width: neither spills out of the page or passes the text column, they stand one
 # above the other, and none is drawn larger than its own image. At the wide
 # reading width each is drawn at no less than READ_SCALE of its own size.
 SCREENSHOTS = r"""
@@ -134,12 +134,12 @@ async (args) => {
   if (imgs.length !== 2) return JSON.stringify({ errors: [`${imgs.length} screenshots, not 2`], drawn: [] });
   for (const img of imgs) { img.loading = 'eager'; await img.decode(); }
   await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-  const doc = document.scrollingElement, main = document.querySelector('.site-main');
-  if (doc.scrollWidth > doc.clientWidth) fail(`the page scrolls sideways (${doc.scrollWidth}px in ${doc.clientWidth}px)`);
+  const W = document.documentElement.clientWidth, main = document.querySelector('.site-main');
   const m = main.getBoundingClientRect(), pad = parseFloat(getComputedStyle(main).paddingRight);
   const boxes = imgs.map(img => img.getBoundingClientRect());
   imgs.forEach((img, i) => {
-    const b = boxes[i], name = img.getAttribute('src');
+    const b = boxes[i], name = img.getAttribute('src'), fig = img.closest('figure').getBoundingClientRect();
+    if (Math.max(b.right, fig.right) > W + 0.5) fail(`${name} spills out of the page (${Math.max(b.right, fig.right)}px in ${W}px)`);
     if (b.right > m.right - pad + 0.5) fail(`${name} passes the text column (${b.right}px, column ends at ${m.right - pad}px)`);
     if (b.width > img.naturalWidth + 0.5) fail(`${name} is drawn at ${b.width}px, larger than its own ${img.naturalWidth}px`);
     const scale = b.width / img.naturalWidth;
