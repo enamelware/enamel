@@ -15,6 +15,9 @@ check, outside the quick check, run by scripts/test.sh full:
     errors, in both looks, and the guide's "Tested in" names this Firefox's
     version and says Chromium is untested when no Chromium browser is
     installed (or fails, naming the one that is, so it can be tried);
+  - the guide page's two screenshots of the looks stand one above the other,
+    drawn large enough to tell the looks apart at a usual reading width and
+    never passing the page at the smallest supported width;
   - every link in the guide and the README's "Use Enamel in a project"
     section that leaves the repo opens, apart from the marked Penpot
     placeholder, which has no address yet.
@@ -120,6 +123,39 @@ async (args) => {
 """
 
 
+# The two screenshots of the looks on the Getting started page, measured at
+# each width: nothing scrolls sideways or passes the text column, they stand one
+# above the other, and none is drawn larger than its own image. At the wide
+# reading width each is drawn at no less than READ_SCALE of its own size.
+SCREENSHOTS = r"""
+async (args) => {
+  const out = { errors: [], drawn: [] }, fail = m => out.errors.push(m);
+  const imgs = [...document.querySelectorAll('#accent-motion-and-look img')];
+  if (imgs.length !== 2) return JSON.stringify({ errors: [`${imgs.length} screenshots, not 2`], drawn: [] });
+  for (const img of imgs) { img.loading = 'eager'; await img.decode(); }
+  await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+  const doc = document.scrollingElement, main = document.querySelector('.site-main');
+  if (doc.scrollWidth > doc.clientWidth) fail(`the page scrolls sideways (${doc.scrollWidth}px in ${doc.clientWidth}px)`);
+  const m = main.getBoundingClientRect(), pad = parseFloat(getComputedStyle(main).paddingRight);
+  const boxes = imgs.map(img => img.getBoundingClientRect());
+  imgs.forEach((img, i) => {
+    const b = boxes[i], name = img.getAttribute('src');
+    if (b.right > m.right - pad + 0.5) fail(`${name} passes the text column (${b.right}px, column ends at ${m.right - pad}px)`);
+    if (b.width > img.naturalWidth + 0.5) fail(`${name} is drawn at ${b.width}px, larger than its own ${img.naturalWidth}px`);
+    const scale = b.width / img.naturalWidth;
+    if (args.wide && scale < parseFloat(args.scale)) fail(`${name} is drawn at ${Math.round(scale * 100)}% of its size, under ${parseFloat(args.scale) * 100}%`);
+    out.drawn.push(Math.round(b.width));
+  });
+  if (boxes[1].top < boxes[0].bottom) fail('the two screenshots do not stand one above the other');
+  return JSON.stringify(out);
+}
+"""
+# Widths in CSS px: the smallest supported box (20rem), and 1280px, a common
+# screen width the style guide is read at, with the menu beside the page.
+SCREENSHOT_WIDTHS = [(320, False), (1280, True)]
+READ_SCALE = 0.85
+
+
 def guide_section(title):
     return gs.read_guide().split(f"## {title}\n", 1)[1].split("\n## ", 1)[0]
 
@@ -201,6 +237,33 @@ class Example(unittest.TestCase):
                                     {urllib.parse.urlsplit(self.base).netloc, CDN_HOST})
         self.assertEqual(problems, [], "\n".join(problems))
         print(f"Example, from {CDN_HOST}: no errors, no request except to the CDN, and it works as above, in both looks")
+
+
+class Screenshots(unittest.TestCase):
+    def test_the_screenshots_of_the_looks_are_large_and_stay_in_the_page(self):
+        """#60 feedback: the two screenshots were too small to see the difference between the looks."""
+        server = shots.serve_local()
+        ff = browser_check.Firefox(False)
+        problems, drawn = [], {}
+        try:
+            url = f"http://127.0.0.1:{server.server_port}/docs/getting-started.html"
+            for width, wide in SCREENSHOT_WIDTHS:
+                ff.s.call("browsingContext.setViewport", _limit=browser_check.LOAD_LIMIT, context=ff.ctx,
+                          viewport={"width": width, "height": 800})
+                ff.load(url)
+                out = ff.run(SCREENSHOTS, {"wide": "yes" if wide else None, "scale": str(READ_SCALE)},
+                             f"measuring the screenshots at {width}px")
+                problems += [f"at {width}px: {m}" for m in out["errors"]]
+                problems += [f"at {width}px: script error: {e}" for e in ff.errors()]
+                drawn[width] = out["drawn"]
+        finally:
+            ff.close()
+            ff.s.close()
+            server.shutdown()
+            server.server_close()
+        self.assertEqual(problems, [], "\n".join(problems))
+        print("Screenshots of the looks: one above the other, never larger than their own size, inside the page; drawn "
+              + ", ".join(f"{'/'.join(map(str, d))}px wide at {w}px" for w, d in drawn.items()))
 
 
 class TestedIn(unittest.TestCase):

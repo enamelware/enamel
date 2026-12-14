@@ -265,6 +265,18 @@ class Page(unittest.TestCase):
             self.assertIn(os.path.relpath(path, ROOT), release_check.ASSETS)
         self.assertNotEqual(data[0], data[1])
 
+    def test_the_screenshots_stand_one_above_the_other_across_the_column(self):
+        """#60 feedback: side by side in the App artwork page's grid, each screenshot
+        got a quarter of the column. tests/getting_started_check.py measures them in Firefox."""
+        figures = re.findall(r'<div class="([^"]+)">\s*((?:<figure.*?</figure>\s*)+)</div>', self.page, re.S)
+        self.assertEqual(len(figures), 1)
+        self.assertEqual(figures[0][0], "site-arts site-arts--stacked")
+        self.assertEqual(len(re.findall(r'<img src="getting-started/(?:enamel|baseline)-look\.png"', figures[0][1])), 2)
+        rules = dict((sel.strip(), body) for sel, body in re.findall(r"([^{}]+)\{([^}]*)\}", cg.strip_comments(read("docs/site.css"))))
+        self.assertIn("grid-template-columns: minmax(0, 1fr)", rules[".site-arts--stacked"])
+        self.assertIn("max-width: 100%", rules[".site-arts--stacked .site-art__frame img"])
+        self.assertIn("width: auto", rules[".site-arts--stacked .site-art__frame img"])
+
 
 class Example(unittest.TestCase):
     def setUp(self):
