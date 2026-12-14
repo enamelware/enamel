@@ -26,6 +26,12 @@ class TouchedPages(unittest.TestCase):
     def test_the_resize_page_brings_the_frame_checks(self):
         self.assertEqual(cg.touched_pages(["tools/resize_page.py", "docs/resize.html"]), (["resize.html"], True))
 
+    def test_the_shared_page_frame_checks_every_page_it_builds(self):
+        """Issue #64: the frame and helpers moved into tools/page_frame.py, so a
+        change there checks every page that uses them, and the frame checks."""
+        self.assertEqual(cg.touched_pages(["tools/page_frame.py"]),
+                         (["index.html", "components.html", "motion.html", "resize.html", "artwork.html"], True))
+
     def test_tokens_and_components_check_both_component_pages_and_frames(self):
         for f in ("tokens/enamel.css", "components/enamel-components.css", "components/enamel-components.js",
                   "docs/site.css"):
