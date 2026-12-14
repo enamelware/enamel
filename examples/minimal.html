@@ -1,0 +1,98 @@
+<!doctype html>
+<!--
+  Enamel's example page: Enamel 0.16.0 loaded from jsDelivr (at the full id of
+  the commit its tag, v0.16.0, points at, which never changes), with a list,
+  buttons, a toggle, a picker and a toast, and a few lines of plain JavaScript
+  that move focus with the arrow keys. Copy it as a starting point; the
+  getting-started guide (docs/getting-started.md) explains each part.
+  Copyright (c) 2026 Mario Carabotta. SPDX-License-Identifier: MIT
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seed library, an Enamel example</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/enamelware/enamel@f5784b5f76179bc56193fc6211078b6ea443f86a/tokens/enamel.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/enamelware/enamel@f5784b5f76179bc56193fc6211078b6ea443f86a/components/enamel-components.css">
+<script src="https://cdn.jsdelivr.net/gh/enamelware/enamel@f5784b5f76179bc56193fc6211078b6ea443f86a/components/enamel-components.js" defer></script>
+<style>
+  body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; background: var(--en-surface-page);
+    color: var(--en-text); font-family: var(--en-font); line-height: var(--en-line-height); }
+  main { flex: 1; display: flex; flex-direction: column; gap: var(--en-space-gutter); padding: var(--en-space-gutter); }
+  h1 { margin: 0; color: var(--en-text-strong); font-size: var(--en-text-title); }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--en-space-gap); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Seed library</h1>
+  <ul class="en-rows">
+    <li><button class="en-row">Runner beans <span class="en-row__meta">12 packets</span></button></li>
+    <li><button class="en-row">Sweet peas <span class="en-row__meta">7 packets</span></button></li>
+    <li><div class="en-row">Sowing reminders
+      <button class="en-toggle" aria-pressed="false" aria-label="Sowing reminders"></button></div></li>
+  </ul>
+  <div class="actions">
+    <button class="en-button en-button--primary" id="sort">Sort the seeds</button>
+    <button class="en-button" id="save">Save the list</button>
+  </div>
+</main>
+
+<dialog class="en-dialog" id="sort-picker" aria-label="Sort the seeds">
+  <div class="en-picker">
+    <div class="en-picker__rows">
+      <button class="en-picker__row" value="name" aria-current="true"><span>By name</span></button>
+      <button class="en-picker__row" value="month"><span>By sowing month</span>
+        <span class="en-picker__desc">Earliest first</span></button>
+    </div>
+    <button class="en-picker__row en-picker__cancel"><span>Cancel</span></button>
+  </div>
+</dialog>
+
+<footer class="en-hintbar">
+  <span class="en-hint"><span class="en-glyph">A</span>Select</span>
+  <span class="en-hint"><span class="en-glyph">B</span>Back</span>
+</footer>
+
+<script>
+  // Enamel shows focus; the page decides where it goes. The arrow keys move
+  // the browser's focus through everything in <main> that can be pressed.
+  const items = [...document.querySelectorAll("main button")];
+  // Mark the focused item too, so focus shows after a tap or a click as well.
+  function mark(target) {
+    for (const item of items) {
+      if (item === target) item.setAttribute("data-focused", "true");
+      else item.removeAttribute("data-focused");
+    }
+  }
+  function move(item) { item.focus(); mark(item); }
+  document.addEventListener("keydown", (event) => {
+    if (window.EnamelUI && EnamelUI.picker.isOpen()) return; // the open picker answers its own keys
+    const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key];
+    if (!step) return;
+    event.preventDefault();
+    const now = items.indexOf(document.activeElement);
+    move(items[Math.min(Math.max(now + step, 0), items.length - 1)]);
+  });
+  document.addEventListener("focusin", (event) => mark(event.target));
+  move(items[0]);
+
+  // What each button does.
+  const toggle = document.querySelector(".en-toggle");
+  toggle.addEventListener("click", () => {
+    toggle.setAttribute("aria-pressed", String(toggle.getAttribute("aria-pressed") !== "true"));
+  });
+  for (const row of document.querySelectorAll("main .en-row")) {
+    if (row.tagName === "BUTTON") row.addEventListener("click", () => EnamelUI.toast.show(row.firstChild.textContent.trim() + " chosen"));
+  }
+  document.getElementById("save").addEventListener("click", () => EnamelUI.toast.show("List saved"));
+  const picker = document.getElementById("sort-picker");
+  document.getElementById("sort").addEventListener("click", (event) => EnamelUI.picker.open(picker, event.currentTarget));
+  picker.addEventListener("en-select", (event) => {
+    for (const row of picker.querySelectorAll(".en-picker__row")) row.removeAttribute("aria-current");
+    event.detail.row.setAttribute("aria-current", "true");
+    EnamelUI.toast.show("Sorted " + event.detail.row.firstElementChild.textContent.toLowerCase());
+  });
+</script>
+</body>
+</html>
