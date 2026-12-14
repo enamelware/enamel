@@ -1073,7 +1073,8 @@ input, textarea, [contenteditable]:not([contenteditable="false"]), [data-en-sele
    a message in a row first (a red disc with a dark mark), so it is never told
    by colour alone; its text is never red. The neutral message, for something
    in progress, has no mark. Keep it on the page, empty, so screen readers hear
-   it politely when text is put in; while empty it takes no space. */
+   it politely when text is put in; while empty it takes no space. The mark's
+   box is one line tall, so its drawing sits in the middle of the first line. */
 .en-message {
   box-sizing: border-box;
   display: flex;
@@ -1087,10 +1088,12 @@ input, textarea, [contenteditable]:not([contenteditable="false"]), [data-en-sele
   box-shadow: var(--en-satin-edge), var(--en-c-satin-shadow);
   color: var(--en-text-strong);
   font-size: var(--en-text-body);
+  line-height: var(--en-line-height);
   overflow-wrap: anywhere;
 }
 .en-message:empty { display: none; }
 .en-message--error .en-icon {
+  height: calc(var(--en-line-height) * 1em);
   color: var(--en-danger);
   stroke: var(--en-focus-fill-ink);
 }
