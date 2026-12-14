@@ -8,6 +8,14 @@ Kettle is the family of apps Enamel was built for; Kettle Video is the first of 
 
 **The style guide pages share one frame, in `tools/page_frame.py`.** The Components, Motion, Resize and App artwork pages are wrapped by one function there, with the text-escaping helper and the 16 pixels per rem the builders shared, so a change to the frame is made once. Chosen over keeping it in `tools/components_page.py`, because the frame is not part of the Components page. The token reference keeps its own frame, since its styling differs and it loads no component script. A change to the new file checks every page it builds in the quick check.
 
+## 2026-12-12, release files (#59)
+
+**The files keep the repo's names on every release:** `enamel.css`, `enamel-components.css`, `enamel-components.js`, and `enamel-tokens.json` for the tokens as JSON. Chosen over names with the version in them, so the same link works for any release and a project's copy keeps the name its pages already use; the version is in each file's header and in the JSON.
+
+**The JSON keeps each token's value exactly as the tokens file writes it,** references such as `var(--en-grey-1)` included, with a `format` number for the layout itself. Chosen so the JSON can never disagree with the CSS, and a tool that reads it can tell when the layout changes.
+
+**Publishing is written down as the step right after the tag, run by hand on `main`, until the workflow settings name it.** The settings' after-release command is the place for it, but those settings are changed outside an issue's build.
+
 ## 2026-12-11, the baseline look in the style guide (#54)
 
 **The menu's Look switch chooses Enamel or Baseline, and the lighter fallback's switch is labelled Lighter fallback.** Both were about to be called Look. The word now means one thing, and `data-en-lighter` keeps its name.
