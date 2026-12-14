@@ -217,7 +217,8 @@ class Page(unittest.TestCase):
         for page in cg.PAGES:
             with self.subTest(page=page):
                 self.assertIn('href="getting-started.html"', read(f"docs/{page}"))
-        self.assertEqual(sg.MENU_PAGES[1][:2], ("getting-started.html", "Getting started"))
+        # Third, after the Overview and How to read this guide (#56).
+        self.assertEqual(sg.MENU_PAGES[2][:2], ("getting-started.html", "Getting started"))
 
     def test_it_is_made_from_the_guide(self):
         self.assertIn("from docs/getting-started.md. Do not edit by hand.", self.page)
