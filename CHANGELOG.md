@@ -19,7 +19,7 @@ Added (visual):
 - `.en-message--error`: the same, with the error mark of a message in a row before the text, in the middle of the first line, so the error is never shown by colour alone. Its text is never red.
 
 Changed:
-- The getting-started guide and the example page load 0.17.0, the newest release, from jsDelivr.
+- The getting-started guide and the example page load 0.18.0, the newest release, from jsDelivr.
 
 ## 0.18.0, 2026-12-12 (docs)
 
