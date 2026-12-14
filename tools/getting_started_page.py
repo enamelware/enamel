@@ -96,10 +96,11 @@ IMAGE = re.compile(r"!\[([^\]]*)\]\(([^)\s]+)\)")
 
 
 def figures(text):
-    """A paragraph made only of images, as captioned figures side by side."""
+    """A paragraph made only of images, as captioned figures one above the other,
+    each as wide as the text column allows (site.css, .site-arts--stacked)."""
     figs = [f'<figure class="site-art"><div class="site-art__frame"><img src="{e(src)}" alt="{e(alt)}" '
             f'loading="lazy"></div><figcaption>{e(alt)}</figcaption></figure>' for alt, src in IMAGE.findall(text)]
-    return '<div class="site-arts">\n' + "\n".join(figs) + "\n</div>"
+    return '<div class="site-arts site-arts--stacked">\n' + "\n".join(figs) + "\n</div>"
 
 
 def blocks(lines):

@@ -974,7 +974,9 @@ BUILDERS = {"tools/build_styleguide.py": ["index.html"], "tools/components_page.
             "tools/motion_page.py": ["motion.html"], "tools/resize_page.py": ["resize.html"],
             "tools/artwork_page.py": ["artwork.html"], "tools/build_artwork.py": ["artwork.html"],
             "tools/getting_started_page.py": ["getting-started.html"], "docs/getting-started.md": ["getting-started.html"],
-            "tools/glossary_page.py": ["how-to-read.html"], "docs/glossary.json": ["how-to-read.html"]}
+            "tools/glossary_page.py": ["how-to-read.html"], "docs/glossary.json": ["how-to-read.html"],
+            # the frame and helpers shared by the page builders above
+            "tools/page_frame.py": ["index.html", "components.html", "motion.html", "resize.html", "artwork.html"]}
 
 
 def changed_files():
@@ -993,7 +995,7 @@ def touched_pages(files):
             frames = frames or f == "docs/resize.html"
         elif f in BUILDERS:
             pages.update(BUILDERS[f])
-            frames = frames or f == "tools/resize_page.py"
+            frames = frames or f in ("tools/resize_page.py", "tools/page_frame.py")
         elif f.startswith(("tokens/", "components/")) or f in ("docs/site.css", "docs/site.js"):
             # every component and both behaviours are on these two pages
             pages.update(["components.html", "motion.html"])
