@@ -8,6 +8,14 @@ Kettle is the family of apps Enamel was built for; Kettle Video is the first of 
 
 **The style guide pages share one frame, in `tools/page_frame.py`.** The Components, Motion, Resize and App artwork pages are wrapped by one function there, with the text-escaping helper and the 16 pixels per rem the builders shared, so a change to the frame is made once. Chosen over keeping it in `tools/components_page.py`, because the frame is not part of the Components page. The token reference keeps its own frame, since its styling differs and it loads no component script. A change to the new file checks every page it builds in the quick check.
 
+## 2026-12-12, glossary links (#57)
+
+**Which words count as a use of a term is listed in the glossary file, entry by entry,** and the everyday words are narrowed so a link always leads to the meaning the word has where it stands: "Row" counts as "rows", "list row" and "list rows" (a single "row" is often a table row or a line of things), "Gap" as "gap" only ("gaps" also means problems), "Rim" as "rims" only (the App artwork page's "coral rim" is the artwork's plate), "Lift and press" only as the whole phrase (rows also "lift", which that entry doesn't describe), and the change log labels only as "marked visual" and the like. At one place in the text the longest wording wins, so "destructive row" is never a use of "Row".
+
+**The links are added when the pages are built, not written into each page's text,** so a page that changes keeps its links right: `tools/glossary_links.py` reads the page the build made and links the first use of each term in its ordinary text. The hand-written Overview page had the same links added by hand, and the check holds it to the same rule.
+
+**On the glossary page, the links between entries stay wherever an entry leans on another term,** with the same dotted underline; only the other pages are held to one link per term, which keeps the number of stops for a keyboard or a controller down.
+
 ## 2026-12-12, how to read this guide (#56)
 
 **The glossary is one JSON file, `docs/glossary.json`, and its examples never type in a value.** A placeholder reads each value from the tokens, the version or the change log when the page and DESIGN.md are built, so an example can't go out of date; the check fails on a number with a unit, a hex colour or a version number typed into an example.

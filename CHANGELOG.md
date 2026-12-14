@@ -4,7 +4,7 @@ Each version of Enamel, newest first. Apps copy a version and re-sync after a ne
 
 ## 0.18.0, 2026-12-12 (docs)
 
-How to read this guide (#56): a new style guide page that explains how the guide's pages work and what every term, value format and label on them means. Nothing apps use looks, moves or works differently.
+How to read this guide (#56): a new style guide page that explains how the guide's pages work and what every term, value format and label on them means. Glossary links (#57): on every page of the guide, the first use of each of those terms links to its meaning. Nothing apps use looks, moves or works differently.
 
 **Renamed or removed: none.** No token, component class, state attribute, component variable, or script function or event was renamed, removed or added.
 
@@ -14,6 +14,7 @@ Added:
 - The style guide's "How to read this guide" page, second in the menu: how the token tables, the component sections, the motion demos and the menu's switches work, then a glossary of every term, value format and label the guide uses, in five groups, each with its meaning, an example read from the tokens and where it appears in the guide.
 - One data file, `docs/glossary.json`, holds the glossary. The build scripts make both the page and a new Glossary section at the end of DESIGN.md from it, so the two always agree.
 - A new change log label, "docs": a version that changes only the explanations, the style guide and the documents.
+- Glossary links: the first time a glossary term appears in the ordinary text of a style guide page, it links to its entry, with a quiet dotted underline that is never the accent colour. Headings, the menu, code, the HTML to copy and working examples are left alone. Each page's intro also says "New to these terms? See How to read this guide." The glossary file says which wordings count for each term, so an everyday use of a word such as "gap" isn't linked, and `tools/check_guide.py` fails if a page uses a term without linking its first use.
 
 ## 0.17.0, 2026-12-12 (feature)
 
