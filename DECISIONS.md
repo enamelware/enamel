@@ -4,6 +4,10 @@ A dated log of design decisions for the Enamel design system. Newest first.
 
 Kettle is the family of apps Enamel was built for; Kettle Video is the first of them and the first app built on Enamel.
 
+## 2026-12-13, one page frame for the style guide pages (#64)
+
+**The style guide pages share one frame, in `tools/page_frame.py`.** The Components, Motion, Resize and App artwork pages are wrapped by one function there, with the text-escaping helper and the 16 pixels per rem the builders shared, so a change to the frame is made once. Chosen over keeping it in `tools/components_page.py`, because the frame is not part of the Components page. The token reference keeps its own frame, since its styling differs and it loads no component script. A change to the new file checks every page it builds in the quick check.
+
 ## 2026-12-12, getting started (#60)
 
 **The README's section is called "Use Enamel in a project".** The issue's name for it spoke to the reader in the second person, which Enamel's public text never does, so the heading says the same thing in the project voice.
