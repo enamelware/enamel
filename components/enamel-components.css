@@ -1093,7 +1093,7 @@ input, textarea, [contenteditable]:not([contenteditable="false"]), [data-en-sele
 }
 .en-message:empty { display: none; }
 .en-message--error .en-icon {
-  height: calc(var(--en-line-height) * 1em);
+  height: calc(var(--en-line-height) * var(--en-text-body));
   color: var(--en-danger);
   stroke: var(--en-focus-fill-ink);
 }

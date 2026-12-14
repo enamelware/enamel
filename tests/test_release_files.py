@@ -249,7 +249,8 @@ class PublicText(unittest.TestCase):
             self.assertEqual(release_check.text_problems(name, text), [], name)
 
     def test_the_changelog_entry_names_this_issue(self):
-        self.assertIn("#59", rf.changelog_entry(rf.version())["notes"])
+        # 0.17.0 is the release that brought the release files; later versions have entries of their own.
+        self.assertIn("#59", rf.changelog_entry("0.17.0")["notes"])
 
 
 if __name__ == "__main__":

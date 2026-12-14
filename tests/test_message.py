@@ -7,8 +7,9 @@ Reads the files directly:
     tokens and component variables, with no fixed size;
   - strong text on the raised surface, with the corners of a row;
   - no accent, no state of any kind (hover, focus, data-focused) and no motion;
-  - the error's mark is the message in a row's (red disc, dark mark), and its
-    text is never red; the neutral message has no mark;
+  - the error's mark is the message in a row's (red disc, dark mark), in a box
+    one line of the message tall, and its text is never red; the neutral
+    message has no mark;
   - while empty it takes no space, and its markup is a polite live region that
     takes no focus;
   - the guide check knows every new state and colour pair, and the Resize page
@@ -104,6 +105,11 @@ class Stylesheet(unittest.TestCase):
                     self.assertEqual(sel, ".en-message--error .en-icon", "red outside the error mark")
         mark = decls(dict(rules(".en-message--error"))[".en-message--error .en-icon"])
         in_a_row = decls(dict(rules(".en-row__message"))[".en-row__message .en-icon"])
+        # Issue #67, after testing: its box is one line of the message tall, so the
+        # drawing sits in the middle of the first line; its colours are a row's.
+        message = decls(dict(rules(".en-message"))[".en-message"])
+        self.assertEqual(message["line-height"], "var(--en-line-height)")
+        self.assertEqual(mark.pop("height"), f"calc(var(--en-line-height) * {message['font-size']})")
         self.assertEqual(mark, in_a_row)
         self.assertEqual(mark["color"], "var(--en-danger)")
         self.assertNotIn("color", decls(dict(rules(".en-message--error")).get(".en-message--error", "")))

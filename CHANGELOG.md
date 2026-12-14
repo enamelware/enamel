@@ -16,7 +16,10 @@ The message (#67): a part for a message that stands on its own, outside any row,
 
 Added (visual):
 - `.en-message`: strong text on the raised surface, with the corners of a row. It never takes focus, never blocks anything and uses no accent; while empty it takes no space.
-- `.en-message--error`: the same, with the error mark of a message in a row before the text, so the error is never shown by colour alone. Its text is never red.
+- `.en-message--error`: the same, with the error mark of a message in a row before the text, in the middle of the first line, so the error is never shown by colour alone. Its text is never red.
+
+Changed:
+- The getting-started guide and the example page load 0.17.0, the newest release, from jsDelivr.
 
 ## 0.17.0, 2026-12-12 (feature)
 
