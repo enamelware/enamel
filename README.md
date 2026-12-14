@@ -18,7 +18,7 @@ All tokens live in [`tokens/enamel.css`](tokens/enamel.css), in one `:root` bloc
 ## Using it in an app
 
 1. Copy `tokens/enamel.css` and `DESIGN.md` into the app.
-2. Note the copied version (from [`VERSION`](VERSION), currently 0.16.0) next to them, for example in a comment at the top of the copied CSS or in the app's README.
+2. Note the copied version (from [`VERSION`](VERSION), currently 0.17.0) next to them, for example in a comment at the top of the copied CSS or in the app's README.
 3. Link `enamel.css` before the app's own styles. Use only the Group C tokens, and follow the rules in `DESIGN.md`.
 4. To use the components, also copy [`components/enamel-components.css`](components/enamel-components.css) and link it after `enamel.css`.
 5. For the picker dialog and the toast, also copy [`components/enamel-components.js`](components/enamel-components.js) and load it after the stylesheets. Apps with their own key handling should read the "Behaviour script" part of `DESIGN.md`.
@@ -84,6 +84,7 @@ Each page's menu is written with that page already marked, so it works without s
   - `build_design_md.py` regenerates the token tables in `DESIGN.md`.
   - `build_styleguide.py` regenerates `docs/index.html`, `docs/components.html` (whose examples live in `components_page.py`), `docs/motion.html` (from `motion_page.py`), `docs/resize.html` (from `resize_page.py`) and `docs/artwork.html` (from `artwork_page.py`, with the example images it renders with `build_artwork.py`), writes the left menu into `docs/overview.html` between its menu markers, and writes the version from `VERSION` into the header comments of the two stylesheets.
   - `check_guide.py` checks the style guide and components: pages, menu, colours, sizes, contrast and motion, and that nothing in the tokens, components, style guide, `DESIGN.md` or this README names a device, an aspect ratio or a screen size. With `browser_check.py` it also loads every page in the device's Firefox, in full and in reduced motion.
+  - `check_accent.py` says in plain words whether any accent and its ink pass the accent check, for example `python3 tools/check_accent.py EE8A72 0E141B`.
   - `release_check.py`, run by `check_guide.py`, fails if anything that would be published holds Steam's own names or anything personal (personal paths, email addresses, Steam IDs, secrets); it allows a GitHub noreply address. Its public-text check also fails on what the "Public writing" rule in `CLAUDE.md` rules out and a pattern can find: home folder paths, "owner" wording, the old account name, the commit form of that noreply address (the one git records as a commit's author), claude.ai links, and links to private repos or the private planning board.
   - `serve.py` serves the repo locally and opens the style guide (used by the launcher).
   - `penpot_export.py` makes a `.penpot` copy of the "Enamel - Design System" file through Penpot's API, and `--check` says whether that copy is there for this version and newer than the file's last change. It needs a Penpot access token in the environment, which is never kept in the repo; the export is attached to the GitHub release by hand.
