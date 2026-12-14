@@ -17,7 +17,9 @@ by writing files into a temporary folder, and check that:
     gives a plain message and the server stays on main;
   - only issue branches can be picked, and only pages from this server can
     switch (a form posted from another site, or another address name, is refused);
-  - the server answers only on 127.0.0.1.
+  - the server answers only on 127.0.0.1;
+  - issue #67: every answer tells the browser not to keep it, on main and on a
+    branch, so a stylesheet from main never styles a branch's page.
 
     scripts/test.sh unit tests.test_try_branch
 """
@@ -255,6 +257,39 @@ class TryBranchTest(unittest.TestCase):
     def test_hidden_files_still_refused(self):
         self.request("POST", serve.TRY, {"branch": "issue-12"})
         self.assertEqual(self.request("GET", "/.git/config")[0], 404)
+
+    def cache_control(self, method, path, form=None):
+        conn = http.client.HTTPConnection("127.0.0.1", self.server.server_port, timeout=10)
+        headers = {"Host": self.host}
+        if method == "POST":
+            headers["Content-Type"] = "application/x-www-form-urlencoded"
+        conn.request(method, path, body=urllib.parse.urlencode(form or {}) if method == "POST" else None,
+                     headers=headers)
+        resp = conn.getresponse()
+        resp.read()
+        conn.close()
+        return resp.getheader("Cache-Control")
+
+    def test_the_browser_keeps_no_file_on_main_or_a_branch(self):
+        """Issue #67: the same address serves main and then a branch, so a stylesheet the
+        browser kept from main would style the branch's page. Every answer is no-store."""
+        def files(folder):
+            for name in ("site.css", "site.js"):
+                with open(os.path.join(folder, "docs", name), "w", encoding="utf-8") as f:
+                    f.write("/* a file to keep or not */")
+
+        files(self.repo)
+        self.before = snapshot(self.repo)
+        paths = ["/docs/overview.html", "/docs/site.css", "/docs/site.js", "/docs/", "/docs/missing.css", serve.TRY]
+        for showing in ("main", "issue-12", "back to main"):
+            if showing == "issue-12":
+                self.assertEqual(self.cache_control("POST", serve.TRY, {"branch": "issue-12"}), "no-store")
+                files(os.path.join(self.tmp, "enamel-try-branch"))
+            if showing == "back to main":
+                self.assertEqual(self.cache_control("POST", serve.MAIN), "no-store")
+            for path in paths:
+                with self.subTest(showing=showing, path=path):
+                    self.assertEqual(self.cache_control("GET", path), "no-store")
 
 
 class PlainHandlerTest(unittest.TestCase):
