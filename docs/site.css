@@ -274,6 +274,12 @@ body { padding-left: var(--site-menu-width); }
 .site-art--logo .site-art__frame, .site-art--icon .site-art__frame { background: var(--en-surface-raised); }
 .site-art--icon .site-art__frame { max-width: var(--site-state-width); }
 .site-art__frame img { display: block; width: 100%; height: auto; }
+/* Getting started page: the screenshots of the two looks, one above the other,
+   each across the text column but never drawn larger than the image itself,
+   so the focus fill, corners and surfaces that tell the looks apart can be seen. */
+.site-arts--stacked { grid-template-columns: minmax(0, 1fr); }
+.site-arts--stacked .site-art__frame { align-self: start; max-width: 100%; }
+.site-arts--stacked .site-art__frame img { width: auto; max-width: 100%; }
 .site-safe {
   position: absolute;
   box-sizing: border-box;

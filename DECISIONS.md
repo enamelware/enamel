@@ -12,6 +12,32 @@ Kettle is the family of apps Enamel was built for; Kettle Video is the first of 
 
 **It is version 0.19.0.** Versions 0.17.0 and 0.18.0 belong to two series of issues that wait to be merged, so this one, built on main beside them, takes the next free number.
 
+## 2026-12-13, one page frame for the style guide pages (#64)
+
+**The style guide pages share one frame, in `tools/page_frame.py`.** The Components, Motion, Resize and App artwork pages are wrapped by one function there, with the text-escaping helper and the 16 pixels per rem the builders shared, so a change to the frame is made once. Chosen over keeping it in `tools/components_page.py`, because the frame is not part of the Components page. The token reference keeps its own frame, since its styling differs and it loads no component script. A change to the new file checks every page it builds in the quick check.
+
+## 2026-12-12, getting started (#60)
+
+**The README's section is called "Use Enamel in a project".** The issue's name for it spoke to the reader in the second person, which Enamel's public text never does, so the heading says the same thing in the project voice.
+
+**The CDN lines load a release by the full id of the commit its tag points at,** with the version named beside them, rather than by the shorter version address (`@v0.16.0`). While this was built, jsDelivr answered every version address for Enamel with "Failed to fetch version info", tags and `@latest` alike, though GitHub served the tags and jsDelivr's own data service listed the versions; the same files at the tag's commit loaded at once. jsDelivr's maintainers recommend a full commit id as the address that skips that step, and it never changes. A test checks that the commit is the one the named version's tag points at. If jsDelivr serves version addresses for Enamel later, the guide can move to them.
+
+**The guide and the example load the newest version released before the one being built.** jsDelivr serves a release's files only once its tag exists, so they can't load the version in progress. A test fails as soon as `VERSION` moves past a release they don't load yet, so the first issue after a release moves them, as the release steps in `docs/release-files.md` say.
+
+**The guide is written once, in Markdown, and the style guide page is made from it.** Links in the guide are written relative to `docs/`, so they work on GitHub; on the page, a link to a Markdown file or the licence opens it on GitHub, where it is shown as a document, instead of the raw text the published site would show.
+
+**The screenshots are taken from the example page with the repo's own files,** by `tools/getting_started_shots.py`, run by hand when the look changes, and never by the build: two runs of a browser screenshot are not always byte for byte the same, and the build must change nothing on a second run.
+
+**On the Getting started page, the two screenshots stand one above the other** (added 2026-12-14), each across the text column and never drawn larger than the image itself. Side by side, in the App artwork page's grid, each was drawn at well under half its size, too small to see the focus fill, the underside and the corners that tell the two looks apart; one above the other, each is drawn at about nine tenths of its size at a common screen width.
+
+## 2026-12-12, release files (#59)
+
+**The files keep the repo's names on every release:** `enamel.css`, `enamel-components.css`, `enamel-components.js`, and `enamel-tokens.json` for the tokens as JSON. Chosen over names with the version in them, so the same link works for any release and a project's copy keeps the name its pages already use; the version is in each file's header and in the JSON.
+
+**The JSON keeps each token's value exactly as the tokens file writes it,** references such as `var(--en-grey-1)` included, with a `format` number for the layout itself. Chosen so the JSON can never disagree with the CSS, and a tool that reads it can tell when the layout changes.
+
+**Publishing is written down as the step right after the tag, run by hand on `main`, until the workflow settings name it.** The settings' after-release command is the place for it, but those settings are changed outside an issue's build.
+
 ## 2026-12-11, the baseline look in the style guide (#54)
 
 **The menu's Look switch chooses Enamel or Baseline, and the lighter fallback's switch is labelled Lighter fallback.** Both were about to be called Look. The word now means one thing, and `data-en-lighter` keeps its name.

@@ -111,8 +111,10 @@ class Wording(unittest.TestCase):
 # title (before " · " or ",") is one of these, when it is one of the
 # interface labels, or when it is a folder path made of the folder names.
 INVENTED_TITLES = {"Copper Tide Rising", "Driftwood", "Orchard Weather", "Lighthouse Keepers of the Long Winter",
-                   "Lantern Street", "Quiet Harbour", "The Glasshouse Year", "North of the Orchard", "Ember"}
-UI_LABELS = {"Keep screen awake", "Keep screen awake while a video is paused", "Library", "Videos", "Hide the pointer"}
+                   "Lantern Street", "Quiet Harbour", "The Glasshouse Year", "North of the Orchard", "Ember",
+                   "Runner beans", "Sweet peas"}   # the last two: the getting-started example's seed library (#60)
+UI_LABELS = {"Keep screen awake", "Keep screen awake while a video is paused", "Library", "Videos", "Hide the pointer",
+             "Sowing reminders"}
 FOLDER_NAMES = {"SD card", "Internal storage", "Videos", "Films", "Films from the family", "Series", "Old"}
 LABEL = re.compile(r'class="en-(?:row|tile__title)"[^>]*>([^<]*)<')
 
