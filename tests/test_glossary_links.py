@@ -12,7 +12,9 @@ link, the glossary's own entry titles), that an everyday word the glossary's
 wordings leave out is left alone, that the links are plain links with a quiet
 dotted underline that is never the accent colour and never sit on an accent
 background (where the accent focus ring would vanish), and that the Overview page
-changed only by its links and its intro line.
+changed only by its links and its intro line. Issue #76 adds TheGlossaryPage:
+on the glossary page no entry links to itself, and its intro and "Reading the
+guide" link each term once.
 tests/glossary_links_check.py checks the links in Firefox.
 
     scripts/test.sh unit tests.test_glossary_links
@@ -165,6 +167,85 @@ class WhereLinksGo(unittest.TestCase):
         text = read(f"docs/{gp.PAGE}")
         self.assertNotRegex(text, r"<dt>[^<]*<a ")
         self.assertNotIn('href="how-to-read.html#term-', text)
+
+
+def glossary_page(reading, entries=""):
+    """A small glossary page: its intro, a "Reading the guide" section, then its entries."""
+    return page(f'<section id="reading"><h2>Reading the guide</h2>{reading}</section>'
+                f'<h2 id="glossary">Glossary</h2><dl class="site-glossary">{entries}</dl>', intro=False)
+
+
+def entry(term, meaning):
+    return f'<div class="site-entry" id="{gp.anchor(term)}"><dt>{term}</dt><dd>{meaning}</dd></div>'
+
+
+class TheGlossaryPage(unittest.TestCase):
+    """Issue #76, from the series review of #56 and #57: on the glossary page no
+    entry links to itself, and its intro and "Reading the guide" link each term
+    once; links between different entries stay."""
+
+    def assertFound(self, found, words):
+        self.assertTrue(any(words in p for p in found), f"{words!r} not in {found}")
+
+    def links(self, text):
+        return re.findall(r'<a class="site-term" href="([^"]*)">([^<]*)</a>', text)
+
+    def test_the_built_page_has_no_self_link_and_one_link_per_term_outside_its_entries(self):
+        text = read(f"docs/{gp.PAGE}")
+        for anchor, inside in re.findall(r'<div class="site-entry" id="([^"]+)">(.*?)</div>', text):
+            with self.subTest(entry=anchor):
+                self.assertNotIn(f'href="#{anchor}"', inside)
+        outside = re.sub(r'<div class="site-entry".*?</div>', "", text.split("<main", 1)[1], flags=re.S)
+        hrefs = [href for href, _ in self.links(outside)]
+        self.assertEqual(sorted(set(h for h in hrefs if hrefs.count(h) > 1)), [])
+        # The words the review found still read the same, without their extra links.
+        for words in ("Every size is a multiple of 4:", "A version marked breaking renames", "<dd>Milliseconds and seconds",
+                      "starts with --en-, so", "only one element has the focus at a time", "(the lighter fallback)"):
+            with self.subTest(words=words):
+                self.assertIn(words, text)
+
+    def test_a_self_link_fails(self):
+        body = glossary_page("", entry("Token", f'A named value. See {link("Token", "token", gp.PAGE)}.'))
+        self.assertFound(gl.problems(body, gp.PAGE, DATA), "links 'token' inside its own entry, 'Token'")
+        fine = glossary_page(f"<p>Each {link('Token', 'token', gp.PAGE)}.</p>",
+                             entry("Token", "A named value.") + entry("Semantic token",
+                                                                      f'A {link("Token", "token", gp.PAGE)} for a job.'))
+        self.assertEqual(gl.problems(fine, gp.PAGE, DATA), [])
+
+    def test_a_term_linked_twice_in_the_intro_or_reading_the_guide_fails(self):
+        twice = glossary_page(f"<p>{link('Token', 'tokens', gp.PAGE)} and {link('Token', 'token', gp.PAGE)}.</p>")
+        self.assertFound(gl.problems(twice, gp.PAGE, DATA),
+                         "links 'Token' 2 times in its intro and \"Reading the guide\"")
+        in_intro = page(f'<p>Read the {link("Token", "tokens", gp.PAGE)}.</p><section id="reading"><h2>Reading the guide'
+                        f'</h2><p>Each {link("Token", "token", gp.PAGE)}.</p></section>', intro=False)
+        self.assertFound(gl.problems(in_intro, gp.PAGE, DATA), "links 'Token' 2 times")
+        # Links between entries are not counted.
+        between = glossary_page(f"<p>Each {link('Token', 'token', gp.PAGE)}.</p>",
+                                entry("Semantic token", f'A {link("Token", "token", gp.PAGE)}.')
+                                + entry("Ink", f'Not a {link("Token", "token", gp.PAGE)} name.'))
+        self.assertEqual(gl.problems(between, gp.PAGE, DATA), [])
+
+    def test_the_linker_never_links_a_term_inside_its_own_entry(self):
+        body = glossary_page("", entry("Token", "A named value: a token.") + entry("Semantic token", "A token for a job."))
+        out = gl.link_page(body, gp.PAGE, DATA)
+        self.assertEqual(self.links(out), [("#term-token", "token")])
+        self.assertIn("A named value: a token.", out)
+        self.assertIn(f'A {link("Token", "token", gp.PAGE)} for a job.', out)
+        self.assertEqual(gl.problems(out, gp.PAGE, DATA), [])
+
+    def test_the_linker_keeps_only_the_first_link_outside_the_entries(self):
+        hand = link("Token", "tokens", gp.PAGE)
+        body = glossary_page(f"<p>The tokens.</p><p>Each of the {hand} again, and {hand}.</p>",
+                             entry("Semantic token", f'A {link("Token", "token", gp.PAGE)}.'))
+        out = gl.link_page(body, gp.PAGE, DATA)
+        self.assertIn(f"<p>The {link('Token', 'tokens', gp.PAGE)}.</p><p>Each of the tokens again, and tokens.</p>", out)
+        # The link between entries stays.
+        self.assertIn(f'A {link("Token", "token", gp.PAGE)}.', out)
+        self.assertEqual(gl.problems(out, gp.PAGE, DATA), [])
+        self.assertEqual(gl.link_page(out, gp.PAGE, DATA), out)
+        # On other pages, hand-written links are left as they are; the check reports any repeat there.
+        other = page(f"<p>{link('Token', 'tokens')} and {link('Token', 'tokens')}.</p>")
+        self.assertEqual(gl.link_page(other, "index.html", DATA), other)
 
 
 class TheWordings(unittest.TestCase):
