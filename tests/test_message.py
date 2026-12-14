@@ -16,7 +16,7 @@ Reads the files directly:
     has it in a frame;
   - DESIGN.md describes it; the 0.19.0 changelog entry is marked visual, renames
     nothing and lists both classes; MIGRATION.md leaves them out;
-  - against the v0.16.0 tag (local git history only) no token, component
+  - against the v0.17.0 tag (local git history only) no token, component
     variable, state attribute or animation is added, nothing is renamed or
     removed, the script is unchanged, and the only new classes are these two.
 
@@ -219,25 +219,27 @@ def without_stamp(text):
 
 @unittest.skipUnless(HAVE_GIT, "not a git clone")
 class NothingRenamed(unittest.TestCase):
-    """Compares this branch with the release it was built on, so it only means
-    something while VERSION is 0.19.0 and the newest tag is v0.16.0; a later
+    """Compares this branch with the release it is built on, so it only means
+    something while VERSION is 0.19.0 and the newest tag is v0.17.0; a later
     release may add names of its own."""
+
+    BASE = "v0.17.0"
 
     def setUp(self):
         if read("VERSION").strip() != "0.19.0":
             self.skipTest("about the 0.19.0 release only")
-        self.old_css = at_tag("v0.16.0", "components/enamel-components.css")
+        self.old_css = at_tag(self.BASE, "components/enamel-components.css")
         if self.old_css is None:
-            self.skipTest("the v0.16.0 tag can't be read here")
-        if at_tag("v0.17.0", "VERSION") is not None:
-            self.skipTest("0.17.0 is released, so its own names are new since v0.16.0 too")
+            self.skipTest(f"the {self.BASE} tag can't be read here")
+        if at_tag("v0.18.0", "VERSION") is not None:
+            self.skipTest(f"0.18.0 is released, so its own names are new since {self.BASE} too")
 
     def test_no_token_changes(self):
-        self.assertEqual(without_stamp(read("tokens", "enamel.css")), without_stamp(at_tag("v0.16.0", "tokens/enamel.css")))
+        self.assertEqual(without_stamp(read("tokens", "enamel.css")), without_stamp(at_tag(self.BASE, "tokens/enamel.css")))
 
     def test_the_script_does_not_change(self):
         self.assertEqual(without_stamp(read("components", "enamel-components.js")),
-                         without_stamp(at_tag("v0.16.0", "components/enamel-components.js")))
+                         without_stamp(at_tag(self.BASE, "components/enamel-components.js")))
 
     def names(self, pattern, css):
         return set(re.findall(pattern, re.sub(r"/\*.*?\*/", "", css, flags=re.S)))
