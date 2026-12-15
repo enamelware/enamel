@@ -4,6 +4,12 @@ A dated log of design decisions for the Enamel design system. Newest first.
 
 Kettle is the family of apps Enamel was built for; Kettle Video is the first of them and the first app built on Enamel.
 
+## 2026-12-13, tokens for font weights and a tight line height (0.20.0, #68)
+
+**The four tokens are in Group C, labelled Enamel.** They sit with the font, type sizes and caps tracking, which apps already use. They are labelled Enamel, not Steam baseline, because these weights and this line height were never measured from Gaming Mode; `--en-line-height` stays the baseline one in Group A.
+
+**Version 0.20.0.** 0.17.0, 0.18.0 and 0.19.0 belong to work that waits to be merged, so this change takes the next free number. Chosen again on 2026-12-15, once 0.19.0 was released: 0.20.0 is the next version after it, so it stands.
+
 ## 2026-12-13, the message (0.19.0, #67)
 
 **The error message is marked with the error mark of a message in a row, not a red bar at its start.** The mark already tells an error apart without its colour, apps know it from the message in a row, and it needs no new size. A bar is a line, so it would need a px size, and Enamel has none for it; this way no token is added.

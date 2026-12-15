@@ -4,12 +4,12 @@ Enamel is a design system for web pages that are used with a controller, a keybo
 
 ## Loading Enamel
 
-Enamel is three files, loaded in this order: the tokens stylesheet, the components stylesheet, then the behaviour script. Copy these three lines into the page's `<head>`. They load Enamel 0.18.0 from jsDelivr, a free public content delivery network (CDN) that serves files straight from Enamel's GitHub repo. The long number in each line is the full id of the commit that release's tag, `v0.18.0`, points at: it never changes, and jsDelivr serves it reliably, while it doesn't serve Enamel's shorter version addresses, such as `@v0.18.0`, at the time of writing.
+Enamel is three files, loaded in this order: the tokens stylesheet, the components stylesheet, then the behaviour script. Copy these three lines into the page's `<head>`. They load Enamel 0.19.0 from jsDelivr, a free public content delivery network (CDN) that serves files straight from Enamel's GitHub repo. The long number in each line is the full id of the commit that release's tag, `v0.19.0`, points at: it never changes, and jsDelivr serves it reliably, while it doesn't serve Enamel's shorter version addresses, such as `@v0.19.0`, at the time of writing.
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/enamelware/enamel@45122e3e9f77aaab867f38191d9f69e5c0bfcf53/tokens/enamel.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/enamelware/enamel@45122e3e9f77aaab867f38191d9f69e5c0bfcf53/components/enamel-components.css">
-<script src="https://cdn.jsdelivr.net/gh/enamelware/enamel@45122e3e9f77aaab867f38191d9f69e5c0bfcf53/components/enamel-components.js" defer></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/enamelware/enamel@891f4c81d6427357f4c6c5e06c25dd4613299d13/tokens/enamel.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/enamelware/enamel@891f4c81d6427357f4c6c5e06c25dd4613299d13/components/enamel-components.css">
+<script src="https://cdn.jsdelivr.net/gh/enamelware/enamel@891f4c81d6427357f4c6c5e06c25dd4613299d13/components/enamel-components.js" defer></script>
 ```
 
 - **The tokens stylesheet** holds every colour, size, corner and timing as CSS custom properties starting with `--en-`.
@@ -35,9 +35,9 @@ A page needs the three files, a background and text from the tokens, and Enamel'
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Seed library</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/enamelware/enamel@45122e3e9f77aaab867f38191d9f69e5c0bfcf53/tokens/enamel.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/enamelware/enamel@45122e3e9f77aaab867f38191d9f69e5c0bfcf53/components/enamel-components.css">
-<script src="https://cdn.jsdelivr.net/gh/enamelware/enamel@45122e3e9f77aaab867f38191d9f69e5c0bfcf53/components/enamel-components.js" defer></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/enamelware/enamel@891f4c81d6427357f4c6c5e06c25dd4613299d13/tokens/enamel.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/enamelware/enamel@891f4c81d6427357f4c6c5e06c25dd4613299d13/components/enamel-components.css">
+<script src="https://cdn.jsdelivr.net/gh/enamelware/enamel@891f4c81d6427357f4c6c5e06c25dd4613299d13/components/enamel-components.js" defer></script>
 <style>
   body { margin: 0; background: var(--en-surface-page); color: var(--en-text);
     font-family: var(--en-font); line-height: var(--en-line-height); }
@@ -102,9 +102,9 @@ Enamel doesn't:
 
 ## Pinning a version
 
-Always load a fixed version, as the lines above do with the commit of `v0.18.0`, never a branch such as `@main`. Enamel's version is still below 1.0, so the name of a token, class, attribute or function may still change in a new version. A pinned page keeps working until it is moved to a new version on purpose.
+Always load a fixed version, as the lines above do with the commit of `v0.19.0`, never a branch such as `@main`. Enamel's version is still below 1.0, so the name of a token, class, attribute or function may still change in a new version. A pinned page keeps working until it is moved to a new version on purpose.
 
-To move to a new version, read its entry in [`CHANGELOG.md`](../CHANGELOG.md) first: it says what changed and what a project must change for any rename or removal. Then put the new release's commit id in all three lines. The release's tag on GitHub links to its commit, and in a copy of the repo `git rev-parse "v0.18.0^{commit}"` prints the full id these lines use, as it does for any tag. A version can only be loaded from the CDN once it is released, and released versions never change.
+To move to a new version, read its entry in [`CHANGELOG.md`](../CHANGELOG.md) first: it says what changed and what a project must change for any rename or removal. Then put the new release's commit id in all three lines. The release's tag on GitHub links to its commit, and in a copy of the repo `git rev-parse "v0.19.0^{commit}"` prints the full id these lines use, as it does for any tag. A version can only be loaded from the CDN once it is released, and released versions never change.
 
 ## Where to get it
 

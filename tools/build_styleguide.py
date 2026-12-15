@@ -97,7 +97,9 @@ SECTIONS = [
         (None, ["--en-text-title", "--en-text-heading", "--en-text-body",
                 "--en-text-small", "--en-text-caps"], "size"),
         (None, ["--en-caps-tracking"], "tracking"),
+        (None, ["--en-weight-regular", "--en-weight-bold", "--en-weight-heavy"], "weight"),
         (None, ["--en-line-height"], "leading"),
+        (None, ["--en-line-height-tight"], "leading-tight"),
     ]),
     ("spacing", "Spacing and sizes", [
         ("Root size", ["--en-root-size"], "root"),
@@ -281,6 +283,11 @@ def sample(kind, name, value=None, groups=None):
     if kind == "leading":
         return (f'<span class="wrap" style="font-size: var(--en-text-small); line-height: {v}">'
                 'Two lines of body text, spaced at the Enamel line height.</span>')
+    if kind == "weight":
+        return f'<span class="size" style="font-weight: {v}">Kettle Video</span>'
+    if kind == "leading-tight":
+        return (f'<span class="en-glyph" style="line-height: {v}">A</span>'
+                f'<span class="en-glyph" style="line-height: {v}; margin-left: var(--en-space-gap)">1</span>')
     if kind == "radius":
         return f'<div class="corner" style="border-radius: {v}"></div>'
     if kind == "shadow":

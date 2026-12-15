@@ -16,9 +16,10 @@ Reads the files directly:
     has it in a frame;
   - DESIGN.md describes it; the 0.19.0 changelog entry is marked visual, renames
     nothing and lists both classes; MIGRATION.md leaves them out;
-  - against the v0.18.0 tag (local git history only) no token, component
-    variable, state attribute or animation is added, nothing is renamed or
-    removed, the script is unchanged, and the only new classes are these two.
+  - between the v0.18.0 and v0.19.0 tags (local git history only) no token,
+    component variable, state attribute or animation is added, nothing is
+    renamed or removed, the script is unchanged, and the only new classes are
+    these two.
 
 How it really shows in the browser (focus, contrast in every accent and look,
 full and reduced motion, frames from the smallest box) is checked by
@@ -219,42 +220,43 @@ def without_stamp(text):
 
 @unittest.skipUnless(HAVE_GIT, "not a git clone")
 class NothingRenamed(unittest.TestCase):
-    """Compares this branch with the release it is built on, v0.18.0, so it
-    only means something while VERSION is 0.19.0; a later release may add
-    names of its own."""
+    """Compares the 0.19.0 release with the one before it, both as tagged
+    (tags never move), so it runs whatever VERSION says now."""
 
     BASE = "v0.18.0"
+    RELEASE = "v0.19.0"
 
     def setUp(self):
-        if read("VERSION").strip() != "0.19.0":
-            self.skipTest("about the 0.19.0 release only")
         self.old_css = at_tag(self.BASE, "components/enamel-components.css")
-        if self.old_css is None:
-            self.skipTest(f"the {self.BASE} tag can't be read here")
+        self.new_css = at_tag(self.RELEASE, "components/enamel-components.css")
+        if self.old_css is None or self.new_css is None:
+            self.skipTest(f"the {self.BASE} or {self.RELEASE} tag can't be read here")
+
+    def both(self, path):
+        return without_stamp(at_tag(self.BASE, path)), without_stamp(at_tag(self.RELEASE, path))
 
     def test_no_token_changes(self):
-        self.assertEqual(without_stamp(read("tokens", "enamel.css")), without_stamp(at_tag(self.BASE, "tokens/enamel.css")))
+        self.assertEqual(*self.both("tokens/enamel.css"))
 
     def test_the_script_does_not_change(self):
-        self.assertEqual(without_stamp(read("components", "enamel-components.js")),
-                         without_stamp(at_tag(self.BASE, "components/enamel-components.js")))
+        self.assertEqual(*self.both("components/enamel-components.js"))
 
     def names(self, pattern, css):
         return set(re.findall(pattern, re.sub(r"/\*.*?\*/", "", css, flags=re.S)))
 
     def test_classes(self):
         pattern = r"\.(en-[A-Za-z0-9_-]+)"
-        old, new = self.names(pattern, self.old_css), self.names(pattern, CSS)
+        old, new = self.names(pattern, self.old_css), self.names(pattern, self.new_css)
         self.assertEqual(old - new, set(), "a component class was renamed or removed")
         self.assertEqual(new - old, set(CLASSES), "the new component classes are not the ones this issue lists")
 
     def test_component_variables(self):
         pattern = r"(--en-c-[a-z0-9-]+)\s*:"
-        self.assertEqual(self.names(pattern, self.old_css), self.names(pattern, CSS))
+        self.assertEqual(self.names(pattern, self.old_css), self.names(pattern, self.new_css))
 
     def test_state_attributes_and_animations(self):
         for pattern in (r"\[([a-z-]+)[\]=]", r"@keyframes\s+([\w-]+)"):
-            self.assertEqual(self.names(pattern, self.old_css), self.names(pattern, CSS), pattern)
+            self.assertEqual(self.names(pattern, self.old_css), self.names(pattern, self.new_css), pattern)
 
 
 if __name__ == "__main__":

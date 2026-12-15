@@ -2,6 +2,29 @@
 
 Each version of Enamel, newest first. Apps copy a version and re-sync after a new one; check the entry before updating. A version is released only once its entry is written and its git tag (for example `v0.6.0`) is pushed; each entry says which apps should adopt it and when. "Visual" means things look or move differently; no existing name changed unless the entry says so.
 
+## 0.20.0, 2026-12-13 (feature)
+
+Tokens for font weights and a tight line height (#68): the weights and the one line height the components wrote as plain numbers are now tokens, so the Penpot file can take them from Enamel too. Nothing looks or moves differently.
+
+**Renamed or removed: none.** Four tokens are new. Nothing was renamed or removed, and no component class, component variable, state attribute, or script function or event was added.
+
+**Who should adopt it, and when:** Kettle Video and any other app, whenever it next re-syncs. Apps need no change.
+
+**What each app must do to pick it up:**
+- Re-sync the three main files.
+- An app that sets a weight of its own may use the new tokens in place of the plain numbers; nothing requires it.
+
+Added:
+- `--en-weight-regular` (400) for regular text, `--en-weight-bold` (700) for bold text, and `--en-weight-heavy` (800) for the button letters in the hint bar and the numbers of numbered steps.
+- `--en-line-height-tight` (1) for those same letters and numbers.
+- The components use these tokens in place of the plain numbers, with the same values.
+
+Changed:
+- The getting-started guide and the example page load 0.19.0, the newest release, from jsDelivr.
+
+Style guide:
+- The Token reference page shows the four tokens in its Type section.
+
 ## 0.19.0, 2026-12-13 (visual)
 
 The message (#67): a part for a message that stands on its own, outside any row, above a list or filling an otherwise empty screen. Kettle Video found the gap on its folder choice screens, where a failed search for folders turns the line above the list into an error. Nothing apps already use looks or moves differently.
