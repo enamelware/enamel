@@ -98,7 +98,7 @@ body { padding-left: var(--site-menu-width); }
   color: var(--en-text-strong);
   font-size: var(--en-text-heading);
 }
-.site-main p:not(.en-note) { margin: 0 0 var(--en-space-gap); color: var(--en-text-soft); }
+.site-main p:not(.en-note, .en-message) { margin: 0 0 var(--en-space-gap); color: var(--en-text-soft); }
 .site-main code { font-family: inherit; color: var(--en-text); }
 .site-main a { color: var(--en-text-strong); }
 .site-note { font-size: var(--en-text-small); }

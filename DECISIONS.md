@@ -4,6 +4,18 @@ A dated log of design decisions for the Enamel design system. Newest first.
 
 Kettle is the family of apps Enamel was built for; Kettle Video is the first of them and the first app built on Enamel.
 
+## 2026-12-13, the message (0.19.0, #67)
+
+**The error message is marked with the error mark of a message in a row, not a red bar at its start.** The mark already tells an error apart without its colour, apps know it from the message in a row, and it needs no new size. A bar is a line, so it would need a px size, and Enamel has none for it; this way no token is added.
+
+**It has no motion.** It stays until the problem is gone, so there is no leaving to show, and a message that fades in above a list would draw the eye away from the focus. It simply appears, in full and reduced motion alike.
+
+**It is version 0.19.0.** Versions 0.17.0 and 0.18.0 belonged to two series of issues that waited to be merged, so this one, built on main beside them, took the next free number. Chosen again on 2026-12-14, once 0.17.0 was released: 0.18.0 still belongs to the "how to read the guide" series, which waits to be merged, and 0.20.0 to #68, which waits for testing, so 0.19.0 stands.
+
+**The error mark's box is one line of the message tall** (added 2026-12-14), with the drawing in its middle, so the mark sits in the middle of the first line whatever the text size. Pinned to the top of a shorter box, it sat a few pixels above it. Chosen over a margin worked out from the line, because the box needs no newer CSS unit.
+
+**The style guide launcher tells the browser not to keep any file it serves** (added 2026-12-14). When the message was first tried, the browser kept main's stylesheets after the launcher switched to the branch, since the same address serves both, so the branch's page showed the error mark as a plain grey circle. The checks never saw it: they open every page in a fresh browser straight from one folder. A check now switches the launcher from main to a branch and back, and the message check photographs the mark.
+
 ## 2026-12-13, one page frame for the style guide pages (#64)
 
 **The style guide pages share one frame, in `tools/page_frame.py`.** The Components, Motion, Resize and App artwork pages are wrapped by one function there, with the text-escaping helper and the 16 pixels per rem the builders shared, so a change to the frame is made once. Chosen over keeping it in `tools/components_page.py`, because the frame is not part of the Components page. The token reference keeps its own frame, since its styling differs and it loads no component script. A change to the new file checks every page it builds in the quick check.

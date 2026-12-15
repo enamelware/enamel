@@ -255,7 +255,8 @@ class DesignMd(unittest.TestCase):
 
 class Version(unittest.TestCase):
     def test_it_is_the_series_next_minor_version_marked_docs(self):
-        self.assertEqual(read("VERSION").strip(), "0.18.0")
+        # 0.18.0 is the series' version; later versions have entries of their own.
+        self.assertGreaterEqual(tuple(map(int, read("VERSION").strip().split("."))), (0, 18, 0))
         entry_ = rf.changelog_entry("0.18.0")
         self.assertEqual(entry_["kind"], "docs")
         self.assertIn("#56", entry_["notes"])

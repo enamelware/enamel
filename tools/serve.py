@@ -20,6 +20,10 @@ changed, so an app that copies Enamel from that folder never sees a branch.
 While a branch is shown, every page carries a strip naming it, added as the
 page is sent and never written to a file. "Back to main" serves the repo
 folder exactly as before. Nothing is fetched until a branch is picked.
+
+Every answer tells the browser not to keep it (Cache-Control: no-store), the
+stylesheets and scripts included. The same address serves main or a branch,
+so a kept stylesheet from main would otherwise style a branch's page.
 """
 import html, http.server, io, os, re, signal, subprocess, sys, threading
 import urllib.parse, webbrowser
@@ -215,6 +219,12 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return None
         return super().send_head()
 
+    def end_headers(self):
+        # Never kept by the browser: after a switch between main and a branch, the
+        # same address must give the files of what is shown now (issue #67).
+        self.send_header("Cache-Control", "no-store")
+        super().end_headers()
+
 
 class TryHandler(Handler):
     """The launcher's handler: main or a tried branch, and the Try a branch page."""
@@ -236,7 +246,6 @@ class TryHandler(Handler):
         self.send_response(code)
         self.send_header("Content-Type", kind)
         self.send_header("Content-Length", str(len(data)))
-        self.send_header("Cache-Control", "no-store")
         self.end_headers()
         return io.BytesIO(data)
 

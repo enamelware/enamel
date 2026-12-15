@@ -2,6 +2,25 @@
 
 Each version of Enamel, newest first. Apps copy a version and re-sync after a new one; check the entry before updating. A version is released only once its entry is written and its git tag (for example `v0.6.0`) is pushed; each entry says which apps should adopt it and when. "Visual" means things look or move differently; no existing name changed unless the entry says so.
 
+## 0.19.0, 2026-12-13 (visual)
+
+The message (#67): a part for a message that stands on its own, outside any row, above a list or filling an otherwise empty screen. Kettle Video found the gap on its folder choice screens, where a failed search for folders turns the line above the list into an error. Nothing apps already use looks or moves differently.
+
+**Renamed or removed: none.** Two component classes are new; no token, component class, component variable, state attribute, or script function or event was renamed or removed, and no token, component variable, state attribute, or script function or event was added.
+
+**Who should adopt it, and when:** Kettle Video, whenever it next re-syncs, then moves its own message style on the folder choice screens to the new part and drops that style. Other apps whenever they need a message of this kind.
+
+**What each app must do to pick it up:**
+- Re-sync the three main files.
+- Write the message as `<p class="en-message en-message--error" role="status" aria-live="polite">`, with the error mark first and then the text, or without `en-message--error` and the mark for a neutral message such as "Rescanning…". Keep it on the page, empty, and put the text in when it should show.
+
+Added (visual):
+- `.en-message`: strong text on the raised surface, with the corners of a row. It never takes focus, never blocks anything and uses no accent; while empty it takes no space.
+- `.en-message--error`: the same, with the error mark of a message in a row before the text, in the middle of the first line, so the error is never shown by colour alone. Its text is never red.
+
+Changed:
+- The getting-started guide and the example page load 0.18.0, the newest release, from jsDelivr.
+
 ## 0.18.0, 2026-12-12 (docs)
 
 How to read this guide (#56): a new style guide page that explains how the guide's pages work and what every term, value format and label on them means. Glossary links (#57): on every page of the guide, the first use of each of those terms links to its meaning. Nothing apps use looks, moves or works differently.
