@@ -1,9 +1,16 @@
 """Build the Enamel style guide: docs/index.html (the token reference, from
 tokens/enamel.css), docs/components.html (from tools/components_page.py),
 docs/motion.html (from tools/motion_page.py), docs/resize.html (from
-tools/resize_page.py) and docs/artwork.html (from tools/artwork_page.py), and
-write the left menu into the hand-written
-docs/overview.html.
+tools/resize_page.py), docs/artwork.html (from tools/artwork_page.py) and
+docs/getting-started.html (from the guide docs/getting-started.md, with
+tools/getting_started_page.py) and docs/how-to-read.html (from the glossary
+docs/glossary.json, with tools/glossary_page.py), and write the left menu
+into the hand-written docs/overview.html.
+
+Every page it writes gets the line "New to these terms? See How to read this
+guide." in its intro (not the glossary page itself), and the first use of
+each glossary term in its ordinary text links to the term's entry (#57, see
+tools/glossary_links.py). The Overview page has both added by hand.
 
 The page links ../tokens/enamel.css and styles itself with --en- tokens only
 (the one exception is layout widths). No network requests, no web fonts.
@@ -30,14 +37,18 @@ components/enamel-components.js.
 
     python3 tools/build_styleguide.py
 """
-import html, os, re, sys
+import os, re, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import enamel_tokens as en
+from page_frame import NORMAL_PX, e
 import components_page
 import motion_page
 import resize_page
 import artwork_page
+import getting_started_page
+import glossary_page
+import glossary_links
 
 DOCS = os.path.join(en.ROOT, "docs")
 OUT = os.path.join(DOCS, "index.html")
@@ -45,6 +56,8 @@ COMPONENTS_OUT = os.path.join(DOCS, "components.html")
 MOTION_OUT = os.path.join(DOCS, "motion.html")
 RESIZE_OUT = os.path.join(DOCS, "resize.html")
 ARTWORK_OUT = os.path.join(DOCS, "artwork.html")
+GETTING_STARTED_OUT = os.path.join(DOCS, "getting-started.html")
+HOW_TO_READ_OUT = os.path.join(DOCS, glossary_page.PAGE)
 OVERVIEW = os.path.join(DOCS, "overview.html")  # hand-written; gets the menu between markers
 COMPONENTS_CSS = os.path.join(en.ROOT, "components", "enamel-components.css")
 COMPONENTS_JS = os.path.join(en.ROOT, "components", "enamel-components.js")
@@ -118,8 +131,6 @@ SECTIONS = [
         (None, ["--en-pulse-min"], "opacity"),
     ]),
 ]
-# The browser's normal font size, at which each rem size is Enamel's baseline.
-NORMAL_PX = 16
 # Duration samples are drawn to scale: the longest motion duration fills the bar.
 LONGEST = "--en-pulse-duration"
 
@@ -129,6 +140,8 @@ LONGEST = "--en-pulse-duration"
 MENU_PAGES = [
     ("overview.html", "Overview", [("colour", "Colour"), ("focus", "Focus"), ("type", "Type"),
                                    ("space", "Space and shape"), ("looks", "Baseline look"), ("rules", "Rules")]),
+    (glossary_page.PAGE, glossary_page.TITLE, glossary_page.MENU_SECTIONS),
+    ("getting-started.html", "Getting started", getting_started_page.MENU_SECTIONS),
     ("index.html", "Token reference", [(sid, title) for sid, title, _ in SECTIONS] + [("rules", "Rules")]),
     ("components.html", "Components", components_page.MENU_SECTIONS),
     ("motion.html", "Motion", motion_page.MENU_SECTIONS),
@@ -213,10 +226,6 @@ td.fg { background: var(--en-surface-raised); color: var(--en-text-strong); font
 footer { color: var(--en-text-muted); font-size: var(--en-text-small);
   padding-top: var(--en-space-gutter); padding-bottom: var(--en-space-gutter); }
 """
-
-
-def e(s):
-    return html.escape(str(s), quote=True)
 
 
 def ms(value):
@@ -516,7 +525,14 @@ the browser's normal font size, 16px per rem. <code>--en-root-size</code> scales
 </body>
 </html>
 """
-    return page, results, version
+    return finish(page, "index.html"), results, version
+
+
+def finish(text, page):
+    """A generated page with the intro line and its links to the glossary (#57)."""
+    if page != glossary_page.PAGE:
+        text = glossary_links.add_intro(text)
+    return glossary_links.link_page(text, page)
 
 
 def stamp_version(path, prefix, version):
@@ -530,10 +546,18 @@ def stamp_version(path, prefix, version):
     return text, new
 
 
-def write(path, new, old):
+def write(path, new):
+    """Write new (text, or bytes for an image) to path only when it differs from
+    what is there, and print "<file> updated" or "<file> already up to date".
+    The old file is read the same way as new: bytes are never decoded."""
+    binary = isinstance(new, bytes)
+    old = None
+    if os.path.exists(path):
+        with open(path, "rb") if binary else open(path, encoding="utf-8") as f:
+            old = f.read()
     name = os.path.relpath(path, en.ROOT)
     if new != old:
-        with open(path, "w", encoding="utf-8") as f:
+        with open(path, "wb") if binary else open(path, "w", encoding="utf-8") as f:
             f.write(new)
         print(f"{name} updated")
     else:
@@ -542,10 +566,13 @@ def write(path, new, old):
 
 def other_pages(version):
     """The generated pages besides the token reference, as (path, text)."""
-    return [(COMPONENTS_OUT, components_page.page(menu(version, "components.html"))),
-            (MOTION_OUT, motion_page.page(menu(version, "motion.html"), en.load())),
-            (RESIZE_OUT, resize_page.page(menu(version, "resize.html"))),
-            (ARTWORK_OUT, artwork_page.page(menu(version, "artwork.html")))]
+    pages = [(COMPONENTS_OUT, components_page.page(menu(version, "components.html"))),
+             (MOTION_OUT, motion_page.page(menu(version, "motion.html"), en.load())),
+             (RESIZE_OUT, resize_page.page(menu(version, "resize.html"))),
+             (ARTWORK_OUT, artwork_page.page(menu(version, "artwork.html"))),
+             (GETTING_STARTED_OUT, getting_started_page.page(menu(version, "getting-started.html"))),
+             (HOW_TO_READ_OUT, glossary_page.page(menu(version, glossary_page.PAGE), MENU_PAGES))]
+    return [(path, finish(text, os.path.basename(path))) for path, text in pages]
 
 
 def example_artwork():
@@ -557,20 +584,8 @@ def example_artwork():
         with tempfile.TemporaryDirectory(prefix="enamel-example-") as tmp:
             artwork_page.ba.render(artwork_page.EXAMPLE_INPUTS, tmp)
             for kind in artwork_page.ba.SIZES:
-                path = os.path.join(DOCS, artwork_page.EXAMPLE, f"{kind}.png")
                 with open(os.path.join(tmp, f"{kind}.png"), "rb") as f:
-                    new = f.read()
-                old = None
-                if os.path.exists(path):
-                    with open(path, "rb") as f:
-                        old = f.read()
-                name = os.path.relpath(path, en.ROOT)
-                if new != old:
-                    with open(path, "wb") as f:
-                        f.write(new)
-                    print(f"{name} updated")
-                else:
-                    print(f"{name} already up to date")
+                    write(os.path.join(DOCS, artwork_page.EXAMPLE, f"{kind}.png"), f.read())
     except artwork_page.ba.ArtworkError as err:
         print(f"docs/{artwork_page.EXAMPLE}: example artwork not rendered: {err}")
 
@@ -578,18 +593,13 @@ def example_artwork():
 def main():
     page, results, version = build()
     for path, prefix in STAMPED:
-        old, new = stamp_version(path, prefix, version)
-        write(path, new, old)
-    pages = [(OUT, page)] + other_pages(version)
-    for path, new in pages:
-        old = None
-        if os.path.exists(path):
-            with open(path, encoding="utf-8") as f:
-                old = f.read()
-        write(path, new, old)
+        _, new = stamp_version(path, prefix, version)
+        write(path, new)
+    for path, new in [(OUT, page)] + other_pages(version):
+        write(path, new)
     with open(OVERVIEW, encoding="utf-8") as f:
         old = f.read()
-    write(OVERVIEW, put_menu(old, menu(version, "overview.html"), "overview.html"), old)
+    write(OVERVIEW, put_menu(old, menu(version, "overview.html"), "overview.html"))
     example_artwork()
     for fg, bg, r, text, graphics in results:
         print(f"  {fg:18} on {bg:22} {r:5.2f}:1  text {text:4}  graphics {graphics}")

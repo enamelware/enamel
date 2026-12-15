@@ -22,6 +22,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import release_check as rc  # noqa: E402
 import check_guide as cg  # noqa: E402
+import glossary_links as gl  # noqa: E402
 
 SELF = "tests/test_public_repo.py"
 # test_release_rules.py lists the removed tools to check they are gone, and
@@ -102,8 +103,9 @@ class Wording(unittest.TestCase):
         self.assertEqual(hits(re.compile(r"debug", re.I), text), [])
 
     def test_the_pages_name_the_new_source_labels(self):
-        self.assertIn("<b>Steam baseline</b>", read("docs/index.html"))
-        self.assertIn("<b>Steam baseline</b>", read("docs/motion.html"))
+        # Without the links to the glossary (#57) the words are as they were.
+        self.assertIn("<b>Steam baseline</b>", gl.unlinked(read("docs/index.html")))
+        self.assertIn("<b>Steam baseline</b>", gl.unlinked(read("docs/motion.html")))
         self.assertIn("**Steam baseline** = matched to Steam's Gaming Mode", read("DESIGN.md"))
 
 
@@ -111,8 +113,10 @@ class Wording(unittest.TestCase):
 # title (before " · " or ",") is one of these, when it is one of the
 # interface labels, or when it is a folder path made of the folder names.
 INVENTED_TITLES = {"Copper Tide Rising", "Driftwood", "Orchard Weather", "Lighthouse Keepers of the Long Winter",
-                   "Lantern Street", "Quiet Harbour", "The Glasshouse Year", "North of the Orchard", "Ember"}
-UI_LABELS = {"Keep screen awake", "Keep screen awake while a video is paused", "Library", "Videos", "Hide the pointer"}
+                   "Lantern Street", "Quiet Harbour", "The Glasshouse Year", "North of the Orchard", "Ember",
+                   "Runner beans", "Sweet peas"}   # the last two: the getting-started example's seed library (#60)
+UI_LABELS = {"Keep screen awake", "Keep screen awake while a video is paused", "Library", "Videos", "Hide the pointer",
+             "Sowing reminders"}
 FOLDER_NAMES = {"SD card", "Internal storage", "Videos", "Films", "Films from the family", "Series", "Old"}
 LABEL = re.compile(r'class="en-(?:row|tile__title)"[^>]*>([^<]*)<')
 

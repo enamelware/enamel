@@ -41,10 +41,13 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # The style guide's own image files, as repo paths: the App artwork page's
 # invented example app (#44), its motif drawn here and its five images
-# rendered by tools/build_artwork.py. Nothing else; the speckle is an SVG
+# rendered by tools/build_artwork.py, and the getting-started guide's two
+# screenshots of Enamel's own example page (#60), taken by
+# tools/getting_started_shots.py. Nothing else; the speckle is an SVG
 # written into tokens/enamel.css by tools/build_speckle.py.
 ASSETS = {"docs/artwork/example/motif.svg"} | {
-    f"docs/artwork/example/{kind}.png" for kind in ("capsule", "wide-capsule", "hero", "logo", "icon")}
+    f"docs/artwork/example/{kind}.png" for kind in ("capsule", "wide-capsule", "hero", "logo", "icon")} | {
+    f"docs/getting-started/{look}-look.png" for look in ("enamel", "baseline")}
 IMAGE_EXT = (".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp", ".avif", ".heic", ".tif", ".tiff", ".ico", ".svg")
 LOCAL_FILES = (".claude/settings.local.json", "CLAUDE.local.md")
 NOREPLY = re.compile(r"\d+\+enamelware@users\.noreply\.github\.com$")

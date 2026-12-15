@@ -87,9 +87,16 @@ class Tags(unittest.TestCase):
             self.assertIn(tag[1:], self.entries, f"{tag} has no changelog entry")
 
     def test_every_older_changelog_version_is_tagged(self):
+        # A version is tagged by the merge step on main. On a branch built on top of
+        # another one that isn't merged yet (#56 on #60), the older version's entry is
+        # not on main yet, so it can't have its tag yet; once it reaches main it must.
         current = read("VERSION").strip()
+        on_main = next((out for code, out in (git("show", f"{ref}:CHANGELOG.md") for ref in ("origin/main", "main"))
+                        if code == 0), None)
         for version in self.entries:
             if vkey(FIRST_TAGGED) <= vkey(version) < vkey(current):
+                if on_main is not None and not re.search(rf"^## {re.escape(version)},", on_main, re.M):
+                    continue
                 self.assertIn("v" + version, self.tags, f"{version} is older than {current} but has no tag")
 
 

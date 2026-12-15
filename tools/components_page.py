@@ -11,6 +11,7 @@ Standard library only.
 import html, os, re, textwrap
 
 import enamel_tokens as en
+from page_frame import frame
 
 # Stage looks (docs/site.css): "" = page colour, "raised" = row colour,
 # "flush" = no padding, "center" / "start" = how the example is aligned.
@@ -137,11 +138,33 @@ def note(text, icon=False):
     return f'<p class="en-note">{INFO_ICON if icon else ""}{html.escape(text)}</p>'
 
 
+def message(text, error=False):
+    """A message that stands on its own. The error one has the error mark first;
+    the neutral one has none. Empty text leaves it empty, waiting."""
+    cls, mark = ("en-message en-message--error", ERROR_ICON) if error else ("en-message", "")
+    inner = f"{mark}{html.escape(text)}" if text else ""
+    return f'<p class="{cls}" role="status" aria-live="polite">{inner}</p>'
+
+
 STATS_MOVIES = stat_panel([(124, "movies")], "SD card › Films")
 STATS_SHOWS = stat_panel([(18, "TV shows"), (240, "episodes")], "Internal storage › Videos")
 # In their own box: a parent with a gap of its own would add it to the notes' gap.
 NOTES_TWO = ("<div>\n  " + note("4 files could not be read as a movie or an episode.")
              + "\n  " + note("12 files in Films look like episodes.") + "\n</div>")
+
+def above_list(*messages):
+    """Messages above a list. The space between them is the app's own layout,
+    here the rows' own gap."""
+    return ('<div style="display: flex; flex-direction: column; gap: var(--en-space-gap)">\n'
+            + "".join(f"  {m}\n" for m in messages)
+            + '  <ul class="en-rows">\n'
+            '    <li><button class="en-row">Videos <span class="en-row__meta">8 videos</span></button></li>\n'
+            '    <li><button class="en-row" data-focused="true">SD card › Films <span class="en-row__meta">62 videos</span>'
+            '</button></li>\n  </ul>\n</div>')
+
+
+MESSAGE_ABOVE_LIST = above_list(
+    message("Couldn't search Internal storage for folders. Showing the folders found before.", error=True))
 
 STEPS_THREE = ("Make one folder for movies and one for TV shows, on this device or on a card.",
                "Copy your videos in. Give each TV show its own folder.",
@@ -273,6 +296,7 @@ MOTION = {
     'steps': 'Motion: none.',
     'stat': 'Motion: none. A stat panel never takes focus.',
     'note': 'Motion: none. A note never takes focus.',
+    'standalone': 'Motion: none. A message never takes focus.',
     'speckle': 'Motion: none. Nothing animates.',
     'lighter': 'Motion: faces no longer rise or drop. Everything else moves as usual.',
 }
@@ -559,6 +583,21 @@ SECTIONS = [
         ex("Long text, narrow box", note("3 loose files in the TV Shows folder look like films, so they were "
                                          "left out of your shows.", icon=True)),
      ]),
+    ("standalone", "Message",
+     "A message that stands on its own, outside any row: above a list, or filling an otherwise empty screen. The "
+     "error message says something went wrong; the neutral one says something is in progress.",
+     "It never takes focus and never blocks anything. Keep it on the page, empty, and put the text in it when it "
+     "should show: role=\"status\" makes screen readers read it politely when it appears, and while it is empty it "
+     "takes no space. The error is never shown by colour alone: it has the error mark of a message in a row, and its "
+     "text stays white, since red text is too faint on the greys. It stays until the problem is gone.", [
+        ex("Error", message("Couldn't look in SD card › Films. Put the card back in, then choose Look again.",
+                            error=True), copy=True),
+        ex("Neutral", message("Rescanning…"), copy=True),
+        ex("Empty, waiting", message("", error=True)),
+        ex("Above a list", MESSAGE_ABOVE_LIST, wide=True, copy=True),
+        ex("Long text, narrow box", message("Couldn't read the folder SD card › Films › Holidays from the summer, "
+                                            "because the card was taken out while it was being read.", error=True)),
+     ]),
     ("speckle", "Page speckle",
      "Very faint flecks on the page ground, with the occasional one in the accent colour. Put it on an empty area "
      "of the page.",
@@ -604,6 +643,7 @@ BOTH_LOOKS = {
     "steps": ["Two steps"],
     "stat": ["Two counts"],
     "note": ["With an icon"],
+    "standalone": ["Error", "Neutral"],
     "speckle": ["An empty area"],
 }
 LOOKS = [("enamel", "Enamel"), ("baseline", "Baseline")]
@@ -666,28 +706,7 @@ def section(sid, name, purpose, note, examples):
 
 def page(menu_block):
     body = "\n".join(section(*s) for s in SECTIONS)
-    return f"""<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Enamel components</title>
-<link rel="stylesheet" href="../tokens/enamel.css">
-<link rel="stylesheet" href="../components/enamel-components.css">
-<link rel="stylesheet" href="site.css">
-<script src="../components/enamel-components.js" defer></script>
-<style>
-html {{ background: var(--en-surface-page); }}
-body {{ margin: 0; background: var(--en-surface-page); color: var(--en-text);
-  font-family: var(--en-font); font-size: var(--en-text-body); line-height: var(--en-line-height); }}
-{enamel_again()}
-</style>
-</head>
-<body>
-<!-- Generated by tools/build_styleguide.py from tools/components_page.py. Do not edit by hand. -->
-{menu_block}
-<main class="site-main">
-<h1>Components</h1>
+    main = f"""<h1>Components</h1>
 <p>The Enamel components, in <code>components/enamel-components.css</code>. Link it after
 <code>tokens/enamel.css</code>. The picker dialog and the toast also use <code>components/enamel-components.js</code>
 for their behaviour; they look right without it. State comes from standard attributes (<code>aria-selected</code>,
@@ -700,9 +719,5 @@ In an app, only one element shows focus at a time. The examples move as they wou
 it is shown in both, side by side; the Look switch at the bottom of the menu changes everything else on the page.</p>
 <p class="site-note">An app's Steam library artwork, in the same look, comes from the app artwork kit: see the
 <a href="artwork.html">App artwork page</a>.</p>
-{body}
-</main>
-<footer class="site-footer">Enamel is not affiliated with Valve. Steam and Steam Deck are trademarks of Valve Corporation.</footer>
-</body>
-</html>
-"""
+{body}"""
+    return frame("Enamel components", "tools/components_page.py", menu_block, main, style=enamel_again())

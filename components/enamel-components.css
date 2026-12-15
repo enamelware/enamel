@@ -1066,6 +1066,38 @@ input, textarea, [contenteditable]:not([contenteditable="false"]), [data-en-sele
   pointer-events: none;
 }
 
+/* s) Message: a block that stands on its own, outside any row, above a list or
+   filling an otherwise empty screen. Strong text on the raised surface, with
+   the corners of a row; a long message wraps. It never takes focus, never
+   blocks anything and uses no accent. The error message has the error mark of
+   a message in a row first (a red disc with a dark mark), so it is never told
+   by colour alone; its text is never red. The neutral message, for something
+   in progress, has no mark. Keep it on the page, empty, so screen readers hear
+   it politely when text is put in; while empty it takes no space. The mark's
+   box is one line tall, so its drawing sits in the middle of the first line. */
+.en-message {
+  box-sizing: border-box;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--en-space-icon);
+  margin: 0;
+  padding: var(--en-space-gap) var(--en-space-inset);
+  border-radius: var(--en-radius-face);
+  background-color: var(--en-surface-raised);
+  background-image: var(--en-satin-light);
+  box-shadow: var(--en-satin-edge), var(--en-c-satin-shadow);
+  color: var(--en-text-strong);
+  font-size: var(--en-text-body);
+  line-height: var(--en-line-height);
+  overflow-wrap: anywhere;
+}
+.en-message:empty { display: none; }
+.en-message--error .en-icon {
+  height: calc(var(--en-line-height) * var(--en-text-body));
+  color: var(--en-danger);
+  stroke: var(--en-focus-fill-ink);
+}
+
 /*
  * Reduced motion. No pulse, no scale, no sliding or growing: those changes
  * are instant. A face never rises or drops: focus switches to cream at once and

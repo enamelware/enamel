@@ -8,7 +8,65 @@ Kettle is the family of apps Enamel was built for; Kettle Video is the first of 
 
 **The four tokens are in Group C, labelled Enamel.** They sit with the font, type sizes and caps tracking, which apps already use. They are labelled Enamel, not Steam baseline, because these weights and this line height were never measured from Gaming Mode; `--en-line-height` stays the baseline one in Group A.
 
-**Version 0.20.0.** 0.17.0, 0.18.0 and 0.19.0 belong to work that waits to be merged, so this change takes the next free number.
+**Version 0.20.0.** 0.17.0, 0.18.0 and 0.19.0 belong to work that waits to be merged, so this change takes the next free number. Chosen again on 2026-12-15, once 0.19.0 was released: 0.20.0 is the next version after it, so it stands.
+
+## 2026-12-13, the message (0.19.0, #67)
+
+**The error message is marked with the error mark of a message in a row, not a red bar at its start.** The mark already tells an error apart without its colour, apps know it from the message in a row, and it needs no new size. A bar is a line, so it would need a px size, and Enamel has none for it; this way no token is added.
+
+**It has no motion.** It stays until the problem is gone, so there is no leaving to show, and a message that fades in above a list would draw the eye away from the focus. It simply appears, in full and reduced motion alike.
+
+**It is version 0.19.0.** Versions 0.17.0 and 0.18.0 belonged to two series of issues that waited to be merged, so this one, built on main beside them, took the next free number. Chosen again on 2026-12-14, once 0.17.0 was released: 0.18.0 still belongs to the "how to read the guide" series, which waits to be merged, and 0.20.0 to #68, which waits for testing, so 0.19.0 stands.
+
+**The error mark's box is one line of the message tall** (added 2026-12-14), with the drawing in its middle, so the mark sits in the middle of the first line whatever the text size. Pinned to the top of a shorter box, it sat a few pixels above it. Chosen over a margin worked out from the line, because the box needs no newer CSS unit.
+
+**The style guide launcher tells the browser not to keep any file it serves** (added 2026-12-14). When the message was first tried, the browser kept main's stylesheets after the launcher switched to the branch, since the same address serves both, so the branch's page showed the error mark as a plain grey circle. The checks never saw it: they open every page in a fresh browser straight from one folder. A check now switches the launcher from main to a branch and back, and the message check photographs the mark.
+
+## 2026-12-13, one page frame for the style guide pages (#64)
+
+**The style guide pages share one frame, in `tools/page_frame.py`.** The Components, Motion, Resize and App artwork pages are wrapped by one function there, with the text-escaping helper and the 16 pixels per rem the builders shared, so a change to the frame is made once. Chosen over keeping it in `tools/components_page.py`, because the frame is not part of the Components page. The token reference keeps its own frame, since its styling differs and it loads no component script. A change to the new file checks every page it builds in the quick check.
+
+## 2026-12-12, glossary links (#57)
+
+**Which words count as a use of a term is listed in the glossary file, entry by entry,** and the everyday words are narrowed so a link always leads to the meaning the word has where it stands: "Row" counts as "rows", "list row" and "list rows" (a single "row" is often a table row or a line of things), "Gap" as "gap" only ("gaps" also means problems), "Rim" as "rims" only (the App artwork page's "coral rim" is the artwork's plate), "Lift and press" only as the whole phrase (rows also "lift", which that entry doesn't describe), and the change log labels only as "marked visual" and the like. At one place in the text the longest wording wins, so "destructive row" is never a use of "Row".
+
+**The links are added when the pages are built, not written into each page's text,** so a page that changes keeps its links right: `tools/glossary_links.py` reads the page the build made and links the first use of each term in its ordinary text. The hand-written Overview page had the same links added by hand, and the check holds it to the same rule.
+
+**On the glossary page, the links between entries stay wherever an entry leans on another term,** with the same dotted underline; only the other pages are held to one link per term, which keeps the number of stops for a keyboard or a controller down.
+
+## 2026-12-12, how to read this guide (#56)
+
+**The glossary is one JSON file, `docs/glossary.json`, and its examples never type in a value.** A placeholder reads each value from the tokens, the version or the change log when the page and DESIGN.md are built, so an example can't go out of date; the check fails on a number with a unit, a hex colour or a version number typed into an example.
+
+**Every value format the token tables use has an entry, found by reading the values themselves,** not from a list kept by hand: a new unit, colour format or curve in the tokens fails the check until the glossary explains it. That is why the glossary also explains seconds (`s`), `clamp(...)` with `vw`, `linear-gradient(...)` with `deg`, the word `transparent` and the named curve `ease-in-out`, which the issue's list didn't name.
+
+**"Attribute" has an entry of its own,** because eight other entries explain a term as an attribute, and an entry never explains one term with another that has none.
+
+**Three terms from the issue's list are left out, because the guide doesn't use them:** hairline, the reference screen and base tokens. "Scaling to the screen" is called "Scaling to the page", because Enamel's sizes follow the page's own width and nothing reads the screen.
+
+**The release tag test skips a version whose change log entry isn't on `main` yet.** A branch built on another series that hasn't been merged (this one, on #60's 0.17.0) can't have that version's tag yet, since only its merge step on `main` tags it; once the entry reaches `main`, the tag is required as before.
+
+## 2026-12-12, getting started (#60)
+
+**The README's section is called "Use Enamel in a project".** The issue's name for it spoke to the reader in the second person, which Enamel's public text never does, so the heading says the same thing in the project voice.
+
+**The CDN lines load a release by the full id of the commit its tag points at,** with the version named beside them, rather than by the shorter version address (`@v0.16.0`). While this was built, jsDelivr answered every version address for Enamel with "Failed to fetch version info", tags and `@latest` alike, though GitHub served the tags and jsDelivr's own data service listed the versions; the same files at the tag's commit loaded at once. jsDelivr's maintainers recommend a full commit id as the address that skips that step, and it never changes. A test checks that the commit is the one the named version's tag points at. If jsDelivr serves version addresses for Enamel later, the guide can move to them.
+
+**The guide and the example load the newest version released before the one being built.** jsDelivr serves a release's files only once its tag exists, so they can't load the version in progress. A test fails as soon as `VERSION` moves past a release they don't load yet, so the first issue after a release moves them, as the release steps in `docs/release-files.md` say.
+
+**The guide is written once, in Markdown, and the style guide page is made from it.** Links in the guide are written relative to `docs/`, so they work on GitHub; on the page, a link to a Markdown file or the licence opens it on GitHub, where it is shown as a document, instead of the raw text the published site would show.
+
+**The screenshots are taken from the example page with the repo's own files,** by `tools/getting_started_shots.py`, run by hand when the look changes, and never by the build: two runs of a browser screenshot are not always byte for byte the same, and the build must change nothing on a second run.
+
+**On the Getting started page, the two screenshots stand one above the other** (added 2026-12-14), each across the text column and never drawn larger than the image itself. Side by side, in the App artwork page's grid, each was drawn at well under half its size, too small to see the focus fill, the underside and the corners that tell the two looks apart; one above the other, each is drawn at about nine tenths of its size at a common screen width.
+
+## 2026-12-12, release files (#59)
+
+**The files keep the repo's names on every release:** `enamel.css`, `enamel-components.css`, `enamel-components.js`, and `enamel-tokens.json` for the tokens as JSON. Chosen over names with the version in them, so the same link works for any release and a project's copy keeps the name its pages already use; the version is in each file's header and in the JSON.
+
+**The JSON keeps each token's value exactly as the tokens file writes it,** references such as `var(--en-grey-1)` included, with a `format` number for the layout itself. Chosen so the JSON can never disagree with the CSS, and a tool that reads it can tell when the layout changes.
+
+**Publishing is written down as the step right after the tag, run by hand on `main`, until the workflow settings name it.** The settings' after-release command is the place for it, but those settings are changed outside an issue's build.
 
 ## 2026-12-11, the baseline look in the style guide (#54)
 

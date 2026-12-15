@@ -12,14 +12,19 @@ reduced motion are also run in the device's Firefox by tools/browser_check.py
 """
 import os
 import re
+import sys
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import glossary_links as gl  # noqa: E402
 
 
 def read(*parts):
+    """A file's text; a page without its links to the glossary and their intro line (#57)."""
     with open(os.path.join(ROOT, *parts), encoding="utf-8") as f:
-        return f.read()
+        text = f.read()
+    return gl.unlinked(text) if parts[-1].endswith(".html") else text
 
 
 def rule(css, selector):

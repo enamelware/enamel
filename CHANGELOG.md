@@ -19,8 +19,58 @@ Added:
 - `--en-line-height-tight` (1) for those same letters and numbers.
 - The components use these tokens in place of the plain numbers, with the same values.
 
+Changed:
+- The getting-started guide and the example page load 0.19.0, the newest release, from jsDelivr.
+
 Style guide:
 - The Token reference page shows the four tokens in its Type section.
+
+## 0.19.0, 2026-12-13 (visual)
+
+The message (#67): a part for a message that stands on its own, outside any row, above a list or filling an otherwise empty screen. Kettle Video found the gap on its folder choice screens, where a failed search for folders turns the line above the list into an error. Nothing apps already use looks or moves differently.
+
+**Renamed or removed: none.** Two component classes are new; no token, component class, component variable, state attribute, or script function or event was renamed or removed, and no token, component variable, state attribute, or script function or event was added.
+
+**Who should adopt it, and when:** Kettle Video, whenever it next re-syncs, then moves its own message style on the folder choice screens to the new part and drops that style. Other apps whenever they need a message of this kind.
+
+**What each app must do to pick it up:**
+- Re-sync the three main files.
+- Write the message as `<p class="en-message en-message--error" role="status" aria-live="polite">`, with the error mark first and then the text, or without `en-message--error` and the mark for a neutral message such as "Rescanning…". Keep it on the page, empty, and put the text in when it should show.
+
+Added (visual):
+- `.en-message`: strong text on the raised surface, with the corners of a row. It never takes focus, never blocks anything and uses no accent; while empty it takes no space.
+- `.en-message--error`: the same, with the error mark of a message in a row before the text, in the middle of the first line, so the error is never shown by colour alone. Its text is never red.
+
+Changed:
+- The getting-started guide and the example page load 0.18.0, the newest release, from jsDelivr.
+
+## 0.18.0, 2026-12-12 (docs)
+
+How to read this guide (#56): a new style guide page that explains how the guide's pages work and what every term, value format and label on them means. Glossary links (#57): on every page of the guide, the first use of each of those terms links to its meaning. Nothing apps use looks, moves or works differently.
+
+**Renamed or removed: none.** No token, component class, state attribute, component variable, or script function or event was renamed, removed or added.
+
+**Who should adopt it, and when:** Kettle Video and any other app, whenever it next re-syncs. Apps need to change nothing.
+
+Added:
+- The style guide's "How to read this guide" page, second in the menu: how the token tables, the component sections, the motion demos and the menu's switches work, then a glossary of every term, value format and label the guide uses, in five groups, each with its meaning, an example read from the tokens and where it appears in the guide.
+- One data file, `docs/glossary.json`, holds the glossary. The build scripts make both the page and a new Glossary section at the end of DESIGN.md from it, so the two always agree.
+- A new change log label, "docs": a version that changes only the explanations, the style guide and the documents.
+- Glossary links: the first time a glossary term appears in the ordinary text of a style guide page, it links to its entry, with a quiet dotted underline that is never the accent colour. Headings, the menu, code, the HTML to copy and working examples are left alone. Each page's intro also says "New to these terms? See How to read this guide." The glossary file says which wordings count for each term, so an everyday use of a word such as "gap" isn't linked, and `tools/check_guide.py` fails if a page uses a term without linking its first use.
+
+## 0.17.0, 2026-12-12 (feature)
+
+An accent of a project's own (#58): set from the project's own styles, with a checker for any colour. Release files (#59): each GitHub release carries Enamel's files, ready to download. Getting started (#60): a guide and an example page for adding Enamel to any web page. Nothing apps already use looks or moves differently.
+
+**Renamed or removed: none.** No token, component class, state attribute, component variable, or script function or event was renamed, removed or added.
+
+**Who should adopt it, and when:** Kettle Video and any other app, whenever it next re-syncs. Apps need to change nothing; only an app that wants its own accent has something to use.
+
+Added:
+- The Accents section of DESIGN.md says how to set an accent without editing Enamel's files: two values, the accent and its ink, in the app's own styles after `enamel.css`.
+- `tools/check_accent.py`: given an accent and its ink, it says in plain words whether they pass Enamel's accent check, what failed and by how much. For example, `python3 tools/check_accent.py EE8A72 0E141B`.
+- Release files: from this version on, each GitHub release carries `enamel.css`, `enamel-components.css`, `enamel-components.js` and `enamel-tokens.json`, the tokens as JSON for tools that read JSON, with this entry as its notes. `docs/release-files.md` describes the files and the JSON's layout. `tools/release_files.py` builds them; on its own it shows what the next release would carry and publishes nothing.
+- Getting started: `docs/getting-started.md`, also the style guide's new Getting started page, says how to add Enamel to any web page, from jsDelivr at a pinned version or as copied files, and which browsers it has been tried in. `examples/minimal.html` is a small page that loads Enamel from the CDN, with a list, buttons, a toggle, a picker, a toast and arrow keys that move focus. The README's "Use Enamel in a project" section links them.
 
 ## 0.16.0, 2026-12-11 (visual)
 

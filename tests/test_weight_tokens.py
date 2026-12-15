@@ -2,12 +2,16 @@
 # SPDX-License-Identifier: MIT
 """Issue #68, tokens for font weights and a tight line height: the four tokens
 are in the tokens file with today's values, in DESIGN.md Part 1 and on the
-Token reference page, and the components use them in place of plain numbers.
+Token reference page, and the components use them in place of plain numbers;
+against the v0.19.0 tag (local git history only) no other token is added,
+changed, renamed or removed, and no component name or the script changes.
 
     scripts/test.sh unit tests.test_weight_tokens
 """
 import os
 import re
+import shutil
+import subprocess
 import sys
 import unittest
 
@@ -101,6 +105,64 @@ class Release(unittest.TestCase):
         self.assertNotIn("Enamel has no weight tokens", penpot)
         self.assertNotIn("Enamel has no token for it", penpot)
         self.assertIn("--en-line-height-tight", penpot)
+
+
+HAVE_GIT = shutil.which("git") is not None and os.path.exists(os.path.join(ROOT, ".git"))
+
+
+def at_tag(tag, path):
+    """A file as it was at a release tag; None if it can't be read here."""
+    out = subprocess.run(["git", "show", f"{tag}:{path}"], cwd=ROOT, capture_output=True, text=True)
+    return out.stdout if out.returncode == 0 else None
+
+
+def without_stamp(text):
+    """The file without its header line naming the version."""
+    return "\n".join(line for line in text.split("\n") if not re.search(r"version \d+\.\d+\.\d+", line))
+
+
+@unittest.skipUnless(HAVE_GIT, "not a git clone")
+class NothingElseAddedOrRenamed(unittest.TestCase):
+    """Compares 0.20.0 with the release before it, v0.19.0: the v0.20.0 tag once
+    it exists, this branch's files while VERSION is still 0.20.0."""
+
+    BASE = "v0.19.0"
+    RELEASE = "v0.20.0"
+
+    def setUp(self):
+        if at_tag(self.BASE, "VERSION") is None:
+            self.skipTest(f"the {self.BASE} tag can't be read here")
+        if at_tag(self.RELEASE, "VERSION") is not None:
+            self.new = lambda path: at_tag(self.RELEASE, path)
+        elif read("VERSION").strip() == "0.20.0":
+            self.new = lambda path: read(*path.split("/"))
+        else:
+            self.skipTest("VERSION has moved past 0.20.0 before its tag was read")
+        self.old = lambda path: at_tag(self.BASE, path)
+
+    def custom_properties(self, css):
+        return dict(re.findall(r"(--en-[a-z0-9-]+)\s*:\s*([^;]+);", re.sub(r"/\*.*?\*/", "", css, flags=re.S)))
+
+    def test_only_the_four_tokens_are_added_and_none_changes(self):
+        old = self.custom_properties(self.old("tokens/enamel.css"))
+        new = self.custom_properties(self.new("tokens/enamel.css"))
+        self.assertEqual(set(new) - set(old), set(NEW))
+        self.assertEqual(set(old) - set(new), set())
+        self.assertEqual({n: v for n, v in new.items() if n not in NEW}, old)
+
+    def test_the_script_does_not_change(self):
+        path = "components/enamel-components.js"
+        self.assertEqual(without_stamp(self.new(path)), without_stamp(self.old(path)))
+
+    def names(self, pattern, css):
+        return set(re.findall(pattern, re.sub(r"/\*.*?\*/", "", css, flags=re.S)))
+
+    def test_component_names_do_not_change(self):
+        path = "components/enamel-components.css"
+        old, new = self.old(path), self.new(path)
+        for pattern in (r"\.(en-[A-Za-z0-9_-]+)", r"(--en-c-[a-z0-9-]+)\s*:", r"\[([a-z-]+)[\]=]",
+                        r"@keyframes\s+([\w-]+)"):
+            self.assertEqual(self.names(pattern, old), self.names(pattern, new), pattern)
 
 
 if __name__ == "__main__":
