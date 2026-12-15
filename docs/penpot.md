@@ -26,6 +26,8 @@ An app's file uses the design system by connecting it as a library (Assets, Libr
 
 The pages follow the style guide's pages, in the same order, with one board per section and the same headings. A Read me page comes first.
 
+On the Overview, Token reference and Components pages the section boards sit inside one outer board, named after the page ("Components sections"), which stacks them with a 120px gap. When a section grows, the ones below it move down, so sections never overlap. A new section goes inside the outer board, at its place in the order, never next to it on the page.
+
 | Style guide page | Penpot page | Boards |
 |---|---|---|
 | (none) | Read me | Read me, Skipped sections, Differences from the code |
