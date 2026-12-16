@@ -26,12 +26,14 @@ An app's file uses the design system by connecting it as a library (Assets, Libr
 
 The pages follow the style guide's pages, in the same order, with one board per section and the same headings. A Read me page comes first.
 
+On the Overview, Token reference and Components pages the section boards sit inside one outer board, named after the page ("Components sections"), which stacks them with a 120px gap. When a section grows, the ones below it move down, so sections never overlap. A new section goes inside the outer board, at its place in the order, never next to it on the page.
+
 | Style guide page | Penpot page | Boards |
 |---|---|---|
 | (none) | Read me | Read me, Skipped sections, Differences from the code |
-| Overview | Overview | Colour, Focus, Type, Space and shape |
+| Overview | Overview | Colour, Focus, Type, Space and shape, Baseline look |
 | Token reference | Token reference | Colour (the contrast grid), "Satin, lift and speckle", Shadows |
-| Components | Components | Hint bar, Tabs, List row, Tile, Button, Toggle, Progress, Side menu, Action bar, Picker dialog, Toast, Step label, Group band, Badge, Message in a row, Destructive row, Numbered steps, Stat panel, Note, Page speckle, Lighter fallback |
+| Components | Components | Hint bar, Tabs, List row, Tile, Button, Toggle, Progress, Side menu, Action bar, Picker dialog, Toast, Step label, Group band, Badge, Message in a row, Destructive row, Numbered steps, Stat panel, Note, Page speckle, Lighter fallback. Every section but Lighter fallback ends with an "In both looks" row, as in the style guide |
 | Motion | none | |
 | Resize | Resize | Resize by hand |
 | App artwork | App artwork | The five images (empty templates at the real sizes, with the guides the artwork script uses) |
@@ -59,9 +61,10 @@ Each of these is marked on its board with a "Differs from code" tag.
 - **The font.** Penpot cannot load the system font, so `en-font` is "Noto Sans" in Penpot, which is what system-ui shows on SteamOS. In the code it is `system-ui, sans-serif`, and other devices show their own system font.
 - **Font weights** (400, 700 and 800) are set raw on each text. Enamel has had weight tokens since 0.20.0 (#68); the next update of the file binds them.
 - **Sizes are px** at a 100% root size. In the code most are rem, and some grow a little with the screen (`clamp()`). The token tables below say which.
-- **Focused faces are drawn in place.** In the code they rise by `--en-c-rise` (4px) as focus arrives.
+- **Focused faces are drawn in place.** In the code they rise by `--en-c-rise` as focus arrives: 4px in the Enamel look, nothing in the baseline look or with the lighter fallback.
 - **Two layers for one face.** A Penpot shape takes one shadow token, while the code puts the satin edge and the soft shadow on one element. A raised face in Penpot carries `en-c-satin-shadow` and holds a "Satin" layer with `en-satin-edge`.
 - **The satin light** is a gradient set raw on the Satin layer, because a Penpot token cannot hold a gradient (`--en-satin-light`).
+- **The satin light and the speckle switch with the Look variant, not the Look theme.** Neither is a token in Penpot, so the Baseline variant of each component that has them hides them ("Switching the look" below).
 
 **Overview**
 
@@ -70,18 +73,20 @@ Each of these is marked on its board with a "Differs from code" tag.
 **Token reference**
 
 - Colour: the contrast ratios are written in for the default accent, Coral. Penpot does not work them out; with Sage the accent row's colours change but its numbers do not.
-- "Satin, lift and speckle": the two layers and the raw satin light, as above.
+- "Satin, lift and speckle": the two layers and the raw satin light, as above. The samples are drawn by hand, not from a component, so in the baseline look their satin light stays.
 
 **Components**
 
 - Hint bar and Numbered steps: glyph letters and step numbers use a line height of 1, set raw. Enamel has had a token for it since 0.20.0 (`--en-line-height-tight`, #68); the next update of the file binds it.
-- Tile: widths are the code's widest (`en-c-tile-width`, `en-c-tile-large-max`); in the code a tile is a share of its shelf, between limits. A focused tile does not grow to `--en-focus-scale` and has no soft glow, since Penpot cannot scale a variant or bind a shadow's colour to `en-accent-glow`. The ring's corner, 16px, is set raw: it is `en-radius-face` plus the ring's offset and width.
+- Tile: widths are the code's widest (`en-c-tile-width`, `en-c-tile-large-max`); in the code a tile is a share of its shelf, between limits. A focused tile does not grow to `--en-focus-scale` and has no soft glow, since Penpot cannot scale a variant or bind a shadow's colour to `en-accent-glow`. The ring's corner is set raw, 16px in the Enamel look and 10px in the baseline look: it is `en-radius-face` plus the ring's offset and width.
+- Button: the style guide's Pressed example is not drawn; the buttons in Penpot have no Pressed state.
 - Progress: the fill's cream speckle (`--en-speckle-fill`) is not drawn.
 - Side menu: the current item's glow is flat `en-accent-glow`; in the code it fades to transparent.
 - Picker dialog: the backdrop's 3px background blur is set by hand in Penpot, because the plugin tools can only set a layer blur and Penpot has no blur token. The picker's width is fixed; in the code it is a quarter to two thirds of its dialog.
 - Destructive row: the optional icon in front of the title is not drawn.
 - Page speckle: drawn as small circles from the code's two images, as one 640px tile that the code repeats. The cream flecks' opacities are set raw, as they are inside the image; the accent flecks use `en-accent` and `en-c-speckle-accent`.
-- Lighter fallback: Full and Lighter cannot be shown side by side, because the Look theme switches the whole file.
+- Lighter fallback: Off and On cannot be shown side by side, because the Lighter fallback theme switches the whole file.
+- In both looks (every section): the Look theme switches the whole file, so side by side only the satin, the speckle and the tile's ring corner differ. Corners, focus colours and shadows follow the theme; set Look to the side being read. The style guide's standalone message (Error, Neutral) is not in the file yet.
 
 **Resize**
 
@@ -89,10 +94,28 @@ Each of these is marked on its board with a "Differs from code" tag.
 
 ## Themes
 
-| Theme group | Themes | Enamel |
-|---|---|---|
-| Accent | Coral (the default), Sage | `data-en-accent`: switches `en-accent`, `en-accent-ink` and `en-accent-glow` |
-| Look | Full (the default), Lighter | `data-en-lighter="true"`: the set "Look/lighter" makes `en-c-satin-shadow`, `en-c-lift-shadow` and `en-c-press-shadow` transparent and `en-c-rise` 0 |
+Penpot allows one active theme in each group, and the code sets each attribute on its own, so each attribute has its own group and every combination the code allows can be shown.
+
+| Theme group | Themes | Default | Mirrors | Its sets |
+|---|---|---|---|---|
+| Accent | Coral, Sage | Coral | `data-en-accent` | "Accent/coral", "Accent/sage": `en-accent`, `en-accent-ink` and `en-accent-glow` |
+| Look | Enamel, Baseline | Enamel | `data-en-look` (`"baseline"`; `"enamel"` is the same as none) | "Look/Enamel", "Look/Baseline": the look tokens, below |
+| Lighter fallback | Off, On | Off | `data-en-lighter` (`"true"` is On) | On: "Lighter fallback/On", which makes `en-c-satin-shadow`, `en-c-lift-shadow` and `en-c-press-shadow` transparent and `en-c-rise` 0. Off has no set |
+
+### Switching the look
+
+- **The whole file:** in the Tokens panel, open the themes menu and choose Look: Enamel or Baseline. Corners, focus fills, the accent underside, the rise and every soft shadow switch at once. The lighter fallback is chosen the same way and works with either look; with Baseline it changes nothing more, as in the code.
+- **The parts a theme cannot switch:** the satin light, the speckle and the tile's ring corner. The components that have them have a variant property **Look** (Enamel, Baseline): choose Baseline on a copy together with the Baseline theme. Every other property, Focused included, exists in both looks.
+
+| Penpot component | What its Baseline variant changes |
+|---|---|
+| Tabs / Tab, List / Row, Button / Default, Button / Primary, Button / Icon, Toast, List / Destructive row, Stat panel, Picker / Panel, Band / Filled, Numbered steps / Step | hides the Satin layer |
+| Tile | hides the Satin layer of its frame; a focused tile's ring has a 10px corner |
+| Page speckle | hides the cream and the accent flecks |
+
+A component made of others (Tabs, Action bar, Picker / Dialog, Numbered steps, Stat pair, Side menu) has no Look property of its own: its copies inside take Baseline one by one. The examples under "In both looks" on the Components page are set this way.
+
+Every theme switch makes Penpot reapply the tokens on every board, so a switch on this file can take a moment.
 
 ## Components
 
@@ -103,13 +126,13 @@ Every component that can take focus has a separate focused variant, because Penp
 | Hint bar | none | Hint bar | `.en-hintbar` |
 | Hint bar / Hint | none | Hint bar | `.en-hint` |
 | Hint bar / Glyph | Button: A, B, X, Y, L1, R1 | Hint bar | `.en-glyph`, `.en-glyph--shoulder` (L1 and R1) |
-| Tabs / Tab | State: Default, Selected, Focused; New: No, Yes | Tabs | `.en-tab`, `aria-selected="true"`, `.en-tab__count`, `.en-dot`; Focused is keyboard focus |
+| Tabs / Tab | State: Default, Selected, Focused; New: No, Yes; Look: Enamel, Baseline | Tabs | `.en-tab`, `aria-selected="true"`, `.en-tab__count`, `.en-dot`; Focused is keyboard focus |
 | Tabs | none | Tabs | `.en-tabs` |
-| List / Row | State: Default, Focused; Message: No, Yes | List row, Message in a row | `.en-row`, `.en-row__meta`, `.en-row__message` |
-| Tile | Size: Default, Large; State: Default, Focused | Tile | `.en-tile`, `.en-tile--large`, `.en-tile__frame`, `.en-tile__title` |
-| Button / Default | State: Default, Focused | Button | `.en-button`; focus is `:focus-visible` or `data-focused="true"` |
-| Button / Primary | State: Default, Focused | Button | `.en-button.en-button--primary` |
-| Button / Icon | State: Default, Focused | Button | `.en-button.en-button--icon` |
+| List / Row | State: Default, Focused; Message: No, Yes; Look: Enamel, Baseline | List row, Message in a row | `.en-row`, `.en-row__meta`, `.en-row__message` |
+| Tile | Size: Default, Large; State: Default, Focused; Look: Enamel, Baseline | Tile | `.en-tile`, `.en-tile--large`, `.en-tile__frame`, `.en-tile__title` |
+| Button / Default | State: Default, Focused; Look: Enamel, Baseline | Button | `.en-button`; focus is `:focus-visible` or `data-focused="true"` |
+| Button / Primary | State: Default, Focused; Look: Enamel, Baseline | Button | `.en-button.en-button--primary` |
+| Button / Icon | State: Default, Focused; Look: Enamel, Baseline | Button | `.en-button.en-button--icon` |
 | Toggle | On: No, Yes; State: Default, Focused | Toggle | `.en-toggle`, `aria-pressed` |
 | Progress | Size: Default, Thin | Progress | `.en-progress`, `.en-progress__fill`, `.en-progress--thin` |
 | Progress / Head | none | Progress | `.en-progress__head` |
@@ -117,15 +140,15 @@ Every component that can take focus has a separate focused variant, because Penp
 | Side menu | none | Side menu | `.en-menu` |
 | Action bar | none (its buttons have their own) | Action bar | `.en-actionbar` |
 | Picker / Row | State: Default, Current, Focused; Description: No, Yes | Picker dialog | `.en-picker__row`, `.en-picker__desc`; Current is `aria-current="true"` |
-| Picker / Panel | none (its rows have their own) | Picker dialog | `.en-picker`, `.en-picker__title`, `.en-picker__rows`, `.en-picker__cancel` |
+| Picker / Panel | Look: Enamel, Baseline (its rows have their own) | Picker dialog | `.en-picker`, `.en-picker__title`, `.en-picker__rows`, `.en-picker__cancel` |
 | Picker / Dialog | none | Picker dialog | `.en-dialog` with its `.en-picker` |
-| Toast | Kind: Text, Icon, Progress | Toast | `.en-toast`, `.en-toast__icon`, `.en-toast__text` |
+| Toast | Kind: Text, Icon, Progress; Look: Enamel, Baseline | Toast | `.en-toast`, `.en-toast__icon`, `.en-toast__text` |
 | Step label | none | Step label | `.en-steplabel` |
-| Band / Filled | none (never takes focus) | Group band | `.en-band` |
+| Band / Filled | Look: Enamel, Baseline (never takes focus) | Group band | `.en-band` |
 | Band / Outline | none (never takes focus) | Group band | `.en-band.en-band--outline` |
 | Badge | Ground: Default, Focused row | Badge | `.en-badge` (on a focused row it turns to the page colour) |
-| List / Destructive row | State: Default, Focused, Pressed | Destructive row | `.en-row.en-row--destructive`; Pressed is `data-pressed="true"` |
-| Numbered steps / Step | none | Numbered steps | `.en-steps > li` |
+| List / Destructive row | State: Default, Focused, Pressed; Look: Enamel, Baseline | Destructive row | `.en-row.en-row--destructive`; Pressed is `data-pressed="true"` |
+| Numbered steps / Step | Look: Enamel, Baseline | Numbered steps | `.en-steps > li` |
 | Numbered steps | none | Numbered steps | `.en-steps` |
 | Stat panel | Kind: Counts, Not set | Stat panel | `.en-statpanel`, `.en-statpanel__number`, `.en-statpanel__path`, `.en-statpanel__notset` |
 | Stat pair | none | Stat panel | `.en-statpair` |
@@ -140,7 +163,7 @@ Not drawn: Enamel has no text or path field; onboarding chooses folders with the
 
 Every token keeps its Enamel name without the leading `--`. Tokens that refer to another token in Enamel refer to it in Penpot too. Penpot sizes are in px, so a rem value is written out at 16px to 1rem, the browser's default text size; a value that grows on wide pages (written as `clamp()`) keeps its base size. Each such token says so in the Note column.
 
-Left out, because Penpot has no place for them: the motion tokens (Group D), the speckle images (`--en-speckle-fill`, `--en-speckle-page`, `--en-speckle-page-accent`, drawn as shapes instead), the satin light gradient (`--en-satin-light`), the interface size (`--en-root-size`), the backdrop blur (`--en-c-backdrop-blur`, as Penpot has no blur token), and the component tokens that depend on the screen (`--en-c-picker-min`, `--en-c-picker-max`, `--en-c-shelf-room`, `--en-c-hintbar-height`).
+Left out, because Penpot has no place for them: the motion tokens (Group D), the speckle images (`--en-speckle-fill`, `--en-speckle-page`, `--en-speckle-page-accent`, drawn as shapes instead), the satin light gradient (`--en-satin-light`), the interface size (`--en-root-size`), the backdrop blur (`--en-c-backdrop-blur`, as Penpot has no blur token), the component tokens that depend on the screen (`--en-c-picker-min`, `--en-c-picker-max`, `--en-c-shelf-room`, `--en-c-hintbar-height`), and `--en-c-underside-spread`, which keeps the accent from showing at a face's corners when the underside is gone: Penpot draws the underside as a bottom stroke, which has no corners to hide.
 
 ### Token set "Enamel"
 
@@ -174,7 +197,6 @@ Left out, because Penpot has no place for them: the motion tokens (Group D), the
 | `en-text-soft` | color | `{en-grey-2}` | `--en-text-soft` | `var(--en-grey-2)` |  |
 | `en-text-muted` | color | `{en-grey-3}` | `--en-text-muted` | `var(--en-grey-3)` |  |
 | `en-focus-ring` | color | `{en-accent}` | `--en-focus-ring` | `var(--en-accent)` |  |
-| `en-focus-fill` | color | `{en-cream}` | `--en-focus-fill` | `var(--en-cream)` |  |
 | `en-focus-fill-ink` | color | `{en-grey-7}` | `--en-focus-fill-ink` | `var(--en-grey-7)` |  |
 | `en-success` | color | `{en-green}` | `--en-success` | `var(--en-green)` |  |
 | `en-warning` | color | `{en-yellow}` | `--en-warning` | `var(--en-yellow)` |  |
@@ -201,22 +223,14 @@ Left out, because Penpot has no place for them: the motion tokens (Group D), the
 | `en-size-tile-portrait` | sizing | `200` | `--en-size-tile-portrait` | `12.5rem` | rem: at 16px to 1rem |
 | `en-radius` | border radius | `2` | `--en-radius` | `2px` |  |
 | `en-radius-pill` | border radius | `999` | `--en-radius-pill` | `999px` |  |
-| `en-radius-face` | border radius | `8` | `--en-radius-face` | `8px` |  |
-| `en-radius-panel` | border radius | `12` | `--en-radius-panel` | `12px` |  |
 | `en-focus-ring-width` | border width | `4` | `--en-focus-ring-width` | `4px` |  |
 | `en-focus-ring-offset` | dimension | `4` | `--en-focus-ring-offset` | `4px` |  |
-| `en-focus-underside` | dimension | `4` | `--en-focus-underside` | `4px` |  |
 | `en-lift` | dimension | `4` | `--en-lift` | `4px` |  |
 | `en-focus-affordance` | dimension | `10` | `--en-focus-affordance` | `10px` |  |
 | `en-shadow-1` | shadow | `the same layers, in px` | `--en-shadow-1` | `0px 2px 2px 0px #0000003D` |  |
 | `en-shadow-2` | shadow | `the same layers, in px` | `--en-shadow-2` | `0px 3px 6px 0px #0000003D` |  |
 | `en-shadow-3` | shadow | `the same layers, in px` | `--en-shadow-3` | `0px 12px 16px 0px #0000003D` |  |
 | `en-shadow-4` | shadow | `the same layers, in px` | `--en-shadow-4` | `0px 24px 32px 0px #0000003D` |  |
-| `en-satin-edge` | shadow | `the same layers, in px` | `--en-satin-edge` | `inset 0 0 0 1px rgba(255, 255, 255, 0.05), inset 0 1px 0 rgb…` |  |
-| `en-satin-shadow` | shadow | `the same layers, in px` | `--en-satin-shadow` | `0 4px 8px rgba(0, 0, 0, 0.22)` |  |
-| `en-lift-shadow` | shadow | `the same layers, in px` | `--en-lift-shadow` | `0 12px 16px rgba(0, 0, 0, 0.32)` |  |
-| `en-press-shadow` | shadow | `the same layers, in px` | `--en-press-shadow` | `0 1px 4px rgba(0, 0, 0, 0.3)` |  |
-| `en-sunken` | shadow | `the same layers, in px` | `--en-sunken` | `inset 0 1px 4px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(255…` |  |
 
 ### Token set "Enamel components"
 
@@ -257,12 +271,34 @@ Left out, because Penpot has no place for them: the motion tokens (Group D), the
 | `en-c-tile-width-large` | sizing | `{en-c-tile-large-max}` | `--en-c-tile-width-large` | `clamp(12rem, 75cqi, var(--en-c-tile-large-max))` | a share of the shelf's width, between limits: Penpot has the widest |
 | `en-c-backdrop-strength` | opacity | `0.85` | `--en-c-backdrop-strength` | `85%` | a percentage: written as an opacity |
 | `en-c-speckle-accent` | opacity | `0.1` | `--en-c-speckle-accent` | `0.1` |  |
-| `en-c-rise` | dimension | `{en-lift}` | `--en-c-rise` | `var(--en-lift)` |  |
+| `en-c-rise` | dimension | `{en-focus-rise}` | `--en-c-rise` | `var(--en-focus-rise)` |  |
 | `en-c-satin-shadow` | shadow | `{en-satin-shadow}` | `--en-c-satin-shadow` | `var(--en-satin-shadow)` |  |
 | `en-c-lift-shadow` | shadow | `{en-lift-shadow}` | `--en-c-lift-shadow` | `var(--en-lift-shadow)` |  |
 | `en-c-press-shadow` | shadow | `{en-press-shadow}` | `--en-c-press-shadow` | `var(--en-press-shadow)` |  |
 
-### Token sets "Accent/coral", "Accent/sage" and "Look/lighter"
+### Token sets "Look/Enamel" and "Look/Baseline"
+
+The tokens that differ between the two looks, under the code's names. They are in these two sets only, not in "Enamel"; the Look theme makes one of the two active. `en-focus-rise` (through `en-c-rise`) and `en-focus-glow` are bound to no shape, because Penpot does not draw the rise or the tile's glow; `en-focus-fill-pressed` is on the Pressed sample of the Token reference page and `en-toggle-knob` on the knob of a toggle that is off.
+
+| Penpot token | Penpot type | Value in "Look/Enamel" | Value in "Look/Baseline" | Enamel token | Note |
+|---|---|---|---|---|---|
+| `en-radius-face` | border radius | `8` | `{en-radius}` | `--en-radius-face` |  |
+| `en-radius-panel` | border radius | `12` | `{en-radius}` | `--en-radius-panel` |  |
+| `en-satin-edge` | shadow | the same layers, in px | a transparent shadow | `--en-satin-edge` |  |
+| `en-satin-shadow` | shadow | the same layers, in px | a transparent shadow | `--en-satin-shadow` |  |
+| `en-lift-shadow` | shadow | the same layers, in px | a transparent shadow | `--en-lift-shadow` |  |
+| `en-press-shadow` | shadow | the same layers, in px | a transparent shadow | `--en-press-shadow` |  |
+| `en-sunken` | shadow | the same layers, in px | a transparent shadow | `--en-sunken` |  |
+| `en-focus-underside` | dimension | `4` | `0` | `--en-focus-underside` |  |
+| `en-focus-rise` | dimension | `{en-lift}` | `0` | `--en-focus-rise` |  |
+| `en-focus-glow` | opacity | `1` | `0` | `--en-focus-glow` | a percentage: written as an opacity |
+| `en-focus-fill` | color | `{en-cream}` | `#FFFFFF` | `--en-focus-fill` |  |
+| `en-focus-fill-pressed` | color | `{en-cream-pressed}` | `{en-grey-1}` | `--en-focus-fill-pressed` |  |
+| `en-toggle-knob` | color | `{en-cream}` | `#FFFFFF` | `--en-toggle-knob` |  |
+
+Left out of the two sets, because Penpot has no place for them: the satin light and the three speckle images, which the Look variant hides instead.
+
+### Token sets "Accent/coral", "Accent/sage" and "Lighter fallback/On"
 
 | Penpot token | Value in "Accent/coral" | Value in "Accent/sage" | Enamel |
 |---|---|---|---|
@@ -270,7 +306,7 @@ Left out, because Penpot has no place for them: the motion tokens (Group D), the
 | `en-accent-ink` | `{en-accent-coral-ink}` | `{en-accent-sage-ink}` | `--en-accent-ink`, switched by `data-en-accent` |
 | `en-accent-glow` | `#EE8A726B` | `#B7CC946B` | `--en-accent-glow`, a colour mix of the accent at 42% |
 
-| Penpot token | Value in "Look/lighter" | Enamel |
+| Penpot token | Value in "Lighter fallback/On" | Enamel |
 |---|---|---|
 | `en-c-satin-shadow`, `en-c-lift-shadow`, `en-c-press-shadow` | a transparent shadow | `0 0 transparent` under `data-en-lighter="true"` |
 | `en-c-rise` | `0` | `0px` under `data-en-lighter="true"` |
