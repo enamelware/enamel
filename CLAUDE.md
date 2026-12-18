@@ -20,15 +20,18 @@ docs/index.html, docs/components.html, docs/motion.html, docs/resize.html, docs/
 
 The workflow is the handbook plugin's: /enamelware:draft, /enamelware:next and /enamelware:tidy, their helper agents and scripts, set up by `.claude/enamelware.json` (the board, write areas, the decision log, releases, Kettle Video, the Penpot file new designs come from, how a branch is tried). `docs/how-this-repo-is-built.md` explains it for visitors.
 
-- **Checks** only through `scripts/test.sh`: quick runs the unit tests, the build and structure checks, and the device's Firefox only on the style guide pages the change touches, in full and reduced motion; `full` runs everything, including the complete style guide check in Firefox.
+- **Checks** only through `scripts/test.sh`: quick runs the unit tests, the build and structure checks, and the device's Firefox only on the style guide pages the change touches, in full and reduced motion; `full` runs everything, including the complete style guide check in Firefox. Firefox running without a window never gets keyboard focus, so focus styles are checked in the CSS, never tried live there.
 - **Extra hard stops,** on top of the handbook's: copying anything of Valve's, or doing more to the Steam client than read it; adding, renaming or removing a token, component class, state attribute or script function the issue doesn't ask for (apps use these names), or adding a rule it doesn't ask for; anything that could change, move or delete files outside the repo; security; the issue and this file contradicting each other.
 - **Files behind the size limits** (the handbook's "Sizes"): a screen here is a component or a style guide page; the files are the tokens file `tokens/enamel.css`, the style guide launcher and its local server `tools/serve.py`, and the licence files `LICENSE` and `NOTICE.md`. Enamel has no settings file, keeps no data of its own and copies in no files from elsewhere; regenerated files are the ones the build scripts write.
 - **After a change** to tokens, rules or components: the build scripts, as the top of this file says, and run them twice to see the second run changes nothing.
-- **Releases** happen in the merge step of the issue that finishes a version, after the full check (the settings' `releases`, whose `afterRelease` command runs once the version is tagged; none yet): every change apps would notice bumps `VERSION` and adds a plain-language `CHANGELOG.md` entry saying what apps must change for any rename or removal.
+- **Releases** happen in the merge step of the issue that finishes a version, after the full check (the settings' `releases`, whose `afterRelease` command runs once the version is tagged; none yet): every change apps would notice bumps `VERSION` and adds a plain-language `CHANGELOG.md` entry saying what apps must change for any rename or removal. When a merge step tags a version, the report starts with the release steps still done by hand, as "How a version is released" in `docs/release-files.md` gives them (the publish step only while no `afterRelease` command runs), with the real version filled in, and says Kettle Video can move to it with an "Update Enamel to <version>" issue in its own repo.
 - **Kettle Video** is read only through `enamelware-peek`, never changed from here: what it needs goes in the testing comment and the report.
 - **Gaps found by apps** arrive as issues here, one per gap, in Drafted with the label `gap`, linked to the app's issue that waits for it. The app's issue goes on once the gap is fixed, released and brought in.
-- **Trying a branch** with the style guide launcher's "Try a branch" never changes this folder: the branch is served from the copy in `enamel-try-branch`, next to it, which is where a branch's own commands are run. Enamel keeps no data of its own, so the handbook's rule on backing up data before trying a branch doesn't apply.
+- **Trying a branch** with the style guide launcher's "Try a branch" never changes this folder: the branch is served from the copy in `enamel-try-branch`, next to it, which is where a branch's own commands are run. Enamel keeps no data of its own, so the handbook's rule on backing up data before trying a branch doesn't apply. Testing comments say how to open it: click the launcher's terminal window, then press Enter.
 - "#N failed: <what happened>" (several numbers allowed) comments the feedback on the issue and moves it to More to do, without starting the fix.
+- **`pkill -f`** never takes a pattern that also appears in its own command line: it stops the shell it runs in (handbook candidate, handbook#3).
+- **Screenshots** can't be attached to issues with the GitHub command line tool (handbook candidate, handbook#4).
+- **Moving an issue** to another repo rewrites its bare `#N` links to `owner/repo#N` and gives its comments new ids (handbook candidate, handbook#5).
 
 ## Hard rules
 
@@ -36,7 +39,7 @@ The workflow is the handbook plugin's: /enamelware:draft, /enamelware:next and /
 - Case-study and portfolio material never goes in this repo; it is kept outside it.
 - Scripts are kept in tools/; the shell wrapper the workflow runs, `scripts/test.sh`, is in scripts/.
 - Do not rename, add or remove tokens or rules unless asked. If one seems missing, say so in the report instead.
-- Commit and push only as /enamelware:next describes: issue branches and their pull requests on GitHub, and `main` only in its merge step.
+- Commit and push only as /enamelware:next describes: issue branches and their pull requests on GitHub, and `main` only in its merge step. The old repo, `enamel-archive`, is kept for now and never receives pushes.
 - No file names a capture size or a device as the source of a value; the rest of the layout rule is DESIGN.md Part 2.
 - Verify your own work: the CSS parses; the page opens without errors; every token in enamel.css appears on the page and in DESIGN.md Part 1 with the same value; the page uses no colour that is not a token; running the DESIGN.md script twice changes nothing the second time.
 
