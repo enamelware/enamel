@@ -39,6 +39,8 @@ def indent(s):
 TAB_MOVIES = '<button class="en-tab" role="tab" aria-selected="{sel}"{extra}>Movies <span class="en-tab__count">3</span></button>'
 TAB_TV = ('<button class="en-tab" role="tab" aria-selected="false">TV shows <span class="en-tab__count">1</span>'
           '<span class="en-dot" role="img" aria-label="New"></span></button>')
+# Draws the :focus-visible ring on a static example (docs/site.css).
+FOCUS_RING = ' data-demo="focus-visible"'
 TOGGLE = '''
 <div class="en-row">
   Keep screen awake
@@ -86,6 +88,19 @@ def badged_row(title, badge, focused=False):
 def badged_tab(label, badge, selected=False, extra=""):
     return (f'<button class="en-tab" role="tab" aria-selected="{"true" if selected else "false"}"{extra}>'
             f'{html.escape(label)} <span class="en-badge">{html.escape(badge)}</span></button>')
+
+
+def drive_tab(label, icon="", meta=None, selected=False, extra=""):
+    """A tab with an optional icon and second line. The label and the second line
+    share one plain element, so they sit one under the other."""
+    text = html.escape(label)
+    if meta:
+        text = f'<span>{text} <span class="en-tab__meta">{html.escape(meta)}</span></span>'
+    return f'<button class="en-tab" role="tab" aria-selected="{"true" if selected else "false"}"{extra}>{icon}{text}</button>'
+
+
+def one_tab(tab):
+    return f'<div class="en-tabs" role="tablist">{tab}</div>'
 
 
 def message_row(title, meta, message=None, focused=False):
@@ -335,17 +350,34 @@ SECTIONS = [
     ("tabs", "Tabs",
      "Pill tabs that switch between the main lists of a screen, such as Movies and TV shows.",
      "On a controller, tabs are switched with L1 and R1 and never show focus. "
-     "For keyboard use only, a tab shows the accent ring.", [
+     "For keyboard use only, a tab shows the accent ring. A tab can start with an icon, in the label's colour, and "
+     "have a second line under its label, such as which card is in and how many videos it holds. The second line stays "
+     "on one line and ends in an ellipsis (…) when it is too long, so put nothing there that a person can't do "
+     "without; screen readers still read all of it. Put the label and the second line together in one plain <span>, "
+     "and a count, dot or badge after it.", [
         ex("Selected", f'<div class="en-tabs" role="tablist">{TAB_MOVIES.format(sel="true", extra="")}</div>', "center"),
         ex("Not selected", f'<div class="en-tabs" role="tablist">{TAB_MOVIES.format(sel="false", extra="")}</div>', "center"),
         ex("Not selected, something new", f'<div class="en-tabs" role="tablist">{TAB_TV}</div>', "center"),
-        # data-demo draws the :focus-visible ring on a static example (docs/site.css).
-        ex("Keyboard focus", f'<div class="en-tabs" role="tablist">'
-           f'{TAB_MOVIES.format(sel="true", extra=" data-demo=\"focus-visible\"")}</div>', "center"),
+        ex("Keyboard focus", one_tab(TAB_MOVIES.format(sel="true", extra=FOCUS_RING)), "center"),
         ex("Row of tabs", f'''
             <div class="en-tabs" role="tablist">
               {TAB_MOVIES.format(sel="true", extra="")}
               {TAB_TV}
+            </div>''', "center", wide=True, copy=True),
+        ex("Icon, not selected", one_tab(drive_tab("SD card", CARD_ICON)), "center"),
+        ex("Icon, selected", one_tab(drive_tab("SD card", CARD_ICON, selected=True)), "center"),
+        ex("Icon, keyboard focus", one_tab(drive_tab("SD card", CARD_ICON, selected=True, extra=FOCUS_RING)), "center"),
+        ex("Icon and second line, not selected", one_tab(drive_tab("SD card", CARD_ICON, "SD512 · 24 videos")), "center"),
+        ex("Icon and second line, selected",
+           one_tab(drive_tab("SD card", CARD_ICON, "SD512 · 24 videos", selected=True)), "center"),
+        ex("Icon and second line, keyboard focus",
+           one_tab(drive_tab("SD card", CARD_ICON, "SD512 · 24 videos", selected=True, extra=FOCUS_RING)), "center"),
+        ex("Second line cut short", one_tab(drive_tab(
+            "SD card", CARD_ICON, "Holiday films from the family, 2009 to 2024 · 1,204 videos in 38 folders")), "center"),
+        ex("Row of drives", f'''
+            <div class="en-tabs" role="tablist">
+              {drive_tab("Internal storage", STORAGE_ICON, "/home · 6 videos")}
+              {drive_tab("SD card", CARD_ICON, "SD512 · 24 videos", selected=True)}
             </div>''', "center", wide=True, copy=True),
      ]),
     ("row", "List row",
@@ -625,7 +657,7 @@ EXTRA = {
 # focused, where it can be. Base and the lighter fallback are not components.
 BOTH_LOOKS = {
     "hintbar": ["Default"],
-    "tabs": ["Row of tabs"],
+    "tabs": ["Row of tabs", "Row of drives"],
     "row": ["Stacked rows"],
     "tile": ["Focused", "Shelf, large tile focused"],
     "button": ["Default", "Focused", "Primary", "Pressed"],

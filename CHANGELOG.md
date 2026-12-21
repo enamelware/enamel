@@ -2,6 +2,30 @@
 
 Each version of Enamel, newest first. Apps copy a version and re-sync after a new one; check the entry before updating. A version is released only once its entry is written and its git tag (for example `v0.6.0`) is pushed; each entry says which apps should adopt it and when. "Visual" means things look or move differently; no existing name changed unless the entry says so.
 
+## 0.22.0, 2026-12-21 (feature)
+
+A tab can have an icon and a second line (#87), so a tab can be a place, such as a device's own storage or an SD card, and say what is on it. Kettle Video found the gap in its folder navigation, where each drive is a tab. A tab with neither looks exactly as before.
+
+**Renamed or removed: none.** One component class is new; no token, component class, component variable, state attribute, or script function or event was renamed or removed, and no token, component variable, state attribute, or script function or event was added.
+
+**Who should adopt it, and when:** Kettle Video, whenever it next re-syncs, then uses the icon and the second line in its folder navigation. Other apps whenever they need a tab of this kind.
+
+**What each app must do to pick it up:**
+- Re-sync the three main files. Tabs an app already has need no change.
+- For an icon, put a `.en-icon` first in the tab, with `aria-hidden="true"`.
+- For a second line, put the label and the line together in one plain `<span>`: `<span>SD card <span class="en-tab__meta">SD512 · 24 videos</span></span>`. A count, dot or badge goes after that `<span>`.
+- Put nothing in the second line that a person can't do without: when it is too long for its space it is cut short.
+
+Added:
+- `.en-tab__meta`: a tab's second line, under its label, in the small text size and regular weight, written as typed. It is muted, and brighter on the selected tab, as a count is. Too long for its space, it stays on one line and ends in an ellipsis (…), the only text in Enamel that is cut short; the label still wraps, and screen readers still read the whole line.
+- An icon in a tab: `.en-icon`, which Enamel already had, works as the first thing in a tab and takes the label's colour in every state.
+
+Changed:
+- The getting-started guide and the example page load 0.20.0, the newest release, from jsDelivr.
+
+Style guide:
+- The Components page shows a tab with an icon, and with an icon and a second line, in each state, a second line cut short, and two drives side by side in both looks.
+
 ## 0.20.0, 2026-12-13 (feature)
 
 Tokens for font weights and a tight line height (#68): the weights and the one line height the components wrote as plain numbers are now tokens, so the Penpot file can take them from Enamel too. Nothing looks or moves differently.

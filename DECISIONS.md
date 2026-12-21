@@ -4,6 +4,18 @@ A dated log of design decisions for the Enamel design system. Newest first.
 
 Kettle is the family of apps Enamel was built for; Kettle Video is the first of them and the first app built on Enamel.
 
+## 2026-12-21, a tab's icon and second line (0.22.0, #87)
+
+**The second line's class is `.en-tab__meta`, after a list row's `.en-row__meta`.** It holds the same kind of text, such as a number of videos, in the same size, and turns from muted to soft the same way. The icon needs no class of its own: `.en-icon` already has the size and takes the colour of the text around it.
+
+**The label and the second line share one plain element,** as a picker row's label already is one. The icon, the text and the count, dot or badge then stay the tab's own parts, side by side as before, and no second class is needed for the pair.
+
+**The tab is as tall as a list row with `--en-space-tight` above and below,** 72px at the normal text size, the height the design draws. It is a minimum built from tokens Enamel has, so it grows with larger text, and it is never below the touch target.
+
+**In a tab with an icon and a badge, only the badge moves to another line.** Left to the badge's own wrapping, a long label in a narrow space would drop under its icon.
+
+**Version 0.22.0.** 0.21.0 belongs to #86, which waits for testing, so this change takes the next free number.
+
 ## 2026-12-13, tokens for font weights and a tight line height (0.20.0, #68)
 
 **The four tokens are in Group C, labelled Enamel.** They sit with the font, type sizes and caps tracking, which apps already use. They are labelled Enamel, not Steam baseline, because these weights and this line height were never measured from Gaming Mode; `--en-line-height` stays the baseline one in Group A.
