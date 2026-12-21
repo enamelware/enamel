@@ -167,10 +167,11 @@ MESSAGE_ABOVE_LIST = above_list(
     message("Couldn't search Internal storage for folders. Showing the folders found before.", error=True))
 
 # A row pushes each button in it to its end, so the second one's margin is taken
-# away here to keep the two side by side; that is the app's own layout.
+# away here to keep the two side by side, and in a narrow space the row wraps;
+# that is the app's own layout.
 ROW_WITH_BUTTONS = '''
     <div class="en-rows">
-      <div class="en-row" data-focused="true">
+      <div class="en-row" data-focused="true" style="flex-wrap: wrap; padding-block: var(--en-space-gap)">
         SD card › Films
         <button class="en-button" data-focused="true">Open</button>
         <button class="en-button" style="margin-left: 0">Use folder</button>
