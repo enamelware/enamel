@@ -103,6 +103,19 @@ class Planted(unittest.TestCase):
                 d.write(name, b"\x89PNG\r\n", binary=True)
                 self.assertTrue(any(name in f and "image" in f for f in d.problems()))
 
+    def test_a_design_snapshots_png_passes(self):
+        with Folder() as d:
+            d.write("docs/designs/a-design/a-board.png", b"\x89PNG\r\n", binary=True)
+            self.assertEqual(d.problems(), [])
+
+    def test_other_images_near_the_designs_still_fail(self):
+        for name in ("docs/designs/board.png", "docs/designs/a-design/board.jpg", "docs/designs/a-design/board.svg",
+                     "docs/designs/a-design/more/board.png", "docs/designs/a-design/A board.png",
+                     "other/docs/designs/a-design/board.png"):
+            with self.subTest(name), Folder() as d:
+                d.write(name, b"\x89PNG\r\n", binary=True)
+                self.assertTrue(any(name in f and "image" in f for f in d.problems()))
+
     def test_a_tracked_local_claude_file_fails(self):
         for rel in rc.LOCAL_FILES:
             with self.subTest(rel=rel), Folder() as d:

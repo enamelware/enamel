@@ -7,7 +7,9 @@ It reads every file that would be published (tracked or new, not ignored)
 and fails on:
   - a reference folder;
   - a screenshot or other image, as a file or written into a page as a
-    picture, unless it is one of the style guide's own assets (ASSETS). The
+    picture, unless it is one of the style guide's own assets (ASSETS) or a
+    design snapshot's PNG in docs/designs/ (DESIGN_IMAGE), looked at by a
+    person or Claude Code before it is saved, since no check reads pictures. The
     speckle is drawn in the tokens as a small SVG, which is allowed;
   - a name starting with Steam's variable prefix or its system or colour
     names;
@@ -48,6 +50,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ASSETS = {"docs/artwork/example/motif.svg"} | {
     f"docs/artwork/example/{kind}.png" for kind in ("capsule", "wide-capsule", "hero", "logo", "icon")} | {
     f"docs/getting-started/{look}-look.png" for look in ("enamel", "baseline")}
+# A design snapshot's board (#87): a PNG right inside its own folder in docs/designs/.
+DESIGN_IMAGE = re.compile(r"docs/designs/[a-z0-9-]+/[a-z0-9-]+\.png")
 IMAGE_EXT = (".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp", ".avif", ".heic", ".tif", ".tiff", ".ico", ".svg")
 LOCAL_FILES = (".claude/settings.local.json", "CLAUDE.local.md")
 NOREPLY = re.compile(r"\d+\+enamelware@users\.noreply\.github\.com$")
@@ -246,6 +250,8 @@ def problems(root=ROOT):
     for rel in tracked(root) & set(LOCAL_FILES):
         found.append(f"{rel}: a local Claude Code file is tracked by git")
     for rel in files:
+        if DESIGN_IMAGE.fullmatch(rel):
+            continue
         if rel.lower().endswith(IMAGE_EXT) and rel not in ASSETS:
             found.append(f"{rel}: an image that is not one of the style guide's own assets")
             continue
