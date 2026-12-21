@@ -148,10 +148,16 @@ STATES = [
 # APCA's level for text at least 24px, or bold at 16px (Lc 60), which the
 # one "apca" pair below is held to instead of 4.5:1.
 APCA_LARGE_OR_BOLD = 60
+# A disabled button's label on a focused row, the one "disabled" pair below:
+# WCAG sets no minimum for a control that is off, and Enamel holds it to this.
+DISABLED = 3.8
 
 # Text (or graphic) on background, for every pair the components use.
 # A background of ("glow", base) is --en-accent-glow laid over base; one of
-# ("fleck", colour) is the page with its strongest speckle fleck in that colour.
+# ("fleck", colour) is the page with its strongest speckle fleck in that colour;
+# one of ("fill", variable, base) is a component's see-through fill over base.
+# A button's label is checked on every background the style guide shows one on.
+REST, OFF = "--en-c-button-fill", "--en-c-button-fill-disabled"
 PAIRS = [
     ("Hint bar", "label", "--en-text-strong", "--en-surface-bar", "text"),
     ("Hint bar", "glyph letter", "--en-focus-fill-ink", "--en-focus-fill", "text"),
@@ -170,12 +176,16 @@ PAIRS = [
     ("Tile", "frame label", "--en-text-muted", "--en-surface-raised", "text"),
     ("Tile", "title", "--en-text-soft", "--en-surface-page", "text"),
     ("Tile", "focus ring", "--en-focus-ring", "--en-surface-page", "graphic"),
-    ("Button", "label", "--en-text", "--en-surface-control", "text"),
+    ("Button", "label, on the page", "--en-text", ("fill", REST, "--en-surface-page"), "text"),
+    ("Button", "label, on a row", "--en-text", ("fill", REST, "--en-surface-raised"), "text"),
+    ("Button", "label, on a focused row", "--en-text", ("fill", REST, "--en-surface-control"), "text"),
     ("Button", "focused label", "--en-focus-fill-ink", "--en-focus-fill", "text"),
     ("Button", "primary label", "--en-accent-ink", "--en-accent", "text"),
     ("Button", "pressed label", "--en-focus-fill-ink", "--en-focus-fill-pressed", "text"),
     ("Button", "focus underside, on a row", "--en-focus-ring", "--en-surface-raised", "graphic"),
-    ("Button", "disabled label", "--en-text-muted", "--en-surface-control", "disabled"),
+    ("Button", "disabled label, on the page", "--en-text-muted", ("fill", OFF, "--en-surface-page"), "text"),
+    ("Button", "disabled label, on a row", "--en-text-muted", ("fill", OFF, "--en-surface-raised"), "text"),
+    ("Button", "disabled label, on a focused row", "--en-text-muted", ("fill", OFF, "--en-surface-control"), "disabled"),
     ("Toggle", "off thumb", "--en-toggle-knob", "--en-surface-control", "graphic"),
     ("Toggle", "on thumb", "--en-accent-ink", "--en-accent", "graphic"),
     ("Toggle", "on track, on a row", "--en-accent", "--en-surface-raised", "graphic"),
@@ -190,7 +200,8 @@ PAIRS = [
     ("Side menu", "current item, on the page", "--en-text-strong", ("glow", "--en-surface-page"), "text"),
     ("Side menu", "focused item", "--en-text-strong", "--en-surface-control", "text"),
     ("Side menu", "focus bar", "--en-accent", "--en-surface-control", "graphic"),
-    ("Action bar", "button label", "--en-text", "--en-surface-control", "text"),
+    ("Action bar", "button label", "--en-text", ("fill", REST, "--en-surface-bar"), "text"),
+    ("Action bar", "disabled button label", "--en-text-muted", ("fill", OFF, "--en-surface-bar"), "text"),
     ("Action bar", "focused button on the bar", "--en-focus-fill", "--en-surface-bar", "graphic"),
     ("Picker", "question, over the darkened page", "--en-text-strong", "--en-surface-bar", "text"),
     ("Picker", "row title", "--en-text", "--en-surface-raised", "text"),
@@ -584,6 +595,16 @@ def blend(over, alpha, base):
     return "#%02X%02X%02X" % tuple(round(alpha * x + (1 - alpha) * y) for x, y in zip(o, b))
 
 
+def see_through(variable):
+    """(token, strength) of a component variable that is a token's colour made
+    see-through: color-mix(in srgb, var(token) N%, transparent)."""
+    value = dict(declarations(read(COMPONENTS))).get(variable, "")
+    m = re.fullmatch(r"color-mix\(in srgb, var\((--en-[\w-]+)\) (\d+(?:\.\d+)?)%, transparent\)", value)
+    if not m:
+        raise ValueError(f"{variable} is not a token's colour made see-through: {value!r}")
+    return m.group(1), float(m.group(2)) / 100
+
+
 def check_contrast():
     """Every component pair, once per look and named accent."""
     groups = en.load()
@@ -604,19 +625,23 @@ def contrast_in_look(look, groups):
                   "--en-accent-ink": base(a["ink"])}
         colour = lambda n: active.get(n) or base(n)
         print(f"\nContrast in the {look} look with the {a['name']} accent (text needs 4.5:1, graphics 3:1, "
-              "disabled controls have no minimum, white on the destructive red needs APCA Lc 60):")
+              f"a disabled button's label on a focused row {DISABLED}:1, white on the destructive red APCA Lc 60):")
         for comp, what, fg, bg, kind in PAIRS:
             if isinstance(bg, tuple) and bg[0] == "fleck":
                 alpha = speckle.ACCENT_STRONGEST if bg[1] == "--en-accent" else speckle.PAGE_STRONGEST
                 b = blend(colour(bg[1]), alpha, colour("--en-surface-page"))
                 bg_name = f"page, {bg[1]} fleck"
+            elif isinstance(bg, tuple) and bg[0] == "fill":
+                token, alpha = see_through(bg[1])
+                b = blend(colour(token), alpha, colour(bg[2]))
+                bg_name = f"fill over {bg[2]}"
             elif isinstance(bg, tuple):
                 b = blend(colour("--en-accent"), strength, colour(bg[1]))
                 bg_name = f"glow over {bg[1]}"
             else:
                 b, bg_name = colour(bg), bg
             r = en.contrast(colour(fg), b)
-            need = {"text": 4.5, "graphic": 3.0, "disabled": None, "apca": None}[kind]
+            need = {"text": 4.5, "graphic": 3.0, "disabled": DISABLED, "apca": None}[kind]
             if kind == "apca":
                 lc = en.apca(colour(fg), b)
                 verdict = f"APCA Lc {lc:.0f}" + (", pass" if lc >= APCA_LARGE_OR_BOLD else ", FAIL")
@@ -627,15 +652,14 @@ def contrast_in_look(look, groups):
                         "and the text is large or bold (DESIGN.md, Part 2)")
                 if note not in notes:
                     notes.append(note)
-            elif need is None:
-                verdict = "below 4.5, allowed (disabled)" if r < 4.5 else "pass"
-                note = f"{comp}, {what}: {r:.2f}:1, below 4.5:1 but disabled controls are exempt"
-                if r < 4.5 and note not in notes:
-                    notes.append(note)
             else:
                 verdict = "pass" if r >= need else "FAIL"
                 if r < need:
                     fail(f"contrast in the {look} look with {a['name']}: {comp}, {what}: {r:.2f}:1 (needs {need}:1)")
+                elif kind == "disabled" and r < 4.5:
+                    note = f"{comp}, {what}: {r:.2f}:1, below 4.5:1 but allowed: the button is off"
+                    if note not in notes:
+                        notes.append(note)
             print(f"  {comp:10} {what:32} {fg:20} on {bg_name:32} {r:5.2f}:1  {kind:8} {verdict}")
 
 

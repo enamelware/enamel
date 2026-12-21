@@ -166,6 +166,17 @@ def above_list(*messages):
 MESSAGE_ABOVE_LIST = above_list(
     message("Couldn't search Internal storage for folders. Showing the folders found before.", error=True))
 
+# A row pushes each button in it to its end, so the second one's margin is taken
+# away here to keep the two side by side; that is the app's own layout.
+ROW_WITH_BUTTONS = '''
+    <div class="en-rows">
+      <div class="en-row" data-focused="true">
+        SD card › Films
+        <button class="en-button" data-focused="true">Open</button>
+        <button class="en-button" style="margin-left: 0">Use folder</button>
+      </div>
+    </div>'''
+
 STEPS_THREE = ("Make one folder for movies and one for TV shows, on this device or on a card.",
                "Copy your videos in. Give each TV show its own folder.",
                "If they are on a card, put it in. Then choose Look again.")
@@ -370,8 +381,9 @@ SECTIONS = [
      ]),
     ("button", "Button",
      "Something to press for an action. The primary button is the main action on a screen.",
-     "Buttons sit on a row. The primary button is the accent colour until it is focused; focused, every button is "
-     "cream on its accent underside. On a controller, set data-pressed=\"true\" while A is held, since a stylesheet "
+     "Buttons sit on a row. At rest a button is a step lighter than whatever is behind it, a focused row included, "
+     "and a disabled one is a step darker. The primary button is the accent colour until it is focused; focused, "
+     "every button is cream on its accent underside. On a controller, set data-pressed=\"true\" while A is held, since a stylesheet "
      "can't see a controller's press; without it, only that movement is missing.", [
         ex("Default", '<button class="en-button">Rescan library</button>', "raised start", copy=True),
         ex("Focused", '<button class="en-button" data-focused="true">Rescan library</button>', "raised start"),
@@ -381,6 +393,7 @@ SECTIONS = [
         ex("Icon, focused", '<button class="en-button en-button--icon" aria-label="More" data-focused="true">&#8943;</button>', "raised start"),
         ex("Pressed", '<button class="en-button" data-focused="true" data-pressed="true">Rescan library</button>', "raised start"),
         ex("Disabled", '<button class="en-button" disabled>Remove</button>', "raised start", copy=True),
+        ex("On a focused row, the first button focused", ROW_WITH_BUTTONS, wide=True),
      ]),
     ("toggle", "Toggle",
      "An on or off switch for a setting. It is a button that says whether it is pressed.", "", [
