@@ -367,13 +367,16 @@ SECTIONS = [
         ex("Icon, not selected", one_tab(drive_tab("SD card", CARD_ICON)), "center"),
         ex("Icon, selected", one_tab(drive_tab("SD card", CARD_ICON, selected=True)), "center"),
         ex("Icon, keyboard focus", one_tab(drive_tab("SD card", CARD_ICON, selected=True, extra=FOCUS_RING)), "center"),
-        ex("Icon and second line, not selected", one_tab(drive_tab("SD card", CARD_ICON, "SD512 · 24 videos")), "center"),
-        ex("Icon and second line, selected",
-           one_tab(drive_tab("SD card", CARD_ICON, "SD512 · 24 videos", selected=True)), "center"),
-        ex("Icon and second line, keyboard focus",
-           one_tab(drive_tab("SD card", CARD_ICON, "SD512 · 24 videos", selected=True, extra=FOCUS_RING)), "center"),
         ex("Second line cut short", one_tab(drive_tab(
             "SD card", CARD_ICON, "Holiday films from the family, 2009 to 2024 · 1,204 videos in 38 folders")), "center"),
+        # Wide, so that the second line is shown whole.
+        ex("Icon and second line, not selected", one_tab(drive_tab("SD card", CARD_ICON, "SD512 · 24 videos")),
+           "center", wide=True),
+        ex("Icon and second line, selected",
+           one_tab(drive_tab("SD card", CARD_ICON, "SD512 · 24 videos", selected=True)), "center", wide=True),
+        ex("Icon and second line, keyboard focus",
+           one_tab(drive_tab("SD card", CARD_ICON, "SD512 · 24 videos", selected=True, extra=FOCUS_RING)),
+           "center", wide=True),
         ex("Row of drives", f'''
             <div class="en-tabs" role="tablist">
               {drive_tab("Internal storage", STORAGE_ICON, "/home · 6 videos")}

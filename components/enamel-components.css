@@ -279,8 +279,8 @@ input, textarea, [contenteditable]:not([contenteditable="false"]), [data-en-sele
   display: grid;
   grid-template-columns: minmax(0, max-content);
   min-width: 0;
-  text-align: left;
 }
+.en-tab:has(> .en-icon), .en-tab:has(.en-tab__meta) { text-align: left; }
 .en-tab__meta {
   overflow: hidden;
   color: var(--en-text-muted);
