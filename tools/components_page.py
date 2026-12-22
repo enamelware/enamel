@@ -710,7 +710,7 @@ SECTIONS = [
      ]),
     ("lighter", "Lighter fallback",
      "One switch for devices that stutter: data-en-lighter=\"true\" on the page's root drops the soft shadows and the "
-     "lift and press movement. Colours, cream focus, the accent underside and the speckle all stay.",
+     "lift and press movement, and a top bar's blur and shadow (the bar is solid near black there). Colours, cream focus, the accent underside and the speckle all stay.",
      "Compare the two below, or use the Lighter fallback switch at the bottom of the menu to see the whole guide this way.", [
         ex("Full", '<button class="en-button" data-focused="true">Rescan library</button>', "raised start"),
         ex("Lighter", '<div data-en-lighter="true"><button class="en-button" data-focused="true">Rescan library</button></div>', "raised start"),
