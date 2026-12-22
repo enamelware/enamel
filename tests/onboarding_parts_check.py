@@ -111,8 +111,10 @@ async (args) => {
 
   // Message in a row
   // A message in a destructive row (#21) has its own colours, checked by destructive_row_check.
+  // A message at a row's end (#93) keeps its space and fades with the row's focus, checked by row_actions_check.
   const DESTRUCTIVE = '.en-row--destructive, .en-picker__row--destructive';
-  const messages = [...document.querySelectorAll(`${R} .en-row__message`)].filter(m => !m.closest(DESTRUCTIVE));
+  const messages = [...document.querySelectorAll(`${R} .en-row__message`)]
+    .filter(m => !m.closest(DESTRUCTIVE) && !m.classList.contains('en-row__message--trailing'));
   seen.messages = messages.length;
   seen.showing = 0;
   for (const m of messages) {
