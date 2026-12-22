@@ -85,6 +85,9 @@
   --en-c-satin-shadow: var(--en-satin-shadow); /* these three soft shadows are dropped by the lighter fallback */
   --en-c-lift-shadow: var(--en-lift-shadow);
   --en-c-press-shadow: var(--en-press-shadow);
+  --en-c-column-min: 30rem;            /* the narrowest the content column is at two thirds: room for a row's title and a button side by side */
+  --en-c-column-width: max(var(--en-size-column), min(100% - 2 * var(--en-space-gutter),
+                       (var(--en-c-column-min) - var(--en-size-column)) * 10000)); /* two thirds of the space; where that would be narrower than --en-c-column-min, the space less a gutter at each side */
 }
 
 /* The baseline look. Its values are tokens (tokens/enamel.css); these five
@@ -1145,6 +1148,31 @@ input, textarea, [contenteditable]:not([contenteditable="false"]), [data-en-sele
   height: calc(var(--en-line-height) * var(--en-text-body));
   color: var(--en-danger);
   stroke: var(--en-focus-fill-ink);
+}
+
+/* Layout: two parts a screen is laid out with, above the components. Bars,
+   such as the hint bar and the action bar, run the full width and never use
+   either.
+   t) Content column: content centred in two thirds of the space it sits in,
+   as Gaming Mode's own lists are, with room on both sides. Where two thirds
+   would be narrower than --en-c-column-min, it fills the space less a gutter
+   at each side. It follows its own space, never the screen. */
+.en-column {
+  box-sizing: border-box;
+  width: var(--en-c-column-width);
+  margin-inline: auto;
+}
+
+/* u) Section band: the top part of a screen, which says what it is for, on a
+   surface a step darker than the page, across the full width of its space.
+   Its content stays in the content column, with the inset above and below;
+   it grows with its content. A plain surface: no edge, shadow or satin, the
+   same in both looks and with the lighter fallback. */
+.en-sectionband {
+  box-sizing: border-box;
+  margin: 0;
+  padding: var(--en-space-inset) calc((100% - var(--en-c-column-width)) / 2);
+  background: var(--en-surface-sunken);
 }
 
 /*

@@ -193,6 +193,26 @@ ROW_WITH_BUTTONS = '''
       </div>
     </div>'''
 
+def layout(rows, hints=True):
+    """A screen laid out with the section band and the content column: the band
+    across the top, list rows in the column, and the hint bar, which runs the
+    full width and never uses the column. rows is a list of (title, meta, focused)."""
+    focus = ' data-focused="true"'
+    items = "\n".join(f'    <li><button class="en-row"{focus if focused else ""}>{html.escape(title)} '
+                      f'<span class="en-row__meta">{html.escape(meta)}</span></button></li>'
+                      for title, meta, focused in rows)
+    bar = ('\n<footer class="en-hintbar">\n  <span class="en-hint"><span class="en-glyph">A</span>Use this folder</span>\n'
+           '  <span class="en-hint"><span class="en-glyph">B</span>Back</span>\n</footer>') if hints else ""
+    return ('<header class="en-sectionband">\n'
+            f'  {steplabel("Step 2 of 3", "Which folder has your TV shows?")}\n'
+            '  <p>It can be in a different place from your movies. Inside it, each show should have its own folder.</p>\n'
+            '</header>\n<div class="en-column">\n  <ul class="en-rows">\n' + items + '\n  </ul>\n</div>' + bar)
+
+
+LAYOUT_ROWS = [("Internal storage › Videos › TV shows", "3 videos in 1 folder", True),
+               ("Internal storage › Videos › Movies", "7 videos in 5 folders", False),
+               ("SD card › Series", "31 videos in 4 folders", False)]
+
 STEPS_THREE = ("Make one folder for movies and one for TV shows, on this device or on a card.",
                "Copy your videos in. Give each TV show its own folder.",
                "If they are on a card, put it in. Then choose Look again.")
@@ -325,6 +345,7 @@ MOTION = {
     'note': 'Motion: none. A note never takes focus.',
     'standalone': 'Motion: none. A message never takes focus.',
     'speckle': 'Motion: none. Nothing animates.',
+    'layout': 'Motion: none. Neither the column nor the band ever moves or takes focus.',
     'lighter': 'Motion: faces no longer rise or drop. Everything else moves as usual.',
 }
 
@@ -654,6 +675,20 @@ SECTIONS = [
      "contrast check.", [
         ex("An empty area", '<div class="en-speckle" style="min-height: 15rem"></div>', "flush", wide=True, copy=True),
      ]),
+    ("layout", "Layout",
+     "Two parts a screen is laid out with. The content column centres the content in two thirds of the space, with "
+     "room on both sides; where two thirds would be too narrow for a list row, it fills the space less a gutter at "
+     "each side. The section band sets the top part of a screen, which says what it is for, on a surface a step "
+     "darker than the page, across the full width, with its content in the column.",
+     "Bars, such as the hint bar and the action bar, run the full width and never use the column. Put the band and "
+     "the column straight in the screen, outside any padding; the band needs no column inside it. Both follow their "
+     "own space, never the screen, and neither takes focus. The band is a plain surface, with no edge or shadow, so "
+     "it never groups content on its own: its text keeps the contrast it has on the page.", [
+        ex("Section band above list rows, in the column", layout(LAYOUT_ROWS), "flush", wide=True, copy=True),
+        ex("Narrow space", layout(LAYOUT_ROWS[:2], hints=False), "flush"),
+        ex("Section band on its own", '<header class="en-sectionband">\n'
+           f'  {steplabel("Step 1 of 3", "Which folder has your movies?")}\n</header>', "flush", wide=True, copy=True),
+     ]),
     ("lighter", "Lighter fallback",
      "One switch for devices that stutter: data-en-lighter=\"true\" on the page's root drops the soft shadows and the "
      "lift and press movement. Colours, cream focus, the accent underside and the speckle all stay.",
@@ -694,6 +729,7 @@ BOTH_LOOKS = {
     "note": ["With an icon"],
     "standalone": ["Error", "Neutral"],
     "speckle": ["An empty area"],
+    "layout": ["Section band above list rows, in the column"],
 }
 LOOKS = [("enamel", "Enamel"), ("baseline", "Baseline")]
 

@@ -143,6 +143,7 @@ STATES = [
     ("en-picker__row--destructive", 'data-focused="true"', "destructive picker row, focused"),
     ("en-picker__row--destructive", 'data-pressed="true"', "destructive picker row, pressed"),
     ("en-speckle", None, "page speckle"),
+    ("en-column", None, "content column"), ("en-sectionband", None, "section band"),
 ]
 
 # APCA's level for text at least 24px, or bold at 16px (Lc 60), which the
@@ -257,6 +258,11 @@ PAIRS = [
     ("Message", "text", "--en-text-strong", "--en-surface-raised", "text"),
     ("Message", "error mark's red disc", "--en-danger", "--en-surface-raised", "graphic"),
     ("Message", "mark on its red disc", "--en-focus-fill-ink", "--en-danger", "graphic"),
+    # Text on the section band keeps the contrast it has on the page.
+    ("Section band", "title", "--en-text-strong", "--en-surface-sunken", "text"),
+    ("Section band", "intro", "--en-text-soft", "--en-surface-sunken", "text"),
+    ("Section band", "step label", "--en-text-muted", "--en-surface-sunken", "text"),
+    ("Section band", "accent status text", "--en-accent", "--en-surface-sunken", "text"),
     # Text that stands directly on the page ground, beside the page speckle.
     ("Speckle", "tab, by a cream fleck", "--en-text", ("fleck", "--en-cream"), "text"),
     ("Speckle", "muted text, by a cream fleck", "--en-text-muted", ("fleck", "--en-cream"), "text"),

@@ -74,6 +74,7 @@ body { margin: 0; background: var(--en-surface-page); color: var(--en-text);
 <li><a class="en-menu__item" href="#note">Note</a></li>
 <li><a class="en-menu__item" href="#standalone">Message</a></li>
 <li><a class="en-menu__item" href="#speckle">Page speckle</a></li>
+<li><a class="en-menu__item" href="#layout">Layout</a></li>
 <li><a class="en-menu__item" href="#lighter">Lighter fallback</a></li>
 </ul></li>
 <li><a class="en-menu__item" href="motion.html">Motion</a></li>
@@ -1472,6 +1473,104 @@ it is shown in both, side by side; the Look switch at the bottom of the menu cha
 </div><figcaption>An empty area, Baseline</figcaption></figure>
 </div>
 <pre class="site-code"><code>&lt;div class=&quot;en-speckle&quot; style=&quot;min-height: 15rem&quot;&gt;&lt;/div&gt;</code></pre>
+</section>
+<section id="layout">
+<h2>Layout</h2>
+<p>Two parts a screen is laid out with. The content column centres the content in two thirds of the space, with room on both sides; where two thirds would be too narrow for a list row, it fills the space less a <a class="site-term" href="how-to-read.html#term-gutter">gutter</a> at each side. The section band sets the top part of a screen, which says what it is for, on a surface a step darker than the page, across the full width, with its content in the column.</p>
+<p class="site-note site-motion-note">Motion: none. Neither the column nor the band ever moves or takes focus.</p>
+<p class="site-note">Bars, such as the hint bar and the action bar, run the full width and never use the column. Put the band and the column straight in the screen, outside any padding; the band needs no column inside it. Both follow their own space, never the screen, and neither takes focus. The band is a plain surface, with no edge or shadow, so it never groups content on its own: its text keeps the contrast it has on the page.</p>
+<div class="site-states">
+<figure class="site-state site-state--wide"><div class="site-stage site-stage--flush">
+<header class="en-sectionband">
+  <h1><span class="en-steplabel">Step 2 of 3</span> Which folder has your TV shows?</h1>
+  <p>It can be in a different place from your movies. Inside it, each show should have its own folder.</p>
+</header>
+<div class="en-column">
+  <ul class="en-rows">
+    <li><button class="en-row" data-focused="true">Internal storage › Videos › TV shows <span class="en-row__meta">3 videos in 1 folder</span></button></li>
+    <li><button class="en-row">Internal storage › Videos › Movies <span class="en-row__meta">7 videos in 5 folders</span></button></li>
+    <li><button class="en-row">SD card › Series <span class="en-row__meta">31 videos in 4 folders</span></button></li>
+  </ul>
+</div>
+<footer class="en-hintbar">
+  <span class="en-hint"><span class="en-glyph">A</span>Use this folder</span>
+  <span class="en-hint"><span class="en-glyph">B</span>Back</span>
+</footer>
+</div><figcaption>Section band above list rows, in the column</figcaption></figure>
+<figure class="site-state"><div class="site-stage site-stage--flush">
+<header class="en-sectionband">
+  <h1><span class="en-steplabel">Step 2 of 3</span> Which folder has your TV shows?</h1>
+  <p>It can be in a different place from your movies. Inside it, each show should have its own folder.</p>
+</header>
+<div class="en-column">
+  <ul class="en-rows">
+    <li><button class="en-row" data-focused="true">Internal storage › Videos › TV shows <span class="en-row__meta">3 videos in 1 folder</span></button></li>
+    <li><button class="en-row">Internal storage › Videos › Movies <span class="en-row__meta">7 videos in 5 folders</span></button></li>
+  </ul>
+</div>
+</div><figcaption>Narrow space</figcaption></figure>
+<figure class="site-state site-state--wide"><div class="site-stage site-stage--flush">
+<header class="en-sectionband">
+  <h1><span class="en-steplabel">Step 1 of 3</span> Which folder has your movies?</h1>
+</header>
+</div><figcaption>Section band on its own</figcaption></figure>
+</div>
+<p class="site-note">In both looks:</p>
+<div class="site-looks">
+<figure class="site-state" data-en-look="enamel"><div class="site-stage site-stage--flush">
+<header class="en-sectionband">
+  <h1><span class="en-steplabel">Step 2 of 3</span> Which folder has your TV shows?</h1>
+  <p>It can be in a different place from your movies. Inside it, each show should have its own folder.</p>
+</header>
+<div class="en-column">
+  <ul class="en-rows">
+    <li><button class="en-row" data-focused="true">Internal storage › Videos › TV shows <span class="en-row__meta">3 videos in 1 folder</span></button></li>
+    <li><button class="en-row">Internal storage › Videos › Movies <span class="en-row__meta">7 videos in 5 folders</span></button></li>
+    <li><button class="en-row">SD card › Series <span class="en-row__meta">31 videos in 4 folders</span></button></li>
+  </ul>
+</div>
+<footer class="en-hintbar">
+  <span class="en-hint"><span class="en-glyph">A</span>Use this folder</span>
+  <span class="en-hint"><span class="en-glyph">B</span>Back</span>
+</footer>
+</div><figcaption>Section band above list rows, in the column, Enamel</figcaption></figure>
+<figure class="site-state" data-en-look="baseline"><div class="site-stage site-stage--flush">
+<header class="en-sectionband">
+  <h1><span class="en-steplabel">Step 2 of 3</span> Which folder has your TV shows?</h1>
+  <p>It can be in a different place from your movies. Inside it, each show should have its own folder.</p>
+</header>
+<div class="en-column">
+  <ul class="en-rows">
+    <li><button class="en-row" data-focused="true">Internal storage › Videos › TV shows <span class="en-row__meta">3 videos in 1 folder</span></button></li>
+    <li><button class="en-row">Internal storage › Videos › Movies <span class="en-row__meta">7 videos in 5 folders</span></button></li>
+    <li><button class="en-row">SD card › Series <span class="en-row__meta">31 videos in 4 folders</span></button></li>
+  </ul>
+</div>
+<footer class="en-hintbar">
+  <span class="en-hint"><span class="en-glyph">A</span>Use this folder</span>
+  <span class="en-hint"><span class="en-glyph">B</span>Back</span>
+</footer>
+</div><figcaption>Section band above list rows, in the column, Baseline</figcaption></figure>
+</div>
+<pre class="site-code"><code>&lt;header class=&quot;en-sectionband&quot;&gt;
+  &lt;h1&gt;&lt;span class=&quot;en-steplabel&quot;&gt;Step 2 of 3&lt;/span&gt; Which folder has your TV shows?&lt;/h1&gt;
+  &lt;p&gt;It can be in a different place from your movies. Inside it, each show should have its own folder.&lt;/p&gt;
+&lt;/header&gt;
+&lt;div class=&quot;en-column&quot;&gt;
+  &lt;ul class=&quot;en-rows&quot;&gt;
+    &lt;li&gt;&lt;button class=&quot;en-row&quot; data-focused=&quot;true&quot;&gt;Internal storage › Videos › TV shows &lt;span class=&quot;en-row__meta&quot;&gt;3 videos in 1 folder&lt;/span&gt;&lt;/button&gt;&lt;/li&gt;
+    &lt;li&gt;&lt;button class=&quot;en-row&quot;&gt;Internal storage › Videos › Movies &lt;span class=&quot;en-row__meta&quot;&gt;7 videos in 5 folders&lt;/span&gt;&lt;/button&gt;&lt;/li&gt;
+    &lt;li&gt;&lt;button class=&quot;en-row&quot;&gt;SD card › Series &lt;span class=&quot;en-row__meta&quot;&gt;31 videos in 4 folders&lt;/span&gt;&lt;/button&gt;&lt;/li&gt;
+  &lt;/ul&gt;
+&lt;/div&gt;
+&lt;footer class=&quot;en-hintbar&quot;&gt;
+  &lt;span class=&quot;en-hint&quot;&gt;&lt;span class=&quot;en-glyph&quot;&gt;A&lt;/span&gt;Use this folder&lt;/span&gt;
+  &lt;span class=&quot;en-hint&quot;&gt;&lt;span class=&quot;en-glyph&quot;&gt;B&lt;/span&gt;Back&lt;/span&gt;
+&lt;/footer&gt;
+
+&lt;header class=&quot;en-sectionband&quot;&gt;
+  &lt;h1&gt;&lt;span class=&quot;en-steplabel&quot;&gt;Step 1 of 3&lt;/span&gt; Which folder has your movies?&lt;/h1&gt;
+&lt;/header&gt;</code></pre>
 </section>
 <section id="lighter">
 <h2>Lighter fallback</h2>
