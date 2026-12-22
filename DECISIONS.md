@@ -4,6 +4,22 @@ A dated log of design decisions for the Enamel design system. Newest first.
 
 Kettle is the family of apps Enamel was built for; Kettle Video is the first of them and the first app built on Enamel.
 
+## 2026-12-22, a row's actions and its message at the end (0.23.0, #93)
+
+**The classes are `.en-row__actions` and `.en-row__message--trailing`.** The message is a variant of the message in a row, as the issue allows, so it keeps that message's error style, its mark, its colours on a destructive row and its announcement, and only its place changes.
+
+**With actions, the row's title, badge and meta share one plain `<span>`,** as a tab's label and second line do. Left loose in the row, a long title would push the buttons onto the next line instead of wrapping beside them. A plain element needs no third class.
+
+**The text keeps at least half the row; when the buttons don't fit in the other half, they go under it.** So the switch comes from the buttons themselves, and grows with larger text. Rows with the same buttons in one list switch together, since rows in a list are equally wide. A switch for the whole list at once would need a fixed width, which can't be written with tokens and wouldn't know how wide the buttons are.
+
+**The message at the end stays in the row's own flow, after the meta,** with no plain `<span>` around the text. The title and its badge can then run over the message's place on the line above it, as the design draws, and the message goes on a line of its own at the right only when it doesn't fit after the meta.
+
+**Both are hidden with `visibility`, not removed,** so their space is kept on every row and a hidden button can't be focused, tapped or read. A row with actions also lifts while one of its buttons has the focus, a tap's included, so a shown button stays shown while it is pressed.
+
+**The title and meta keep the row's own layout:** the meta sits beside the title when there is room, as on every other row. Both designs draw every row's meta under its title, rows without buttons included; that would change every list row, and isn't part of this issue.
+
+**Version 0.23.0, marked feature.** #90, #91 and #92 wait for testing with the same number; whichever merges later takes the next one.
+
 ## 2026-12-21, a tab's icon and second line (0.22.0, #87)
 
 **The second line's class is `.en-tab__meta`, after a list row's `.en-row__meta`.** It holds the same kind of text, such as a number of videos, in the same size, and turns from muted to soft the same way. The icon needs no class of its own: `.en-icon` already has the size and takes the colour of the text around it.

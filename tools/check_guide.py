@@ -99,7 +99,8 @@ STATES = [
     ("en-tab", 'data-demo="focus-visible"', "tab, keyboard focus"),
     ("en-tab__count", None, "tab count"), ("en-tab__meta", None, "tab second line"), ("en-dot", None, "new dot"),
     ("en-rows", None, "stacked rows"), ("en-row", None, "row"), ("en-row", 'data-focused="true"', "row, focused"),
-    ("en-row__meta", None, "row meta"),
+    ("en-row__meta", None, "row meta"), ("en-row__actions", None, "row actions"),
+    ("en-row__message--trailing", None, "message at a row's end"),
     ("en-shelf", None, "shelf"), ("en-tile", None, "tile"), ("en-tile", 'data-focused="true"', "tile, focused"),
     ("en-tile--large", None, "large tile"), ("en-tile__frame", None, "tile frame"), ("en-tile__title", None, "tile title"),
     ("en-button", None, "button"), ("en-button", 'data-focused="true"', "button, focused"),
@@ -233,6 +234,9 @@ PAIRS = [
     ("Row message", "mark on its red disc", "--en-focus-fill-ink", "--en-danger", "graphic"),
     ("Row message", "text, focused picker row", "--en-focus-fill-ink", "--en-focus-fill", "text"),
     ("Row message", "red disc, focused picker row", "--en-danger", "--en-focus-fill", "graphic"),
+    # A message at a row's end shows only on a focused row.
+    ("Row message", "at the row's end, text", "--en-text-strong", "--en-surface-control", "text"),
+    ("Row message", "at the row's end, mark on its red disc", "--en-focus-fill-ink", "--en-danger", "graphic"),
     # Unfocused, a destructive row is a plain row: its text and message are the
     # plain row's pairs above, and its icon is drawn in the row's text colour.
     ("Destructive row", "icon, unfocused", "--en-text", "--en-surface-raised", "graphic"),
