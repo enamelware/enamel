@@ -9,12 +9,12 @@ at twice it:
     is centred and two thirds of its space, or the space less a gutter at each
     side where two thirds would be narrower than --en-c-column-min, and the
     list rows inside it are as wide as it;
-  - the band runs the frame's full width, its content starts and ends where
-    the column does, with --en-space-inset above and below, and it grows with
-    its content; the hint bar runs the full width too;
-  - the band is --en-surface-sunken, a plain surface with no edge, shadow or
-    satin, and the band and the column have the same boxes and look in both
-    looks, with and without the lighter fallback;
+  - the section band runs the frame's full width, its content starts and ends
+    where the column does, with --en-space-inset above and below, and it grows
+    with its content; the hint bar runs the full width too;
+  - the section band is --en-surface-sunken, a plain surface with no edge,
+    shadow or satin, and the section band and the column have the same boxes
+    and look in both looks, with and without the lighter fallback;
   - a row with a title and a button in the column keeps both side by side,
     neither cut off nor overlapping, and nothing scrolls sideways;
   - on the Resize page, the screen laid out at each fixed width follows the
@@ -87,24 +87,24 @@ async (args) => {
       d.documentElement.setAttribute('data-en-look', look); d.documentElement.setAttribute('data-en-lighter', lighter);
       finish(d); await settle(w);
       const mode = `${at}, ${look}${lighter === 'true' ? ', lighter' : ''}`, fail = m => out.errors.push(`${mode}: ${m}`);
-      const band = d.querySelector('.en-sectionband'), b = rect(band), bs = w.getComputedStyle(band);
+      const sectionBand = d.querySelector('.en-sectionband'), b = rect(sectionBand), bs = w.getComputedStyle(sectionBand);
       const col = d.querySelector('.en-column'), c = rect(col), cs = w.getComputedStyle(col);
       const kind = checkColumn(d, d.body, fail);
       if (d.scrollingElement.scrollWidth > W) fail(`the page scrolls sideways (${d.scrollingElement.scrollWidth}px)`);
-      // The band: the full width, its content in the column, the inset above and below.
-      if (!near(b.left, 0) || !near(b.width, W)) fail(`the band is ${b.width}px wide from ${b.left}, not the full ${W}px`);
-      const kids = [...band.children].map(rect), top = Math.min(...kids.map(r => r.top)), bottom = Math.max(...kids.map(r => r.bottom));
-      if (!kids.every(r => near(r.left, c.left) && r.right <= c.right + 0.5)) fail("the band's content is not in the column");
-      if (!near(parseFloat(bs.paddingLeft), c.left) || !near(parseFloat(bs.paddingRight), W - c.right)) fail("the band's sides are not the column's");
+      // The section band: the full width, its content in the column, the inset above and below.
+      if (!near(b.left, 0) || !near(b.width, W)) fail(`the section band is ${b.width}px wide from ${b.left}, not the full ${W}px`);
+      const kids = [...sectionBand.children].map(rect), top = Math.min(...kids.map(r => r.top)), bottom = Math.max(...kids.map(r => r.bottom));
+      if (!kids.every(r => near(r.left, c.left) && r.right <= c.right + 0.5)) fail("the section band's content is not in the column");
+      if (!near(parseFloat(bs.paddingLeft), c.left) || !near(parseFloat(bs.paddingRight), W - c.right)) fail("the section band's sides are not the column's");
       const inset = px(d, 'var(--en-space-inset)');
-      if (!near(top - b.top, inset) || !near(b.bottom - bottom, inset)) fail(`the band has ${top - b.top}px above and ${b.bottom - bottom}px below its content, not ${inset}px`);
-      if (band.scrollHeight > band.clientHeight + 0.5) fail('the band cuts off its content');
+      if (!near(top - b.top, inset) || !near(b.bottom - bottom, inset)) fail(`the section band has ${top - b.top}px above and ${b.bottom - bottom}px below its content, not ${inset}px`);
+      if (sectionBand.scrollHeight > sectionBand.clientHeight + 0.5) fail('the section band cuts off its content');
       // A plain surface a step darker than the page.
       const sunken = (() => { const p = d.createElement('div'); p.style.background = 'var(--en-surface-sunken)'; d.body.append(p);
         const v = w.getComputedStyle(p).backgroundColor; p.remove(); return v; })();
-      if (bs.backgroundColor !== sunken || sunken !== 'rgb(11, 15, 18)') fail(`the band is ${bs.backgroundColor}`);
+      if (bs.backgroundColor !== sunken || sunken !== 'rgb(11, 15, 18)') fail(`the section band is ${bs.backgroundColor}`);
       if (bs.backgroundImage !== 'none' || bs.boxShadow !== 'none' || parseFloat(bs.borderTopWidth) || parseFloat(bs.borderBottomWidth) || bs.outlineStyle !== 'none')
-        fail(`the band has an edge, a shadow or satin (${bs.backgroundImage}, ${bs.boxShadow})`);
+        fail(`the section band has an edge, a shadow or satin (${bs.backgroundImage}, ${bs.boxShadow})`);
       if (cs.backgroundColor !== 'rgba(0, 0, 0, 0)' || cs.backgroundImage !== 'none' || cs.boxShadow !== 'none') fail('the column draws something of its own');
       // The bars run the full width and never use the column.
       const bar = rect(d.querySelector('.en-hintbar'));
@@ -120,7 +120,7 @@ async (args) => {
       if (look === 'enamel' && lighter === 'false') out.seen.push(`${at} ${kind} ${Math.round(c.width / rootPx * 100) / 100}rem`);
     }
     const first = looks['enamel'];
-    for (const [mode, value] of Object.entries(looks)) if (value !== first) out.errors.push(`${at}: the band or the column differs in ${mode}: ${value} against ${first}`);
+    for (const [mode, value] of Object.entries(looks)) if (value !== first) out.errors.push(`${at}: the section band or the column differs in ${mode}: ${value} against ${first}`);
     d.documentElement.removeAttribute('data-en-look'); d.documentElement.removeAttribute('data-en-lighter');
     f.remove();
   }
@@ -134,10 +134,10 @@ async (args) => {
   const out = { errors: [], seen: [] };
   for (const el of document.querySelectorAll('.site-fixed--layout')) {
     const at = el.closest('.site-frame').querySelector('figcaption').textContent.trim();
-    const band = el.querySelector('.en-sectionband');
+    const sectionBand = el.querySelector('.en-sectionband');
     // The frame's edge is an outline, so its whole box is the space.
     const kind = checkColumn(document, el, m => out.errors.push(`${at}: ${m}`));
-    if (!near(rect(band).width, rect(el).width)) out.errors.push(`${at}: the band is not the frame's full width`);
+    if (!near(rect(sectionBand).width, rect(el).width)) out.errors.push(`${at}: the section band is not the frame's full width`);
     out.seen.push(`${at}: ${kind}`);
   }
   return JSON.stringify(out);

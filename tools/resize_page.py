@@ -128,8 +128,8 @@ BY_HAND = [
                                           "their minimum width. A long note wraps.", ""),
     ("Messages", MESSAGES, "", "A long message wraps and gets taller, never wider than its space.", ""),
     ("Section band and content column", LAYOUT, "flush", "The column is two thirds of the frame, or the frame less "
-                                                         "a gutter at each side when that is too narrow; the band and "
-                                                         "the hint bar run the full width.", ""),
+                                                         "a gutter at each side when that is too narrow; the "
+                                                         "section band and the hint bar run the full width.", ""),
     ("Page speckle", '<div class="en-speckle" style="min-height: 15rem"></div>', "flush",
      "The flecks stay the same size; a bigger area shows more of them, with no visible repeat.", ""),
     ("Action bar", ACTIONBAR, "flush", "When its buttons don't fit on one line they wrap and the bar gets taller.", ""),

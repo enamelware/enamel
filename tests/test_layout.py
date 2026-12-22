@@ -5,16 +5,18 @@
 Reads the files directly:
   - the three new tokens, with their values, groups and source labels, the
     same in both looks, on the token reference and in DESIGN.md Part 1;
-  - the band's surface is darker than the page, only just, and every text
-    colour from --en-text-muted up passes 4.5:1 on it;
+  - the section band's surface is darker than the page, only just, and every
+    text colour from --en-text-muted up passes 4.5:1 on it;
   - the column is the token's share of its space, centred, and switches to
-    the space less the gutters below --en-c-column-min; the band is a plain
-    full-width surface whose sides are the column's; neither is touched by
-    the baseline look or the lighter fallback, and the old group band's class
-    is not reused;
-  - the Components page and the Resize page show the band above list rows in
-    the column, in both looks and at each fixed width, with the bars outside;
-  - the guide check knows both classes and the band's colour pairs;
+    the space less the gutters below --en-c-column-min; the section band is a
+    plain full-width surface whose sides are the column's, and the only rule
+    on the sunken surface; neither is touched by the baseline look or the
+    lighter fallback (that no old class name is reused is checked across
+    every file by tests/test_section_header.py);
+  - the Components page and the Resize page show the section band above list
+    rows in the column, in both looks and at each fixed width, with the bars
+    outside;
+  - the guide check knows both classes and the section band's colour pairs;
   - DESIGN.md has a layout part that names both, when to use each and the bars;
   - the 0.24.0 changelog entry names everything new, and nothing is renamed or
     removed since v0.23.0.
@@ -95,7 +97,7 @@ class Tokens(unittest.TestCase):
         self.assertLess(en.luminance(en.hex_rgb(sunken)), en.luminance(en.hex_rgb(page)))
         self.assertLess(en.contrast(page, sunken), 1.1)
 
-    def test_text_keeps_its_contrast_on_the_band(self):
+    def test_text_keeps_its_contrast_on_the_section_band(self):
         for text in ("--en-text-strong", "--en-text", "--en-text-soft", "--en-text-muted"):
             with self.subTest(text=text):
                 on_band = en.contrast(colour(text), colour("--en-surface-sunken"))
@@ -114,10 +116,10 @@ class Stylesheet(unittest.TestCase):
         minimum = next(d for s, d in CSS if s == ":root" and "--en-c-column-min" in d)["--en-c-column-min"]
         self.assertRegex(minimum, r"^\d+(\.\d+)?rem$", "it grows with larger text")
 
-    def test_the_band(self):
-        band = dict(CSS)[".en-sectionband"]
-        self.assertEqual(band["background"], "var(--en-surface-sunken)")
-        self.assertEqual(band["padding"], "var(--en-space-inset) calc((100% - var(--en-c-column-width)) / 2)")
+    def test_the_section_band(self):
+        section_band = dict(CSS)[".en-sectionband"]
+        self.assertEqual(section_band["background"], "var(--en-surface-sunken)")
+        self.assertEqual(section_band["padding"], "var(--en-space-inset) calc((100% - var(--en-c-column-width)) / 2)")
         for selector, body in CSS:
             if "en-sectionband" in selector:
                 self.assertFalse({"box-shadow", "border", "outline", "background-image", "height"} & set(body),
@@ -130,14 +132,11 @@ class Stylesheet(unittest.TestCase):
         for prop in ("--en-c-column-min", "--en-c-column-width"):
             self.assertEqual(len([s for s, d in CSS if prop in d]), 1, f"{prop} is set once, for every look")
 
-    def test_the_old_band_name_is_not_reused(self):
-        """The section band is its own class, never the old group band's .en-band, which #91 removes."""
+    def test_only_the_section_band_is_on_the_sunken_surface(self):
+        """The section band is its own class, the only one on --en-surface-sunken."""
         for selector, body in CSS:
-            if re.search(r"\.en-band(?![\w-])", selector):
-                self.assertNotIn("--en-surface-sunken", " ".join(body.values()))
             if "--en-surface-sunken" in " ".join(body.values()):
                 self.assertEqual(selector, ".en-sectionband")
-        self.assertNotRegex("".join(x["html"] for x in LAYOUT.values()), r"en-band(?![\w-])")
 
 
 class StyleGuide(unittest.TestCase):

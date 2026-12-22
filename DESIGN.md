@@ -380,11 +380,11 @@ Two parts lay out a screen's content, a level above the components: the content 
 ### Section band
 - Classes: `.en-sectionband`.
 - State: none. It never takes focus.
-- Use it for the top part of a screen, the part that says what the screen is for, such as a step label, a question and an intro. It runs the full width of its space on `--en-surface-sunken`, a step darker than the page, with no edge, shadow or satin, the same in both looks and with the lighter fallback. Its content stays in the content column, with `--en-space-inset` above and below it (the outer margins of its first and last child are taken away, so the inset is all there is), and it grows with its content; put the content straight in it, since it needs no `.en-column` of its own. The band is only slightly darker than the page, so it is never the only thing that sets content apart, and text on it keeps the contrast it has on the page: `--en-text-muted` and every brighter text colour pass 4.5:1 on it.
+- Use it for the top part of a screen, the part that says what the screen is for, such as a step label, a question and an intro. It runs the full width of its space on `--en-surface-sunken`, a step darker than the page, with no edge, shadow or satin, the same in both looks and with the lighter fallback. Its content stays in the content column, with `--en-space-inset` above and below it (the outer margins of its first and last child are taken away, so the inset is all there is), and it grows with its content; put the content straight in it, since it needs no `.en-column` of its own. The section band is only slightly darker than the page, so it is never the only thing that sets content apart, and text on it keeps the contrast it has on the page: `--en-text-muted` and every brighter text colour pass 4.5:1 on it.
 - Motion: none.
 
 ### With the bars
-Bars, such as the hint bar and the action bar, run the full width and never use the column. A screen goes, from top to bottom: any bar at the top, the section band, the content in the column, then the hint bar. Use the band for the top part of a screen in a flow, such as a step of setting up; use the column on any screen whose content would be too wide across the whole space, with or without a band.
+Bars, such as the hint bar and the action bar, run the full width and never use the column. A screen goes, from top to bottom: any bar at the top, the section band, the content in the column, then the hint bar. Use the section band for the top part of a screen in a flow, such as a step of setting up; use the column on any screen whose content would be too wide across the whole space, with or without a section band.
 
 ## Scaling
 

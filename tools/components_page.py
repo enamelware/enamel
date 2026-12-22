@@ -196,9 +196,9 @@ ROW_WITH_BUTTONS = '''
 
 
 def layout(rows, hints=True):
-    """A screen laid out with the section band and the content column: the band
-    across the top, list rows in the column, and the hint bar, which runs the
-    full width and never uses the column. rows is a list of (title, meta or None, focused)."""
+    """A screen laid out with the section band and the content column: the
+    section band across the top, list rows in the column, and the hint bar,
+    which runs the full width and never uses the column. rows is a list of (title, meta or None, focused)."""
     focus = ' data-focused="true"'
     items = "\n".join(f'    <li><button class="en-row"{focus if focused else ""}>{html.escape(title)}'
                       + (f' <span class="en-row__meta">{html.escape(meta)}</span>' if meta else "") + '</button></li>'
@@ -347,7 +347,7 @@ MOTION = {
     'note': 'Motion: none. A note never takes focus.',
     'standalone': 'Motion: none. A message never takes focus.',
     'speckle': 'Motion: none. Nothing animates.',
-    'layout': 'Motion: none. Neither the column nor the band ever moves or takes focus.',
+    'layout': 'Motion: none. Neither the column nor the section band ever moves or takes focus.',
     'lighter': 'Motion: faces no longer rise or drop. Everything else moves as usual.',
 }
 
@@ -690,10 +690,11 @@ SECTIONS = [
      "room on both sides; where two thirds would be too narrow for a list row, it fills the space less a gutter at "
      "each side. The section band sets the top part of a screen, which says what it is for, on a surface a step "
      "darker than the page, across the full width, with its content in the column.",
-     "Bars, such as the hint bar and the action bar, run the full width and never use the column. Put the band and "
-     "the column straight in the screen, outside any padding; the band needs no column inside it. Both follow their "
-     "own space, never the screen, and neither takes focus. The band is a plain surface, with no edge or shadow, so "
-     "it never groups content on its own: its text keeps the contrast it has on the page.", [
+     "Bars, such as the hint bar and the action bar, run the full width and never use the column. Put the "
+     "section band and the column straight in the screen, outside any padding; the section band needs no column "
+     "inside it. Both follow their own space, never the screen, and neither takes focus. The section band is a "
+     "plain surface, with no edge or shadow, so it never groups content on its own: its text keeps the contrast "
+     "it has on the page.", [
         ex("Section band above list rows, in the column", layout(LAYOUT_ROWS), "flush", wide=True, copy=True),
         ex("Narrow space", layout([("SD card › Films", None, True), ("Videos", None, False)], hints=False), "flush"),
         ex("Section band on its own", '<header class="en-sectionband">\n'
