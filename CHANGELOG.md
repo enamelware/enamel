@@ -20,6 +20,9 @@ Added:
 - `.en-tab__meta`: a tab's second line, under its label, in the small text size and regular weight, written as typed. It is muted, and brighter on the selected tab, as a count is. Too long for its space, it stays on one line and ends in an ellipsis (…), the only text in Enamel that is cut short; the label still wraps, and screen readers still read the whole line.
 - An icon in a tab: `.en-icon`, which Enamel already had, works as the first thing in a tab and takes the label's colour in every state.
 
+Changed:
+- The getting-started guide and the example page load 0.21.0, the newest release, from jsDelivr.
+
 Style guide:
 - The Components page shows a tab with an icon, and with an icon and a second line, in each state, a second line cut short, and two drives side by side in both looks.
 
