@@ -1169,8 +1169,7 @@ input, textarea, [contenteditable]:not([contenteditable="false"]), [data-en-sele
    Its content stays in the content column, with the inset above and below
    (its first and last child's own outer margins are taken away, so the inset
    is all there is); it grows with its content. A plain surface: no edge,
-   shadow or satin, the
-   same in both looks and with the lighter fallback. */
+   shadow or satin, the same in both looks and with the lighter fallback. */
 .en-sectionband {
   box-sizing: border-box;
   margin: 0;
