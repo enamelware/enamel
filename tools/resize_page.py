@@ -50,12 +50,12 @@ TABS = ('<div class="en-tabs" role="tablist" aria-label="Library">\n'
 
 FLOW = (cp.steplabel("Step 3 of 3", "No videos found yet") + "\n" + cp.steps(*cp.STEPS_THREE))
 
-GROUPS = (cp.band("SD card", "2 folders", outline=True) + '\n<ul class="en-rows">\n'
+GROUPS = ('<div>\n' + cp.section_header("SD card", "2 folders", cp.CARD_ICON) + '\n<ul class="en-rows">\n'
           f'  <li>{cp.badged_row("SD card › Films", "Movies")}</li>\n'
           f'  <li>{cp.message_row("SD card › Films › Old", "4 videos", "This folder is inside your movies folder, so pick a different one.", focused=True)}</li>\n'
-          '</ul>\n' + cp.band("Internal storage", "1 folder") + '\n<ul class="en-rows">\n'
+          '</ul>\n' + cp.section_header("Internal storage", "1 folder", cp.STORAGE_ICON) + '\n<ul class="en-rows">\n'
           f'  <li>{cp.message_row("Videos", "8 videos")}</li>\n'
-          '</ul>')
+          '</ul>\n</div>')
 
 LAYOUT = cp.layout(cp.LAYOUT_ROWS)
 
@@ -122,8 +122,8 @@ BY_HAND = [
     ("Side menu", MENU, "flush", "", ""),
     ("Step label and numbered steps", FLOW, "", "The title and its step label wrap; each step's text stays lined up "
                                                 "after its number.", ""),
-    ("Group bands, badges and a message", GROUPS, "", "A band's count moves onto its own line when it doesn't fit; "
-                                                      "a message makes its row taller, never wider.", ""),
+    ("Section headers, badges and a message", GROUPS, "", "A section header's detail moves onto its own line when it "
+                                                          "doesn't fit; a message makes its row taller, never wider.", ""),
     ("Stat panels and notes", RESULT, "", "The two panels sit side by side, and stack when they can't both fit at "
                                           "their minimum width. A long note wraps.", ""),
     ("Messages", MESSAGES, "", "A long message wraps and gets taller, never wider than its space.", ""),

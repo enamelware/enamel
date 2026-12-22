@@ -214,7 +214,7 @@ async (args) => {
 # On the real Components page: nothing that can be selected carries a pattern.
 PATTERNS = r"""
 async () => {
-  const sel = '.en-button, .en-row, .en-tile, .en-tile__frame, .en-tab, .en-toggle, .en-menu__item, .en-picker__row, .en-badge, .en-statpanel, .en-band';
+  const sel = '.en-button, .en-row, .en-tile, .en-tile__frame, .en-tab, .en-toggle, .en-menu__item, .en-picker__row, .en-badge, .en-statpanel, .en-sectionheader';
   const bad = [];
   for (const el of document.querySelectorAll(sel)) {
     const image = getComputedStyle(el).backgroundImage;

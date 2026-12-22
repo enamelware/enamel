@@ -68,7 +68,8 @@ class Components(unittest.TestCase):
         weights = re.findall(r"font-weight\s*:\s*([^;]+);", CSS)
         self.assertTrue(weights)
         for value in weights:
-            self.assertRegex(value.strip(), r"^var\(--en-weight-(regular|bold|heavy)\)$")
+            # semibold since #91, for the section header's name
+            self.assertRegex(value.strip(), r"^var\(--en-weight-(regular|semibold|bold|heavy)\)$")
         self.assertNotRegex(CSS, r"\bfont\s*:\s*[^;]*\b[1-9]00\b")
 
     def test_no_line_height_is_a_plain_number(self):
@@ -84,10 +85,11 @@ class Components(unittest.TestCase):
             self.assertIn("line-height: var(--en-line-height-tight)", by_sel[sel])
 
     def test_nothing_looks_different(self):
-        """The weights resolve to the numbers the components wrote before."""
+        """The weights resolve to the numbers the components wrote before, and since #91
+        the section header's 600."""
         tokens = {t["name"]: t["value"] for t in en.all_tokens(GROUPS)}
         used = re.findall(r"font-weight\s*:\s*var\((--en-weight-[a-z]+)\)", CSS)
-        self.assertEqual({tokens[n] for n in used}, {"400", "700", "800"})
+        self.assertEqual({tokens[n] for n in used}, {"400", "600", "700", "800"})
 
 
 class Release(unittest.TestCase):

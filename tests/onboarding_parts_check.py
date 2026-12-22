@@ -12,8 +12,8 @@ Steam is never touched):
     empty it takes no space and the row is the same as one without it; when
     it shows, the row is taller and never wider, nothing in it is cut off,
     and its icon is the red disc; it fades in, and not in reduced motion;
-  - group band: it can't take focus; the two kinds differ by fill and icon,
-    not colour alone; the name and count never overlap, in a narrow box too;
+  - (the fifth was replaced by the section header in 0.23.0, measured by
+    tests/section_header_check.py);
   - step label: inside a heading, on a line of its own above the title, in
     the muted text colour;
   - numbered steps: two to five, each number in a round mark as big as a
@@ -147,33 +147,6 @@ async (args) => {
     document.documentElement.removeAttribute('data-en-motion');
   }
 
-  // Group band
-  const bands = [...document.querySelectorAll(`${R} .en-band`)];
-  seen.bands = bands.length;
-  for (const band of bands) {
-    if (band.tabIndex >= 0 || band.matches('a, button, input, select, textarea, [tabindex]')) fail('a group band can take focus');
-    if (!/^H[1-6]$/.test(band.tagName)) fail(`a group band is a ${band.tagName}, not a heading`);
-    const n = band.querySelector('.en-band__name'), c = band.querySelector('.en-band__count'), i = band.querySelector('.en-icon');
-    if (!n || !c || !i) { fail('a group band is missing its icon, name or count'); continue; }
-    const a = n.getBoundingClientRect(), b = c.getBoundingClientRect();
-    if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5)
-      fail(`in the band "${name(band)}" the name and count overlap`);
-    const inner = band.getBoundingClientRect().right - parseFloat(cs(band).paddingRight);
-    if (Math.abs(b.right - inner) > 1) fail(`in the band "${name(band)}" the count is not on the right`);
-    if (band.scrollWidth > band.clientWidth + 0.5) fail(`the band "${name(band)}" is cut off`);
-    if (cs(n).textTransform !== 'uppercase') fail('a band name is not in capitals');
-  }
-  const filled = bands.find(b => !b.classList.contains('en-band--outline'));
-  const outlined = bands.find(b => b.classList.contains('en-band--outline'));
-  if (!filled || !outlined) fail('the page does not show both kinds of band');
-  else {
-    if (cs(filled).backgroundColor !== colour('--en-surface-control')) fail('the filled band is not filled');
-    if (cs(outlined).backgroundColor !== 'rgba(0, 0, 0, 0)') fail('the outlined band has a fill');
-    if (!cs(outlined).boxShadow.includes(colour('--en-text-muted'))) fail('the outlined band has no outline');
-    if (filled.querySelector('.en-icon').innerHTML === outlined.querySelector('.en-icon').innerHTML)
-      fail('the two kinds of band have the same icon');
-  }
-
   // Step label
   const labels = [...document.querySelectorAll(`${R} .en-steplabel`)];
   seen.labels = labels.length;
@@ -305,7 +278,7 @@ class OnboardingParts(unittest.TestCase):
         self.assertGreaterEqual(out["seen"]["pairs"], 15)
 
     def test_on_the_resize_page_from_the_smallest_box_to_very_wide(self):
-        """#16 Done when: no overflow, band name and count never overlap, a badge row or tab keeps
+        """#16 Done when: no overflow, a badge row or tab keeps
         its size, a message only makes its row taller, steps line up, from the smallest supported
         box (browser_check.SMALLEST) up to very wide, on the Resize page's frames."""
         smallest = f"{browser_check.SMALLEST[0]:g}rem"
@@ -319,7 +292,7 @@ class OnboardingParts(unittest.TestCase):
                 if self.ff.errors():
                     errors.append(f"script errors: {self.ff.errors()}")
                 self.assertEqual(errors, [], "\n".join(errors))
-                for what in ("badges", "messages", "showing", "bands", "labels", "steps"):
+                for what in ("badges", "messages", "showing", "labels", "steps"):
                     self.assertGreaterEqual(seen[what], 1, f"no {what} on the Resize page")
                 if width == smallest:
                     self.assertGreaterEqual(seen.get("wrapped", 0), 1, "no step wraps in the smallest box")
@@ -335,12 +308,11 @@ class OnboardingParts(unittest.TestCase):
         self.assertGreaterEqual(seen["badges"], 6)
         self.assertGreaterEqual(seen["messages"], 4)
         self.assertGreaterEqual(seen["showing"], 3)
-        self.assertGreaterEqual(seen["bands"], 5)
         self.assertGreaterEqual(seen["labels"], 2)
         self.assertGreaterEqual(seen["steps"], 3)
         self.assertGreaterEqual(seen.get("wrapped", 0), 1, "no step wraps, so lining up after the number is untested")
         print(f"Onboarding parts: {seen['badges']} badges keep their size, {seen['messages']} messages "
-              f"({seen['showing']} showing), {seen['bands']} bands, {seen['labels']} step labels and "
+              f"({seen['showing']} showing), {seen['labels']} step labels and "
               f"{seen['steps']} step lists ({seen.get('wrapped', 0)} wrapped steps) all as specified")
 
 

@@ -74,10 +74,11 @@ def steplabel(step, title):
     return f'<h1><span class="en-steplabel">{html.escape(step)}</span> {html.escape(title)}</h1>'
 
 
-def band(name, count, outline=False):
-    cls, icon = ("en-band en-band--outline", CARD_ICON) if outline else ("en-band", STORAGE_ICON)
-    return (f'<h2 class="{cls}"><span class="en-band__name">{icon}{html.escape(name)}</span>'
-            f'<span class="en-band__count">{html.escape(count)}</span></h2>')
+def section_header(name, detail=None, icon=""):
+    """A section header: an optional icon inside the name, and an optional detail."""
+    detail = f'<span class="en-sectionheader__detail">{html.escape(detail)}</span>' if detail else ""
+    return (f'<h2 class="en-sectionheader"><span class="en-sectionheader__name">{icon}{html.escape(name)}</span>'
+            f'{detail}</h2>')
 
 
 def badged_row(title, badge, focused=False):
@@ -337,7 +338,7 @@ MOTION = {
     'toast': 'Motion: it slides in from the right edge over --en-motion-slow with --en-ease-enter, and fades out where it is over the same time with the same curve. In reduced motion it simply appears and disappears.',
     'menu': "Motion: on focus the focus bar grows from the centre and the colours fade over --en-motion-medium; the current item's glow fades in and out over --en-motion-medium.",
     'steplabel': 'Motion: none.',
-    'band': 'Motion: none. A band never takes focus.',
+    'sectionheader': 'Motion: none. A section header never takes focus.',
     'badge': 'Motion: none of its own. On a row it changes colour with the row, over --en-motion-fast.',
     'message': 'Motion: it fades in over --en-motion-fast when it appears. In reduced motion it simply appears.',
     'destructive': "Motion: when focus arrives the face turns red at once and rises --en-lift over --en-motion-medium as its accent underside appears, and settles back over --en-motion-fast when focus leaves, plain again at once. Pressed, it drops onto its underside over --en-motion-fast. In reduced motion focus and presses show at once, without the movement.",
@@ -528,21 +529,29 @@ SECTIONS = [
         ex("Long title, narrow box", steplabel("Step 2 of 3", "Which folder has your TV shows and your home videos?"),
            "start"),
      ]),
-    ("band", "Group band",
-     "The header of a group of list rows: an icon, the group's name in capitals and how many it holds.",
-     "It never takes focus. Use a heading element. The two kinds differ by fill and by icon, never by colour alone, "
-     "so two bands next to each other are easy to tell apart: the filled band with the drive for storage on the "
-     "device itself, the outlined band with the card for storage that can be taken out. The icons are Enamel's own.", [
-        ex("Filled", band("Internal storage", "3 folders"), wide=True),
-        ex("Outlined", band("SD card", "2 folders", outline=True), wide=True),
-        ex("Two groups of rows", band("SD card", "2 folders", outline=True) + '\n<ul class="en-rows">\n'
-           '  <li><button class="en-row">SD card › Films <span class="en-row__meta">62 videos</span></button></li>\n'
-           '  <li><button class="en-row" data-focused="true">SD card › Series <span class="en-row__meta">31 videos in 4 folders</span></button></li>\n'
-           '</ul>\n' + band("Internal storage", "1 folder") + '\n<ul class="en-rows">\n'
-           '  <li><button class="en-row">Videos <span class="en-row__meta">8 videos</span></button></li>\n'
-           '</ul>', wide=True, copy=True),
-        ex("Long name, narrow box", band("Internal storage on this device", "12 folders")),
-        ex("Outlined, narrow box", band("SD card in the slot", "2 folders", outline=True)),
+    ("sectionheader", "Section header",
+     "The heading above a group of list rows: the group's name in plain capitals, as large as a row's title, with an "
+     "optional icon before it and an optional detail on the right, such as how many it holds.",
+     "It never takes focus and has no fill, outline or shadow. Use a heading element. When storage on the device "
+     "itself and storage that can be taken out are listed together, the icon and the name tell them apart, never "
+     "colour alone: the drive and the card below are Enamel's own. The detail is written as typed and ends where a "
+     "row's text ends; when the name and the detail don't fit side by side, the detail moves onto its own line. Its "
+     "spacing above and below is its own margin, so put the headers and their lists in a plain box, as below: a box "
+     "with a gap of its own adds to it.", [
+        ex("Name only", section_header("Other places"), wide=True),
+        ex("With an icon", section_header("Internal storage", icon=STORAGE_ICON), wide=True),
+        ex("With a detail", section_header("Other places", "2 folders"), wide=True),
+        ex("With an icon and a detail", section_header("SD card", "1 suggested folder", CARD_ICON), wide=True,
+           copy=True),
+        ex("Above list rows", '<div>\n' + section_header("Internal storage", "2 suggested folders", STORAGE_ICON)
+           + '\n<ul class="en-rows">\n'
+           '  <li><button class="en-row" data-focused="true">Internal storage › Videos › Series <span class="en-row__meta">31 videos in 4 folders</span></button></li>\n'
+           '  <li><button class="en-row">Internal storage › Videos › Films <span class="en-row__meta">62 videos</span></button></li>\n'
+           '</ul>\n' + section_header("SD card", "1 suggested folder", CARD_ICON) + '\n<ul class="en-rows">\n'
+           '  <li><button class="en-row">SD card › Films <span class="en-row__meta">8 videos</span></button></li>\n'
+           '</ul>\n</div>', wide=True, copy=True),
+        ex("Long name, detail on its own line",
+           section_header("SD card in the second slot", "12 suggested folders", CARD_ICON)),
      ]),
     ("badge", "Badge",
      "A small, muted tag: a label on a row, such as the folder already chosen, or after a tab's label.",
@@ -721,7 +730,7 @@ BOTH_LOOKS = {
     "picker": ["Action list"],
     "toast": ["With a progress bar"],
     "steplabel": ["Above a title"],
-    "band": ["Two groups of rows"],
+    "sectionheader": ["Above list rows"],
     "badge": ["On a row", "On a focused row"],
     "message": ["Showing", "Showing, row focused"],
     "destructive": ["List row", "List row, focused"],
