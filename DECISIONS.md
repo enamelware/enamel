@@ -16,7 +16,7 @@ Kettle is the family of apps Enamel was built for; Kettle Video is the first of 
 
 **#91's check that nothing of the old group band is left lets the word through only as part of "section band".** The two changes passed on their own and clashed only once both were on `main`. The old classes, their parts, the old title and the word on its own still fail the check, so this layout part is always called the section band, never just the band.
 
-**Version 0.25.0.** It was built as 0.23.0, alongside #90 and #91, then as 0.24.0; #91 took 0.23.0 and the top bar (#90) 0.24.0, both merged first, so this takes the next number. It ships together with the list row's trailing parts (#93), whose merge tags 0.25.0.
+**Version 0.25.0.** It was built as 0.23.0, alongside #90 and #91, then as 0.24.0; #91 took 0.23.0 and the top bar (#90) 0.24.0, both merged first, so this takes the next number. It is released on its own; the list row's trailing parts (#93), meant to ship with it, needed another fix once on `main` and come in the next version.
 
 ## 2026-12-22, the Top bar (0.24.0, #90)
 
