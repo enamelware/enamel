@@ -307,7 +307,7 @@
   //     tabs are to each other, so the glyphs are left out; else "true".
   //   - the scroll padding at the top of what it is pinned in, at the bar's
   //     height, so a row that gets the focus is never left under it.
-  var padded = typeof WeakMap === "function" ? new WeakMap() : null; // bar -> where its scroll padding is set
+  var padded = []; // { bar, target }: where each bar's scroll padding is set
   var barsDue = false;
 
   function zoomOf(el) {
@@ -334,12 +334,15 @@
     if (value === null) { if (el.hasAttribute(name)) el.removeAttribute(name); }
     else if (el.getAttribute(name) !== value) el.setAttribute(name, value);
   }
+  // Sets (target) or clears (null) the scroll padding a bar keeps.
   function setPadding(bar, target, height) {
-    var was = padded && padded.get(bar);
-    if (was && was !== target) was.style.removeProperty("scroll-padding-top");
-    if (!padded) return;
-    if (!target) { padded.delete(bar); return; }
-    padded.set(bar, target);
+    padded = padded.filter(function (p) {
+      if (p.bar !== bar) return true;
+      if (p.target !== target) p.target.style.removeProperty("scroll-padding-top");
+      return false;
+    });
+    if (!target) return;
+    padded.push({ bar: bar, target: target });
     // Measured after zoom (--en-root-size), written in the page's own units.
     var value = height / zoomOf(target) + "px";
     if (target.style.getPropertyValue("scroll-padding-top") !== value) target.style.setProperty("scroll-padding-top", value);
@@ -383,6 +386,8 @@
   }
   function measureTopbars() {
     barsDue = false;
+    // A bar taken off the page leaves no scroll padding behind.
+    padded.slice().forEach(function (p) { if (!p.bar.isConnected) setPadding(p.bar, null, 0); });
     Array.prototype.forEach.call(document.querySelectorAll(".en-topbar"), measureTopbar);
   }
   // Once per frame at most, before it is drawn.

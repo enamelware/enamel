@@ -19,7 +19,8 @@ profile), in both looks, with and without the lighter fallback:
     every tab stays a gap clear of them;
   - "next tab" and "previous tab" move the selection by one, go round at both
     ends, and a held key's repeats change nothing;
-  - a row scrolled into view never ends up under the bar;
+  - a row scrolled into view never ends up under the bar, and a bar taken off
+    the page leaves no scroll padding behind;
   - the Components page's examples are in the stage they show, with no script
     errors;
   - the layout again with a larger browser font size.
@@ -196,6 +197,11 @@ async (args) => {
   bar.style.position = 'relative'; await at(sc, 40);
   if (bar.hasAttribute('data-stage')) errors.push('a bar that scrolls with the page is not at rest');
   if (sc.style.scrollPaddingTop) errors.push('a bar that scrolls with the page leaves its scroll padding');
+  // A bar taken off the page leaves none either.
+  sc = scroller(args.plain); bar = sc.querySelector('.en-topbar'); await settle();
+  if (!sc.style.scrollPaddingTop) errors.push('a new bar sets no scroll padding');
+  bar.remove(); await settle();
+  if (sc.style.scrollPaddingTop) errors.push('a bar taken off the page leaves its scroll padding');
   box.remove();
   return JSON.stringify({ errors, seen });
 }
