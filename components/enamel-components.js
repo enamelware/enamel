@@ -1,5 +1,5 @@
 /*
- * Enamel components behaviour, version 0.22.0.
+ * Enamel components behaviour, version 0.23.0.
  * Copyright (c) 2026 Mario Carabotta
  * SPDX-License-Identifier: MIT
  * Plain JavaScript, no dependencies, no build step. Load it after the two
@@ -320,10 +320,13 @@
     }
     return null;
   }
-  // The first thing after the bar that takes up room: what scrolls under it.
-  function contentAfter(bar) {
-    for (var n = bar.nextElementSibling; n; n = n.nextElementSibling) {
-      if (n.getBoundingClientRect().height > 0) return n;
+  // The first thing after the bar that takes up room, in what holds it or
+  // further out up to what it is pinned in: what scrolls under it.
+  function contentAfter(bar, scroller) {
+    for (var at = bar; at && at !== scroller && at !== document.body; at = at.parentElement) {
+      for (var n = at.nextElementSibling; n; n = n.nextElementSibling) {
+        if (n.getBoundingClientRect().height > 0) return n;
+      }
     }
     return null;
   }
@@ -350,9 +353,11 @@
     var stage = null;
     if (stuck) {
       var scroller = scrollerOf(bar);
-      var top = scroller ? scroller.getBoundingClientRect().top + scroller.clientTop * zoomOf(scroller) : 0;
+      // The top of what it is pinned in, inside any border and padding there.
+      var top = scroller ? scroller.getBoundingClientRect().top +
+        (scroller.clientTop + (parseFloat(getComputedStyle(scroller).paddingTop) || 0)) * zoomOf(scroller) : 0;
       var pinned = box.top <= top + (parseFloat(cs.top) || 0) * zoomOf(bar) + 1;
-      var after = pinned ? contentAfter(bar) : null;
+      var after = pinned ? contentAfter(bar, scroller) : null;
       if (after && after.getBoundingClientRect().top < box.bottom - 1) stage = "under";
       else if (pinned) stage = "pinned";
       setPadding(bar, scroller || root, box.height);

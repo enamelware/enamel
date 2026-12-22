@@ -2,6 +2,34 @@
 
 Each version of Enamel, newest first. Apps copy a version and re-sync after a new one; check the entry before updating. A version is released only once its entry is written and its git tag (for example `v0.6.0`) is pushed; each entry says which apps should adopt it and when. "Visual" means things look or move differently; no existing name changed unless the entry says so.
 
+## 0.23.0, 2026-12-22 (feature)
+
+A Top bar (#90): a full-width bar pinned to the top of a screen, with its tabs in the middle, L1 and R1 at its two ends, and an optional title strip above them that says what the person is doing. Kettle Video built one of its own for Home, and its folder navigation needs the same bar with a title. It goes through the three stages of Gaming Mode's Home: no background at rest, near black once pinned, and see-through and blurred once content scrolls under it.
+
+**Renamed or removed: none.** Three component classes, two component variables, two state attributes and two script functions are new; no token, component class, component variable, state attribute, or script function or event was renamed or removed, and no token or script event was added.
+
+**Who should adopt it, and when:** Kettle Video, whenever it next re-syncs, then moves Home and its folder navigation to the Top bar in an issue of its own. Other apps whenever a screen switches its lists with tabs.
+
+**What each app must do to pick it up:**
+- Re-sync the three main files. Nothing an app already has changes.
+- To use it, write the bar as on the Components page: a `<header class="en-topbar">`, an optional `<h2 class="en-topbar__title">`, then a `.en-topbar__tabs` row holding an L1 glyph, the `.en-tabs` set and an R1 glyph, both glyphs with `aria-hidden="true"`. Make it the first thing in what scrolls, and load the behaviour script, which follows its stages.
+- When the app reads L1 or R1, call `EnamelUI.tabs.previous()` or `EnamelUI.tabs.next()` and show the list of the tab they return.
+- An app that has its own tab bar, such as Kettle Video's Home, can drop its own code for the bar's stages, for whether L1 and R1 fit and for the scroll padding under the bar. A rule that lets the bar scroll with the page in a very short window stays the app's own: it gives the bar `position: relative`.
+
+Added:
+- `.en-topbar`, `.en-topbar__title` and `.en-topbar__tabs`: the bar, its title strip and its tab row. The tabs are centred and `--en-space-gap` apart; L1 and R1 sit at the gutters, centred on the row, and never move a tab.
+- `data-stage` (`"pinned"` or `"under"`, none at rest) and `data-glyphs-fit` (`"false"` when the tabs leave L1 and R1 no room), both set by the behaviour script. A bar with a title strip is pinned from the start.
+- `--en-c-topbar-strength` (85%) and `--en-c-topbar-blur` (8px): how dark the bar's see-through black is and how much it blurs what is under it. 85% keeps the bar's muted text readable over white content scrolled under it.
+- `EnamelUI.tabs.previous(scope, press)` and `EnamelUI.tabs.next(scope, press)`: select the previous or the next tab, going round at the ends. Given the key event that asked, a held key makes one switch.
+- The behaviour script follows each top bar's stage and whether its L1 and R1 fit, and keeps the scroll padding of what the bar is pinned in at the bar's height, so a focused row is never left under it.
+
+Changed:
+- The lighter fallback also drops the top bar's blur and shadow: there the bar is solid near black once pinned. The baseline look keeps them, as Gaming Mode has them.
+- The getting-started guide and the example page load 0.22.0, the newest release, from jsDelivr.
+
+Style guide:
+- The Components page shows the Top bar with and without a title strip, with plain tabs and with drive tabs, in its three stages, without room for L1 and R1, and a live bar to scroll, whose tabs L1 and R1 on a controller or two buttons switch. The Resize page has it in a frame.
+
 ## 0.22.0, 2026-12-21 (feature)
 
 A tab can have an icon and a second line (#87), so a tab can be a place, such as a device's own storage or an SD card, and say what is on it. Kettle Video found the gap in its folder navigation, where each drive is a tab. A tab with neither looks exactly as before.

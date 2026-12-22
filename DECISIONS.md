@@ -4,6 +4,20 @@ A dated log of design decisions for the Enamel design system. Newest first.
 
 Kettle is the family of apps Enamel was built for; Kettle Video is the first of them and the first app built on Enamel.
 
+## 2026-12-22, the Top bar (0.23.0, #90)
+
+**The names are `.en-topbar`, `.en-topbar__title` and `.en-topbar__tabs`, after the action bar's `.en-actionbar`.** The stages are one attribute, `data-stage`, with `"pinned"` and `"under"` and none at rest, so a bar is in exactly one stage. Whether L1 and R1 fit is `data-glyphs-fit`, the name Kettle Video's Home already uses; only `"false"` changes the look, so a bar without the script keeps its glyphs.
+
+**The see-through black is 85%, not the 60% measured on Gaming Mode.** At 60%, muted text, such as a drive tab's second line, falls far below 4.5:1 over white content scrolled under the bar; at 85% it keeps 4.5:1, and the bar still reads as near black over the page when pinned, with the content showing through dimmed once it scrolls under. The blur is 8px, enough to soften text under the bar so it never competes with the tabs; the backdrop's 3px is Steam's value for a whole-screen layer.
+
+**The light shadow of stage 2 is `--en-shadow-2`.** `--en-shadow-1` hardly shows on a near-black page; stage 3 uses `--en-shadow-3`, as Home does.
+
+**The baseline look keeps the bar's shadows and blur.** Both come from Gaming Mode itself (the shadows are Steam's tokens), while the baseline look drops Enamel's own soft shadows. The lighter fallback drops them, and the bar is solid: the near black it is when pinned over the page.
+
+**The script keeps the scroll padding under the bar.** Home sets it in its own stylesheet from a measured height; in Enamel the bar's height changes with the title, the tabs that wrap and the text size, so the script measures it, as it measures the hint bar.
+
+**"Previous tab" and "next tab" take the key event that asked.** Kettle Video ignores a held key's repeats in its own handler; with the event, Enamel does it for every app, and an app that reads buttons some other way calls them once per press.
+
 ## 2026-12-21, a tab's icon and second line (0.22.0, #87)
 
 **The second line's class is `.en-tab__meta`, after a list row's `.en-row__meta`.** It holds the same kind of text, such as a number of videos, in the same size, and turns from muted to soft the same way. The icon needs no class of its own: `.en-icon` already has the size and takes the colour of the text around it.
