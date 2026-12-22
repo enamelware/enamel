@@ -56,8 +56,43 @@ No fill, outline, background or shadow.
 
 - The section header (#91).
 - The darker top section and the centred column (#92).
+- A row's button at its right end (#93).
 
 ### Layout parts (#92)
 
 - **Section band:** the top section runs the full width, behind the step label, the question and the intro, in `#0B0F12`, darker than the page (`--en-surface-page`, `#0E141B`). It has no edge or shadow. Its content starts at the column's left edge, with about `--en-space-inset` above and below it.
 - **Content column:** everything but the hint bar sits in one centred column, about two thirds of the screen wide. The band's content, the headers and the rows share its left and right edges. The hint bar runs the full width.
+
+### Row actions (#93)
+
+- **One button,** "Use this folder", at the focused row's right end, centred on the row's height, drawn Focused. The row's title and meta stay where they are on the left. No other row shows a button.
+
+## Onboarding update / Step 2 / Folder list (the error state)
+
+![The same step with the focus on a folder already used for movies: at that row's right end an error mark and the words Folders can only be used once](step-2-folder-list-error.png)
+
+The same screen as above, with the focus on a folder that can't be chosen. The part this design adds to Enamel is the **message at the row's right end** (#93). The rest of the screen is as above.
+
+### Components
+
+- As above, except that the focus is on the second row, "Internal storage › Videos › Movies", which has the badge "USED FOR MOVIES". That row has no button.
+- **List / Row**, trailing message: the error mark of Message in a row, then "Folders can only be used once", at the right end of the focused row.
+
+### Layout
+
+- The message sits on the focused row's meta line, at its right end, where a row's text ends (`--en-space-inset` from the row's edge). The title, the badge and the meta stay where they are on the left.
+- The error mark is 24px, before the text, as in Message in a row.
+- **Focus** is on the second row itself.
+
+### Every text
+
+- As above, with the message "Folders can only be used once". The other texts are the same.
+
+### States
+
+- **Shown:** a focused row with a trailing message, and unfocused rows without one.
+- **Not drawn:** a long message, or a message in a narrow space.
+
+### Not in the design system
+
+- The message at a row's right end (#93).

@@ -60,6 +60,7 @@ The label is `--en-text-small`, bold, in capitals. The second line is `--en-text
 - A tab's icon and second line (#87).
 - The top bar, with its title strip (#90).
 - The centred content column (#92).
+- A row's buttons at its right end (#93).
 - On the rest of the screen, and not part of either request: the place line with its last part in the accent colour.
 
 ### The top bar (#90)
@@ -73,3 +74,7 @@ The label is `--en-text-small`, bold, in capitals. The second line is `--en-text
 ### The content column (#92)
 
 - Under the full-width top bar, the place line, the counts and the list sit in one centred column, about two thirds of the screen wide. The top bar and the hint bar run the full width and never use it.
+
+### Row actions (#93)
+
+- **Two buttons,** "Open" (Focused) and "Use folder" (Default), side by side at the focused row's right end, `--en-space-gap` apart, centred on the row's height. The first is focused when the row gets the focus; Right moves to "Use folder". The row's title and meta stay where they are on the left. No other row shows buttons.
