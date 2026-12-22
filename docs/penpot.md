@@ -84,6 +84,7 @@ Each of these is marked on its board with a "Differs from code" tag.
 - Button: the style guide's Pressed example is not drawn; the buttons in Penpot have no Pressed state. The resting Default and Icon buttons are filled with `en-surface-control`, and there is no Disabled state. Since 0.21.0 the code fills them with see-through white and black (`--en-c-button-fill`, `--en-c-button-fill-disabled`, #86); the next update of the file adds both tokens and the Disabled state.
 - Progress: the fill's cream speckle (`--en-speckle-fill`) is not drawn.
 - Side menu: the current item's glow is flat `en-accent-glow`; in the code it fades to transparent.
+- Top bar: in Enamel since 0.24.0 (#90), not drawn yet; the next update of the file adds it, with its title strip and its three stages, and its blur set by hand as the picker backdrop's is.
 - Picker dialog: the backdrop's 3px background blur is set by hand in Penpot, because the plugin tools can only set a layer blur and Penpot has no blur token. The picker's width is fixed; in the code it is a quarter to two thirds of its dialog.
 - Destructive row: the optional icon in front of the title is not drawn.
 - Page speckle: drawn as small circles from the code's two images, as one 640px tile that the code repeats. The cream flecks' opacities are set raw, as they are inside the image; the accent flecks use `en-accent` and `en-c-speckle-accent`.

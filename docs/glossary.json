@@ -296,7 +296,7 @@
         },
         {
           "term": "Lighter fallback",
-          "meaning": "A lighter way to draw Enamel, for devices that stutter: no soft shadows and no [[lift and press]] movement. Everything else stays. `data-en-lighter=\"true\"` turns it on.",
+          "meaning": "A lighter way to draw Enamel, for devices that stutter: no soft shadows, no [[lift and press]] movement, and a solid top bar with no blur. Everything else stays. `data-en-lighter=\"true\"` turns it on.",
           "example": "The Lighter fallback switch at the bottom of the menu.",
           "where": ["components.html#lighter"],
           "wordings": ["lighter fallback"]

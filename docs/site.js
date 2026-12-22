@@ -3,7 +3,8 @@
 // the HTML, so the menu works without this; without it the guide shows the
 // default accent in the Enamel look and follows the device's motion setting.
 // It also runs the demos on the Motion page and the Components page's live
-// examples, including the pointer switch. Plain JavaScript, no libraries.
+// examples, including the pointer switch and the top bar's L1 and R1. Plain
+// JavaScript, no libraries.
 (function () {
   var menu = document.currentScript.previousElementSibling;
   var root = document.documentElement;
@@ -170,6 +171,11 @@
       tab.appendChild(d);
       return;
     }
+    var turn = t.closest("[data-turn-tab]");
+    if (turn && window.EnamelUI) {
+      window.EnamelUI.tabs[turn.getAttribute("data-turn-tab")](document.getElementById(turn.getAttribute("data-tabs")));
+      return;
+    }
     var pointer = t.closest("[data-pointer-switch]");
     if (pointer) {
       var hide = pointer.getAttribute("aria-pressed") !== "true";
@@ -190,9 +196,37 @@
     }
   });
 
+  // The Components page's live top bar: L1 and R1 on a controller, read with
+  // the browser's Gamepad API (the shoulder buttons are 4 and 5), select the
+  // previous and the next tab, once per press however long it is held, as an
+  // app would do it. enamel-components.js itself knows nothing about controllers.
+  var shoulders = [[4, "previous"], [5, "next"]], held = {}, polling = false;
+  function readPads() {
+    var bar = document.getElementById("try-topbar");
+    if (!bar || !window.EnamelUI || !navigator.getGamepads) { polling = false; return; }
+    Array.prototype.forEach.call(navigator.getGamepads(), function (pad) {
+      if (!pad) return;
+      shoulders.forEach(function (s) {
+        var key = pad.index + ":" + s[0], down = !!(pad.buttons[s[0]] && pad.buttons[s[0]].pressed);
+        if (down && !held[key]) window.EnamelUI.tabs[s[1]](bar);
+        held[key] = down;
+      });
+    });
+    requestAnimationFrame(readPads);
+  }
+  addEventListener("gamepadconnected", function () {
+    if (!polling) { polling = true; requestAnimationFrame(readPads); }
+  });
+
   addEventListener("scroll", mark, { passive: true });
   addEventListener("DOMContentLoaded", function () {
     mark();
     document.querySelectorAll("[data-motion-demo]").forEach(play);
+    // A top bar example with content under it starts with its list scrolled
+    // up by one row's height, so its bright picture is half under the bar.
+    document.querySelectorAll(".site-stage--under").forEach(function (stage) {
+      var row = stage.querySelector(".en-row");
+      if (row) stage.scrollTop = row.offsetHeight;
+    });
   });
 })();

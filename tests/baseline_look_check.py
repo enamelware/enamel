@@ -12,6 +12,11 @@ temporary profile):
   - the toggle's knob is white, and the accent still switches;
   - every component keeps its size, at rest and focused;
   - the lighter fallback on top changes nothing; reduced motion works;
+  - issue #90, the one exception: a pinned top bar keeps its shadow,
+    see-through black and blur, and the lighter fallback makes it solid
+    near black with no shadow and no blur; with content under it, its
+    unselected tabs' text is white, and on the lighter fallback's solid bar
+    it has the colours it has when pinned;
   - on an element instead of <html>, everything inside it follows;
   - data-en-look="enamel" is the same as no attribute;
   - with no attribute, what the look switches (underside, rise, fills, glow
@@ -45,6 +50,11 @@ async () => {
   const OWN = '[data-en-lighter]:not(html), figure[data-en-look]';
   const all = [...document.querySelectorAll('main [class*="en-"]')].filter(el => !el.closest(OWN) && [...el.classList].some(c => c.startsWith('en-')));
   const PSEUDO = [null, '::before', '::after'];
+  // A top bar past its rest stage: the one exception to "no shadow" and "the lighter fallback changes nothing".
+  const pinnedBar = el => el.matches('.en-topbar:is([data-stage="pinned"], [data-stage="under"], :has(> .en-topbar__title))');
+  // An unselected tab, or a part of one, on a top bar with content under it: white there in both looks
+  // (the testing feedback on #90), and the colour it has when pinned on the lighter fallback's solid bar.
+  const ownText = el => !!el.closest('.en-topbar[data-stage="under"] .en-tab:not([aria-selected="true"])');
   const look = () => all.map(el => PSEUDO.map(p => { const s = cs(el, p);
     return [s.backgroundColor, s.backgroundImage, s.color, s.boxShadow, s.borderRadius, s.transform, s.outlineColor, s.maskImage].join(';'); }).join('|'));
   const sizes = () => all.map(el => el.offsetWidth + 'x' + el.offsetHeight);
@@ -87,11 +97,28 @@ async () => {
 
   root.setAttribute('data-en-look', 'baseline'); await settle();
   const baseline = look();
+  // Issue #90: a pinned top bar keeps Gaming Mode's own shadow, see-through black and blur in the
+  // baseline look, and the lighter fallback makes it solid near black with no shadow and no blur.
+  const bars = all.filter(pinnedBar);
+  if (!bars.length) fail('no pinned top bar on the page');
+  const barShadow = el => shadow(el.getAttribute('data-stage') === 'under' ? 'var(--en-shadow-3)' : 'var(--en-shadow-2)');
+  const BAR_SEE_THROUGH = colour('color-mix(in srgb, var(--en-surface-bar) var(--en-c-topbar-strength), transparent)');
+  const BAR_SOLID = colour('color-mix(in srgb, var(--en-surface-bar) var(--en-c-topbar-strength), var(--en-surface-page))');
+  for (const el of bars) {
+    const s = cs(el), under = el.getAttribute('data-stage') === 'under';
+    if (s.boxShadow !== barShadow(el)) fail(`a pinned top bar in the baseline look has the shadow ${s.boxShadow}, not ${barShadow(el)}`);
+    if (s.backgroundColor !== BAR_SEE_THROUGH) fail(`a pinned top bar in the baseline look is ${s.backgroundColor}, not ${BAR_SEE_THROUGH}`);
+    if (under !== (s.backdropFilter !== 'none')) fail(`a top bar in the baseline look has the blur ${s.backdropFilter} at the stage ${el.getAttribute('data-stage')}`);
+  }
+  const texts = all.filter(ownText);
+  if (!texts.length) fail('no unselected tab on a top bar with content under it');
+  const ink = el => el.classList.contains('en-dot') ? cs(el).backgroundColor : cs(el).color;
+  for (const el of texts) if (ink(el) !== WHITE) fail(`on a top bar with content under it, ${el.className} is ${ink(el)} in the baseline look, not white`);
   if (sizes().join() !== enamelSizes.join()) fail('the baseline look changes a component\'s size');
   for (const el of all) for (const p of PSEUDO) {
     const s = cs(el, p), name = el.className + (p || '');
     if (p && s.content === 'none') continue;
-    if (drawn(s.boxShadow).length) fail(`${name} has a shadow: ${s.boxShadow}`);
+    if (drawn(s.boxShadow).length && !(pinnedBar(el) && !p)) fail(`${name} has a shadow: ${s.boxShadow}`);
     if (s.backgroundImage.includes('url(')) fail(`${name} is speckled`);
     if (s.backgroundImage !== 'none' && !el.classList.contains('en-menu__item')) fail(`${name} has a picture: ${s.backgroundImage}`);
     if (s.maskImage.includes('url(')) fail(`${name} has accent flecks`);
@@ -139,10 +166,18 @@ async () => {
   if (cs(on).backgroundColor !== colour('var(--en-accent-sage)')) fail('the accent does not switch in the baseline look');
   root.removeAttribute('data-en-accent'); await settle();
 
-  // The lighter fallback changes nothing more, on any part of it.
+  // The lighter fallback changes nothing more, on any part of it, but a pinned top bar: that turns solid,
+  // with no shadow and no blur.
   root.setAttribute('data-en-lighter', 'true'); await settle();
   const lighter = look();
-  all.forEach((el, i) => { if (lighter[i] !== baseline[i]) fail(`the lighter fallback changes ${el.className}: ${baseline[i]} to ${lighter[i]}`); });
+  all.forEach((el, i) => { if (lighter[i] !== baseline[i] && !pinnedBar(el) && !ownText(el)) fail(`the lighter fallback changes ${el.className}: ${baseline[i]} to ${lighter[i]}`); });
+  for (const el of texts) if (ink(el) === WHITE) fail(`with the lighter fallback, ${el.className} on a top bar with content under it is still white`);
+  for (const el of bars) {
+    const s = cs(el);
+    if (drawn(s.boxShadow).length) fail(`with the lighter fallback a pinned top bar has a shadow: ${s.boxShadow}`);
+    if (s.backdropFilter !== 'none') fail(`with the lighter fallback a top bar still blurs: ${s.backdropFilter}`);
+    if (s.backgroundColor !== BAR_SOLID) fail(`with the lighter fallback a pinned top bar is ${s.backgroundColor}, not ${BAR_SOLID}`);
+  }
   root.removeAttribute('data-en-lighter');
 
   // Reduced motion.

@@ -101,7 +101,7 @@ class Script(unittest.TestCase):
         api = JS.split("window.EnamelUI = {", 1)[1]
         self.assertEqual(sorted(set(re.findall(r"(?:^\s+|[{,]\s*)(\w+):", api, re.M))),
                          sorted(["picker", "open", "close", "up", "down", "select", "cancel", "isOpen", "toast",
-                                 "show", "update", "hide"]))
+                                 "show", "update", "hide", "tabs", "previous", "next"]))  # tabs since 0.24.0 (#90)
         self.assertEqual(sorted(set(re.findall(r'CustomEvent\("(en-[a-z-]+)"', JS))), ["en-cancel", "en-select"])
 
 

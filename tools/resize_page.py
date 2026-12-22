@@ -128,6 +128,10 @@ BY_HAND = [
     ("Page speckle", '<div class="en-speckle" style="min-height: 15rem"></div>', "flush",
      "The flecks stay the same size; a bigger area shows more of them, with no visible repeat.", ""),
     ("Action bar", ACTIONBAR, "flush", "When its buttons don't fit on one line they wrap and the bar gets taller.", ""),
+    ("Top bar", cp.under_bar(cp.topbar(cp.DRIVE_TABS, cp.TASK_TITLE)), "flush",
+     "The bar always spans its frame. A long title wraps; tabs that don't fit wrap onto another line, and L1 and R1 "
+     "are left out where the tabs leave them no room. Make the frame shorter and scroll it to move the list under "
+     "the bar.", ""),
     ("Picker dialog", PICKER, "screen", "The picker is as wide as its longest row, between a quarter and two thirds "
                                         "of the space its frame gives it.",
      '<p class="site-note">Try it: a live picker is modal, so it covers the whole window, as it covers the whole '
