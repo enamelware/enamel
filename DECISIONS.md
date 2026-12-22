@@ -4,6 +4,16 @@ A dated log of design decisions for the Enamel design system. Newest first.
 
 Kettle is the family of apps Enamel was built for; Kettle Video is the first of them and the first app built on Enamel.
 
+## 2026-12-22, the section header (0.23.0, #91)
+
+**The classes are `.en-sectionheader`, `.en-sectionheader__name` and `.en-sectionheader__detail`.** A component's name of two words is written as one in its class, as in `.en-steplabel`, `.en-statpanel` and `.en-hintbar`. The name keeps the icon inside it, as the group band's did, so the two stay together when the detail moves onto its own line.
+
+**After other content, a header has `--en-space-inset` above it; under it, `--en-space-gap`.** The design asks for more space above a header than below, so each header stays with its own rows, without naming a size. Without a box of its own, a header right under a row would sit as close to that row as to its own. The inset keeps about the proportion the design draws.
+
+**What replaces each removed class is listed in the changelog, not in MIGRATION.md.** MIGRATION.md is the table of the old "kt" names and their "en" names, and never listed the band's classes, which came after that rename.
+
+**Version 0.23.0, marked breaking.** The group band and its classes are removed, as the issue asks, so apps that use it must change.
+
 ## 2026-12-21, a tab's icon and second line (0.22.0, #87)
 
 **The second line's class is `.en-tab__meta`, after a list row's `.en-row__meta`.** It holds the same kind of text, such as a number of videos, in the same size, and turns from muted to soft the same way. The icon needs no class of its own: `.en-icon` already has the size and takes the colour of the text around it.
