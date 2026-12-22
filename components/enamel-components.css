@@ -305,8 +305,7 @@ input, textarea, [contenteditable]:not([contenteditable="false"]), [data-en-sele
 }
 
 /* c) List row. At least --en-size-row tall, and --en-size-row-control with a
-   toggle, a button or actions at its end; a long title wraps. A row with
-   actions looks focused while it, or one of its buttons, has the focus. */
+   toggle, a button or actions at its end; a long title wraps. */
 .en-rows {
   display: flex;
   flex-direction: column;
@@ -339,18 +338,14 @@ input, textarea, [contenteditable]:not([contenteditable="false"]), [data-en-sele
   color: var(--en-text-muted);
   transition: color var(--en-motion-fast) var(--en-ease-standard);
 }
-.en-row:has(> .en-toggle, > .en-button, > .en-row__actions) { min-height: var(--en-size-row-control); }
+.en-row:has(> .en-toggle, > .en-button) { min-height: var(--en-size-row-control); }
 .en-row > .en-toggle, .en-row > .en-button { margin-left: auto; }
-.en-row:is(:focus-visible, [data-focused="true"]),
-.en-row:has(> .en-row__actions :is(:focus-visible, [data-focused="true"])),
-.en-row:has(> .en-row__actions :focus) {
+.en-row:is(:focus-visible, [data-focused="true"]) {
   outline: none;
   background-color: var(--en-surface-control);
   color: var(--en-text-strong);
 }
-.en-row:is(:focus-visible, [data-focused="true"]) .en-row__meta,
-.en-row:has(> .en-row__actions :is(:focus-visible, [data-focused="true"])) .en-row__meta,
-.en-row:has(> .en-row__actions :focus) .en-row__meta { color: var(--en-text-soft); }
+.en-row:is(:focus-visible, [data-focused="true"]) .en-row__meta { color: var(--en-text-soft); }
 /* A message inside a row: a line of its own under the row's content, in the
    error style (white text after a red disc with a dark mark, since red text
    is too faint on the greys). Keep it in the row, empty, so screen readers
@@ -388,11 +383,24 @@ input, textarea, [contenteditable]:not([contenteditable="false"]), [data-en-sele
    the right end, or on a line of its own at the right when it doesn't fit.
    Both are laid out on every row that has them and shown only on the focused
    row, so nothing moves when they appear. Hidden, they are out of reach for
-   screen readers, taps and the focus alike. */
+   screen readers, taps and the focus alike. A row with actions looks focused
+   while one of its buttons has the focus, a tap's included, so a shown button
+   stays shown while it is pressed. */
 .en-row:has(> .en-row__actions) {
   flex-wrap: wrap;
+  min-height: var(--en-size-row-control);
   padding-block: var(--en-space-gap);
 }
+.en-row:has(> .en-row__actions :is(:focus-visible, [data-focused="true"])),
+.en-row:has(> .en-row__actions :focus) {
+  outline: none;
+  background-color: var(--en-surface-control);
+  color: var(--en-text-strong);
+}
+.en-row:has(> .en-row__actions :is(:focus-visible, [data-focused="true"])) .en-row__meta,
+.en-row:has(> .en-row__actions :focus) .en-row__meta { color: var(--en-text-soft); }
+.en-row:has(> .en-row__actions :is(:focus-visible, [data-focused="true"])) .en-badge,
+.en-row:has(> .en-row__actions :focus) .en-badge { background: var(--en-surface-page); }
 .en-row > :has(~ .en-row__actions) {
   display: flex;
   flex: 1 1 50%;
@@ -1028,8 +1036,6 @@ input, textarea, [contenteditable]:not([contenteditable="false"]), [data-en-sele
               color var(--en-motion-fast) var(--en-ease-standard);
 }
 .en-row:is(:focus-visible, [data-focused="true"]) .en-badge,
-.en-row:has(> .en-row__actions :is(:focus-visible, [data-focused="true"])) .en-badge,
-.en-row:has(> .en-row__actions :focus) .en-badge,
 .en-picker__row:is(:focus-visible, [data-focused="true"]) .en-badge,
 .en-tab[aria-selected="true"] .en-badge { background: var(--en-surface-page); }
 /* A tab whose label and badge don't fit side by side puts the badge under
