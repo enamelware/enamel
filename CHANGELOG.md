@@ -14,17 +14,17 @@ A list row can have buttons at its end, and in their place a message at its end 
 - Re-sync the three main files. Rows an app already has need no change.
 - For buttons at a row's end, put the row's title, any badge and its meta together in one plain `<span>`, then the buttons in a `.en-row__actions`: `<li class="en-row" tabindex="-1"><span>Films <span class="en-row__meta">2 videos in 2 folders</span></span><span class="en-row__actions"><button class="en-button">Open</button><button class="en-button">Use folder</button></span></li>`. Such a row is not itself a `<button>`.
 - Move the focus as DESIGN.md's List row says: with one button the row is one stop for the focus, with `data-focused="true"` on its button while the row has the focus; with several, the first button is focused when the row gets the focus, Left and Right move between them, and Up and Down go to the next or previous row's first button. Mark a row focused before moving the focus to one of its buttons, since a hidden button can't take it.
-- For a message at a row's end, add `.en-row__message--trailing` to the row's `.en-row__message`, after the meta, and keep its text in it on every row it applies to: it shows only on the focused row.
+- For a message at a row's end, put the row's title, any badge and its meta together in one plain `<span>`, as for buttons, then the row's `.en-row__message` with `.en-row__message--trailing` added, and keep its text in it on every row it applies to: it shows only on the focused row.
 
 Added:
 - `.en-row__actions`: buttons at a row's right end, side by side and in the middle of its height. They show only on the focused row, or while one of them has the focus, and fade in with it; their space is kept on every row, so the text never moves when they appear. The text keeps at least half the row and wraps before them; when they don't fit in the other half, they go on a line of their own under the text, at the right. A row with them is at least `--en-size-row-control` tall and lifts while one of its buttons has the focus.
-- `.en-row__message--trailing`: on a message in a row, puts it at the right end of the meta's line, in place of the buttons, or on a line of its own at the right when it doesn't fit. It is in the same error style, shows only on the focused row, and keeps its space on the others.
+- `.en-row__message--trailing`: on a message in a row, puts it in place of the buttons, at the row's right end and in the middle of its whole height. The text keeps at least half the row; when the message doesn't fit in the other half, it goes on a line of its own under the text, starting where the text starts. It is in the same error style, shows only on the focused row, and keeps its space on the others.
 
 Changed:
 - The getting-started guide and the example page load 0.23.0, the newest release, from jsDelivr.
 
 Style guide:
-- The Components page shows a row with one button, with two and with a message at its end, each focused and not focused, a long title next to the buttons, the buttons under the text in a narrow box, and rows with buttons and the message in both looks. The Motion page's focus demo has a list of rows with buttons, in full and in reduced motion, whose "Move focus" takes the row's focus and its first button's to the next row.
+- The Components page shows a row with one button, with two and with a message at its end, each focused and not focused, a long title next to the buttons, the buttons and the message under the text in a narrow box, and rows with buttons and the message in both looks. The Motion page's focus demo has a list of rows with buttons, in full and in reduced motion, whose "Move focus" takes the row's focus and its first button's to the next row.
 
 ## 0.23.0, 2026-12-22 (breaking)
 

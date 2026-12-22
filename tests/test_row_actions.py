@@ -62,6 +62,7 @@ CSS_TEXT = read("components", "enamel-components.css")
 CSS = rules(CSS_TEXT)
 RULE = dict(CSS)
 NEW = [(s, d) for s, d in CSS if any(c in s for c in NEW_CLASSES)]
+TEXT = ".en-row > :has(~ :is(.en-row__actions, .en-row__message--trailing))"
 FOCUSED = '.en-row:is(:focus-visible, [data-focused="true"])'
 INSIDE = ['.en-row:has(> .en-row__actions :is(:focus-visible, [data-focused="true"]))', ".en-row:has(> .en-row__actions :focus)"]
 EXAMPLES = {x["caption"]: x for x in next(s for s in components_page.SECTIONS if s[0] == "row")[4]}
@@ -81,7 +82,7 @@ class Layout(unittest.TestCase):
         self.assertEqual(RULE[".en-row"]["align-items"], "center", "the buttons are in the middle of the row's height")
 
     def test_the_text_keeps_half_the_row_and_the_buttons_go_under_it(self):
-        text = RULE[".en-row > :has(~ .en-row__actions)"]
+        text = RULE[TEXT]
         self.assertEqual(text["flex"], "1 1 50%")
         self.assertEqual(text["min-width"], "0")
         self.assertEqual(RULE[".en-row__actions"]["flex"], "0 1 auto", "the buttons move to a line of their own, never squeeze the text")
@@ -92,8 +93,17 @@ class Layout(unittest.TestCase):
         self.assertEqual(RULE[".en-row:has(> .en-toggle, > .en-button)"]["min-height"], "var(--en-size-row-control)")
 
     def test_the_message_keeps_its_style_and_only_moves(self):
+        """Feedback from testing: beside the text the message is at the row's end and
+        centred in the row's whole height; under the text it starts where the text
+        starts. So it takes the text's half-the-row rule, the text grows to push it to
+        the end, the row centres it, and nothing pushes it right on a line of its own."""
         trailing = RULE[".en-row__message--trailing"]
-        self.assertEqual(trailing, {"flex": "0 1 auto", "margin-left": "auto", "animation": "none"})
+        self.assertEqual(trailing, {"flex": "0 1 auto", "animation": "none"})
+        self.assertEqual(RULE[TEXT]["flex"], "1 1 50%", "the text grows, so the message beside it is at the end")
+        self.assertEqual(RULE[".en-row:has(> .en-row__message:not(:empty), > .en-badge)"]["flex-wrap"], "wrap")
+        self.assertEqual(RULE[".en-row"]["align-items"], "center", "the message is in the middle of the row's height")
+        self.assertFalse({p for s, d in CSS if "en-row__message--trailing" in s
+                          for p in d if p.startswith(("margin", "align-self", "justify", "order"))})
         message = RULE[".en-row__message"]
         self.assertEqual({p: message[p] for p in ("color", "font-size", "font-weight")},
                          {"color": "var(--en-text-strong)", "font-size": "var(--en-text-small)",
@@ -134,7 +144,8 @@ class Showing(unittest.TestCase):
 class Stylesheet(unittest.TestCase):
     def test_only_tokens(self):
         self.assertGreaterEqual(len(NEW), 8)
-        for selector, body in NEW + [(".en-row > :has(~ .en-row__actions)", RULE[".en-row > :has(~ .en-row__actions)"])]:
+        self.assertIn(TEXT, dict(NEW))
+        for selector, body in NEW:
             for prop, value in body.items():
                 self.assertNotRegex(value, r"\d(?:px|em|rem|vw|cqi)\b|#[0-9A-Fa-f]{3}", f"{selector} {prop}")
 
@@ -190,10 +201,25 @@ class ComponentsPage(unittest.TestCase):
         self.assertFalse(EXAMPLES["Narrow box, buttons under the text"]["wide"])
         self.assertEqual(self.example("Narrow box, buttons under the text").count("en-row__actions"), 2)
 
+    def test_side_by_side_and_under_the_text_for_the_message(self):
+        """Both cases of the message the testing feedback asks to see."""
+        self.assertTrue(EXAMPLES["Message at the end, focused"]["wide"])
+        self.assertFalse(EXAMPLES["Narrow box, message under the text"]["wide"])
+        narrow = self.example("Narrow box, message under the text")
+        self.assertIn('data-focused="true"', narrow)
+        self.assertEqual(narrow.count("en-row__message--trailing"), 1)
+
     def test_the_text_is_one_plain_span_before_the_actions(self):
         row = components_page.action_row("Films", "2 videos", ("Open",))
         self.assertEqual(row, '<li class="en-row" tabindex="-1"><span>Films <span class="en-row__meta">2 videos</span></span>'
                               '<span class="en-row__actions"><button class="en-button">Open</button></span></li>')
+
+    def test_the_text_is_one_plain_span_before_the_message(self):
+        row = components_page.trailing_row("Films", "2 videos", "Used once", badge="Used")
+        self.assertEqual(row, '<li class="en-row" tabindex="-1"><span>Films <span class="en-badge">Used</span> '
+                              '<span class="en-row__meta">2 videos</span></span>'
+                              '<span class="en-row__message en-row__message--trailing" role="status" aria-live="polite">'
+                              + components_page.ERROR_ICON + "Used once</span></li>")
 
     def test_both_looks_and_html_to_copy(self):
         for caption in ("Rows with buttons", "Message at the end, focused"):
@@ -226,7 +252,8 @@ class Docs(unittest.TestCase):
                       "one stop for the focus", "Left and Right move between the buttons",
                       "Up and Down move to the next or previous row's first button", "mark the row focused before",
                       "out of reach for screen readers and taps", "`aria-describedby`", "Tapping a shown button presses it",
-                      "in reduced motion they appear and go at once", "`role=\"status\"`"):
+                      "in reduced motion they appear and go at once", "`role=\"status\"`",
+                      "in the middle of the row's whole height", "starting where the text starts"):
             self.assertIn(words, row)
 
     def test_the_release_entry(self):
