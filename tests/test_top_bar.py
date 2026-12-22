@@ -200,7 +200,7 @@ class Pages(unittest.TestCase):
             with self.subTest(caption=caption):
                 self.assertEqual(components_page.POSTER in x["html"], not x["copy"])
                 if not x["copy"]:
-                    self.assertLess(x["html"].index("site-poster"), x["html"].index("en-row"))
+                    self.assertLess(x["html"].index("site-poster"), x["html"].index('class="en-row"'))
         self.assertEqual(components_page.TOPBAR_TRY.count(components_page.POSTER), 2)
         css = rules(read("docs", "site.css"))
         poster = [d for s, d in css if s == ".site-poster"][0]
@@ -231,8 +231,10 @@ class GuideCheck(unittest.TestCase):
         pairs = {(fg, bg, kind) for comp, _, fg, bg, kind in check_guide.PAIRS if comp == "Top bar"}
         for fg, kind in (("--en-text-strong", "text"), ("--en-text", "text"), ("--en-text-muted", "text"),
                          ("--en-focus-fill", "graphic")):
-            for bg in (check_guide.BAR_PINNED, check_guide.BAR_UNDER):
-                self.assertIn((fg, bg, kind), pairs)
+            self.assertIn((fg, check_guide.BAR_PINNED, kind), pairs)
+        # With content under it, the bar's own text is white (the testing feedback).
+        for fg, kind in (("--en-text-strong", "text"), ("--en-text-strong", "graphic"), ("--en-focus-fill", "graphic")):
+            self.assertIn((fg, check_guide.BAR_UNDER, kind), pairs)
         self.assertEqual(check_guide.BAR_UNDER, ("topbar", "--en-text-strong"))
         self.assertAlmostEqual(check_guide.topbar_strength(), 0.6)
 
