@@ -13,8 +13,10 @@ profile), in both looks, with and without the lighter fallback:
     the glyphs; with content under it the blur and the heavier shadow; a bar
     with a title strip starts pinned; with the lighter fallback it is solid,
     with no blur and no shadow; a bar the app lets scroll stays at rest;
-  - the title, tabs, second lines and glyphs keep their contrast on the bar in
-    every stage, over the page and over white content scrolled under it;
+  - the title, tabs, counts, second lines, new dots and glyphs keep their
+    contrast on the bar in every stage, over the page and, with content under
+    it, over white content too; the bar is 60% black, and with content under
+    it its own text and dots are white, except with the lighter fallback;
   - L1 and R1 are left out where the tabs leave them no room, and kept where
     every tab stays a gap clear of them;
   - "next tab" and "previous tab" move the selection by one, go round at both
@@ -22,7 +24,8 @@ profile), in both looks, with and without the lighter fallback:
   - a row scrolled into view never ends up under the bar, and a bar taken off
     the page leaves no scroll padding behind;
   - the Components page's examples are in the stage they show, with no script
-    errors;
+    errors, and "Content under it" starts with its bright picture half under
+    the bar;
   - the layout again with a larger browser font size.
 
     scripts/test.sh check top_bar_check
@@ -129,13 +132,20 @@ async (args) => {
   };
   const shelf = '<div style="height: 6rem">Shelf</div>';
   const at = async (sc, top) => { sc.scrollTop = top; await settle(); };
-  // The colours the bar's text and glyphs are drawn on: its fill over the page and over white.
+  // The colours the bar's text and glyphs are drawn on: its fill over the page,
+  // and once content is under it, over white too.
+  const strength = parseFloat(cs(root).getPropertyValue('--en-c-topbar-strength')) / 100;
+  if (strength !== 0.6) errors.push(`the see-through black is ${strength * 100}%, not 60%`);
   const readable = (bar, mode, where) => {
     const fill = parse(cs(bar).backgroundColor), page = parse(probe('color', 'var(--en-surface-page)')), white = [255, 255, 255, 1];
     const unselected = [...bar.querySelectorAll('.en-tab[aria-selected="false"]')];
     const texts = [['the title', bar.querySelector('.en-topbar__title'), 4.5], ['a tab', unselected[0], 4.5],
+                   ['a count', bar.querySelector('.en-tab[aria-selected="false"] .en-tab__count'), 4.5],
                    ['a second line', bar.querySelector('.en-tab[aria-selected="false"] .en-tab__meta'), 4.5]];
-    for (const [name, base] of [['the page', page], ['white content', white]]) {
+    const marks = [...bar.querySelectorAll('.en-tab[aria-selected="false"] .en-dot')];
+    const bases = [['the page', page]];
+    if (bar.getAttribute('data-stage') === 'under') bases.push(['white content', white]);
+    for (const [name, base] of bases) {
       const under = over(fill, base);
       for (const [what, el, need] of texts) { if (!el) continue;
         const r = contrast(parse(cs(el).color), under); seen.lowest = Math.min(seen.lowest, Math.round(r * 100) / 100);
@@ -143,7 +153,22 @@ async (args) => {
       for (const g of bar.querySelectorAll('.en-topbar__tabs > .en-glyph')) {
         const r = contrast(parse(cs(g).backgroundColor), under); seen.lowestGlyph = Math.min(seen.lowestGlyph, Math.round(r * 100) / 100);
         if (r < 3) errors.push(`${mode}, ${where}: a glyph has ${r.toFixed(2)}:1 over ${name}`); }
+      for (const d of marks) {
+        const r = contrast(parse(cs(d).backgroundColor), under);
+        if (r < 3) errors.push(`${mode}, ${where}: a new dot has ${r.toFixed(2)}:1 over ${name}`); }
     }
+  };
+  // With content under it, the bar's own text is white, except on the solid
+  // bar of the lighter fallback; the selected tab keeps its colours.
+  const whiteText = (bar, mode, where, lighter) => {
+    const strong = probe('color', 'var(--en-text-strong)'), under = bar.getAttribute('data-stage') === 'under';
+    const own = [...bar.querySelectorAll('.en-tab[aria-selected="false"], .en-tab[aria-selected="false"] :is(.en-tab__count, .en-tab__meta)')];
+    for (const el of own) if ((cs(el).color === strong) !== (under && !lighter))
+      errors.push(`${mode}, ${where}: "${el.textContent.trim().slice(0, 20)}" is ${cs(el).color}`);
+    for (const d of bar.querySelectorAll('.en-tab[aria-selected="false"] .en-dot'))
+      if ((cs(d).backgroundColor === strong) !== (under && !lighter)) errors.push(`${mode}, ${where}: the new dot is ${cs(d).backgroundColor}`);
+    const picked = bar.querySelector('.en-tab[aria-selected="true"]');
+    if (picked && cs(picked).backgroundColor !== probe('background-color', 'var(--en-surface-control)')) errors.push(`${mode}, ${where}: the selected tab lost its pill`);
   };
   const expect = (bar, mode, where, stage, lighter) => {
     const s = cs(bar), say = m => errors.push(`${mode}, ${where}: ${m}`), glyphs = [...bar.querySelectorAll('.en-topbar__tabs > .en-glyph')];
@@ -158,11 +183,11 @@ async (args) => {
     if (glyphs.some(g => cs(g).visibility !== 'visible')) say("L1 and R1 don't show");
     if (lighter) {
       if (fill[3] !== 1 || shade !== 'none' || blur !== 'none') say(`with the lighter fallback it has ${s.backgroundColor}, ${shade}, ${blur}`);
-      const page = parse(probe('color', 'var(--en-surface-page)')), mixed = over([0, 0, 0, 0.85], page);
+      const page = parse(probe('color', 'var(--en-surface-page)')), mixed = over([0, 0, 0, strength], page);
       if (fill.slice(0, 3).some((x, i) => !near(x, mixed[i], 1))) say(`it is ${s.backgroundColor}, not the near black of a pinned bar`);
       return;
     }
-    if (fill.slice(0, 3).join() !== '0,0,0' || !near(fill[3], 0.85, 0.01)) say(`its fill is ${s.backgroundColor}`);
+    if (fill.slice(0, 3).join() !== '0,0,0' || !near(fill[3], strength, 0.01)) say(`its fill is ${s.backgroundColor}`);
     if (stage === 'pinned' && (shade !== shadow(2) || blur !== 'none')) say(`pinned it has ${shade}, ${blur}`);
     if (stage === 'under' && (shade !== shadow(3) || blur !== 'blur(8px)')) say(`with content under it it has ${shade}, ${blur}`);
   };
@@ -173,17 +198,18 @@ async (args) => {
     await at(sc, 0); expect(bar, mode, 'at the top of the box', 'rest', lighter);
     const pinAt = rect(bar).top - rect(sc).top;
     await at(sc, pinAt); expect(bar, mode, 'scrolled to the bar', 'pinned', lighter);
-    readable(bar, mode, 'pinned');
+    readable(bar, mode, 'pinned'); whiteText(bar, mode, 'pinned', lighter);
     await at(sc, pinAt + sc.querySelector('.en-row').offsetHeight); expect(bar, mode, 'scrolled past it', 'under', lighter);
-    readable(bar, mode, 'with content under it');
+    readable(bar, mode, 'with content under it'); whiteText(bar, mode, 'with content under it', lighter);
     if (!near(rect(bar).top, rect(sc).top)) errors.push(`${mode}: the bar isn't pinned to the top of its box`);
     await at(sc, 0); expect(bar, mode, 'back at the top', 'rest', lighter);
     // With a title strip: pinned from the start, then under.
     sc = scroller(args.titled); bar = sc.querySelector('.en-topbar');
     await at(sc, 0); expect(bar, mode, 'a bar with a title strip, at the top', 'pinned', lighter);
-    readable(bar, mode, 'a bar with a title strip, pinned');
+    readable(bar, mode, 'a bar with a title strip, pinned'); whiteText(bar, mode, 'a bar with a title strip, pinned', lighter);
     await at(sc, sc.querySelector('.en-row').offsetHeight); expect(bar, mode, 'a bar with a title strip, scrolled', 'under', lighter);
     readable(bar, mode, 'a bar with a title strip, with content under it');
+    whiteText(bar, mode, 'a bar with a title strip, with content under it', lighter);
   });
 
   // A bar the app lets scroll with the page stays at rest, and leaves no scroll padding.
@@ -271,6 +297,13 @@ async (args) => {
   for (const [caption, want] of [['With a title strip', 'pinned'], ['Without a title strip', 'pinned'], ['At rest', 'rest'],
                                  ['Pinned', 'pinned'], ['Content under it', 'under'], ['No room for L1 and R1', 'pinned']])
     if (stage(caption) !== want) errors.push(`"${caption}" is ${stage(caption)}, not ${want}`);
+  // The bright picture of "Content under it" starts partly under its bar, partly below it.
+  const underFig = [...section.querySelectorAll('figure')].find(f => f.querySelector('figcaption').textContent.trim() === 'Content under it');
+  const poster = underFig.querySelector('.site-poster'), underBar = underFig.querySelector('.en-topbar');
+  if (!poster || !(rect(poster).top < rect(underBar).bottom - 1 && rect(poster).bottom > rect(underBar).bottom + 1))
+    errors.push('"Content under it" has no bright picture half under its bar');
+  if (poster && cs(poster).backgroundImage === 'none') errors.push('the bright picture is not drawn');
+  seen.posters = section.querySelectorAll('.site-poster').length;
   const narrow = [...section.querySelectorAll('figure')].find(f => f.querySelector('figcaption').textContent.trim() === 'No room for L1 and R1');
   if (narrow.querySelector('.en-topbar').getAttribute('data-glyphs-fit') !== 'false') errors.push('"No room for L1 and R1" has room');
   // The live bar: scrolling its box goes through the stages, and its buttons switch its tabs.
@@ -344,6 +377,7 @@ class TopBar(unittest.TestCase):
     def test_the_components_page(self):
         seen = self.result(self.browser(), PAGE, "the Components page check")
         self.assertGreaterEqual(seen["bars"], 8)
+        self.assertGreaterEqual(seen["posters"], 7)
 
 
 if __name__ == "__main__":

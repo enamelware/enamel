@@ -122,11 +122,21 @@ def topbar(tabs, title=None, attrs="", ident=None):
             + f'\n    </div>\n    {SHOULDER.format("R1")}\n  </div>\n</header>')
 
 
-def under_bar(bar, rows=("Orchard Weather", "Copper Tide Rising", "Driftwood", "Lantern Street"), above=""):
+# Bright made-up artwork (docs/site.css), only for the guide: it scrolls under
+# a bar so that the see-through black and the blur can be judged over bright
+# content as well as over rows.
+POSTER = '<li class="site-poster" aria-hidden="true"></li>'
+
+
+def under_bar(bar, rows=("Orchard Weather", "Copper Tide Rising", "Driftwood", "Lantern Street"), above="",
+              posters=()):
     """A bar, with what sits above it (if anything) and the list that scrolls
-    under it."""
-    items = "\n".join(f'  <li><button class="en-row">{html.escape(t)}</button></li>' for t in rows)
-    return f'{above}{bar}\n<ul class="en-rows">\n{items}\n</ul>'
+    under it. posters are the places in the list, counted in rows, where
+    bright artwork comes first."""
+    items = []
+    for i, t in enumerate(rows):
+        items += [f"  {POSTER}"] * posters.count(i) + [f'  <li><button class="en-row">{html.escape(t)}</button></li>']
+    return f'{above}{bar}\n<ul class="en-rows">\n' + "\n".join(items) + "\n</ul>"
 
 
 # Something above a bar at rest, as a shelf of tiles sits above Home's tabs.
@@ -505,20 +515,24 @@ SECTIONS = [
      "It is made of the tabs and the hint bar's shoulder glyphs. It goes through three stages, as in Gaming Mode's "
      "Home: at rest, sitting in the page below something such as a shelf, it has no background and no L1 and R1; "
      "pinned to the top, it is near black with a light shadow and shows L1 and R1; with content under it, the "
-     "content shows through it, dimmed and blurred, and its shadow is heavier. A bar with a title strip is pinned "
+     "content shows through it, dimmed and blurred, its shadow is heavier, and the text on the bar itself turns "
+     "white. A bar with a title strip is pinned "
      "from the start. enamel-components.js follows the stages, leaves L1 and R1 out where the tabs leave them no "
      "room, and keeps a focused row from being left under the bar. When the app reads L1 or R1, it calls "
      "EnamelUI.tabs.previous() or EnamelUI.tabs.next(), which go round at the ends. With the lighter fallback the "
-     "bar is solid near black, with no blur and no shadow.", [
+     "bar is solid near black, with no blur and no shadow. The bright pictures in the examples below are the "
+     "guide's own, there to show what the bar does to bright content scrolled under it.", [
         ex("With a title strip", under_bar(topbar(DRIVE_TABS, TASK_TITLE)), "scroll flush", wide=True, copy=True),
         ex("Without a title strip", under_bar(topbar(PLAIN_TABS)), "scroll flush", wide=True, copy=True),
-        ex("Without a title strip, drives", under_bar(topbar(DRIVE_TABS)), "scroll flush", wide=True),
-        ex("At rest", under_bar(topbar(PLAIN_TABS), above=SHELF_ABOVE), "scroll flush", wide=True),
-        ex("Pinned", under_bar(topbar(PLAIN_TABS, attrs=' data-stage="pinned"')), "scroll flush", wide=True),
-        # docs/site.js scrolls this one, so that its rows are under the bar.
-        ex("Content under it", under_bar(topbar(DRIVE_TABS, TASK_TITLE, attrs=' data-stage="under"')),
+        ex("Without a title strip, drives", under_bar(topbar(DRIVE_TABS), posters=(0,)), "scroll flush", wide=True),
+        ex("At rest", under_bar(topbar(PLAIN_TABS), above=SHELF_ABOVE, posters=(0,)), "scroll flush", wide=True),
+        ex("Pinned", under_bar(topbar(PLAIN_TABS, attrs=' data-stage="pinned"'), posters=(0,)), "scroll flush",
+           wide=True),
+        # docs/site.js scrolls this one, so that its bright picture is half under the bar.
+        ex("Content under it", under_bar(topbar(DRIVE_TABS, TASK_TITLE, attrs=' data-stage="under"'), posters=(0,)),
            "scroll flush under", wide=True),
-        ex("No room for L1 and R1", under_bar(topbar(DRIVE_TABS, attrs=' data-stage="pinned" data-glyphs-fit="false"')),
+        ex("No room for L1 and R1", under_bar(topbar(DRIVE_TABS, attrs=' data-stage="pinned" data-glyphs-fit="false"'),
+                                              posters=(0,)),
            "scroll flush narrow"),
      ]),
     ("picker", "Picker dialog",
@@ -717,15 +731,17 @@ SECTIONS = [
      ]),
 ]
 
-# A top bar to try: a shelf above it, a long list under it, and three tabs that
-# L1 and R1 (docs/site.js reads them from the controller) or two buttons switch.
+# A top bar to try: a shelf above it, a long list with bright pictures in it
+# under it, and three tabs that L1 and R1 (docs/site.js reads them from the
+# controller) or two buttons switch.
 TOPBAR_TRY = (
-    '<p class="site-note">Try it: scroll the list to see the three stages. L1 and R1 on a controller, or the two '
+    '<p class="site-note">Try it: scroll the list to see the three stages, and the rows and the bright pictures '
+    'show through the bar once they pass under it. L1 and R1 on a controller, or the two '
     'buttons under the list, select the previous and the next tab, going round at the ends; holding one switches '
     'once.</p>\n<div class="site-stage site-stage--scroll site-stage--flush">\n'
     + under_bar(topbar(PLAIN_TABS + ['<button class="en-tab" role="tab" aria-selected="false">Home videos '
                                      '<span class="en-tab__count">12</span></button>'], ident="try-topbar"),
-                rows=SCROLL_ROWS, above=SHELF_ABOVE)
+                rows=SCROLL_ROWS, above=SHELF_ABOVE, posters=(0, 4))
     + '\n</div>\n<div class="site-actions">'
     '<button class="en-button" data-turn-tab="previous" data-tabs="try-topbar">Previous tab (L1)</button>'
     '<button class="en-button" data-turn-tab="next" data-tabs="try-topbar">Next tab (R1)</button></div>')

@@ -223,7 +223,7 @@
     mark();
     document.querySelectorAll("[data-motion-demo]").forEach(play);
     // A top bar example with content under it starts with its list scrolled
-    // up by one row, under the bar.
+    // up by one row's height, so its bright picture is half under the bar.
     document.querySelectorAll(".site-stage--under").forEach(function (stage) {
       var row = stage.querySelector(".en-row");
       if (row) stage.scrollTop = row.offsetHeight;

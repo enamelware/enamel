@@ -19,7 +19,7 @@ A Top bar (#90): a full-width bar pinned to the top of a screen, with its tabs i
 Added:
 - `.en-topbar`, `.en-topbar__title` and `.en-topbar__tabs`: the bar, its title strip and its tab row. The tabs are centred and `--en-space-gap` apart; L1 and R1 sit at the gutters, centred on the row, and never move a tab.
 - `data-stage` (`"pinned"` or `"under"`, none at rest) and `data-glyphs-fit` (`"false"` when the tabs leave L1 and R1 no room), both set by the behaviour script. A bar with a title strip is pinned from the start.
-- `--en-c-topbar-strength` (85%) and `--en-c-topbar-blur` (8px): how dark the bar's see-through black is and how much it blurs what is under it. 85% keeps the bar's muted text readable over white content scrolled under it.
+- `--en-c-topbar-strength` (60%, as measured on Gaming Mode) and `--en-c-topbar-blur` (8px): how dark the bar's see-through black is and how much it blurs what is under it. With content under it, everything drawn straight on the bar turns white, so it stays readable over white content scrolled under it: the unselected tabs' labels, icons, counts, second lines and new dots, and the keyboard focus ring. The selected tab keeps its own colours.
 - `EnamelUI.tabs.previous(scope, press)` and `EnamelUI.tabs.next(scope, press)`: select the previous or the next tab, going round at the ends. Given the key event that asked, a held key makes one switch.
 - The behaviour script follows each top bar's stage and whether its L1 and R1 fit, and keeps the scroll padding of what the bar is pinned in at the bar's height, so a focused row is never left under it.
 
@@ -28,7 +28,7 @@ Changed:
 - The getting-started guide and the example page load 0.22.0, the newest release, from jsDelivr.
 
 Style guide:
-- The Components page shows the Top bar with and without a title strip, with plain tabs and with drive tabs, in its three stages, without room for L1 and R1, and a live bar to scroll, whose tabs L1 and R1 on a controller or two buttons switch. The Resize page has it in a frame.
+- The Components page shows the Top bar with and without a title strip, with plain tabs and with drive tabs, in its three stages, without room for L1 and R1, and a live bar to scroll, whose tabs L1 and R1 on a controller or two buttons switch. Bright made-up pictures scroll under the bar with the rows, so its see-through black and blur can be judged. The Resize page has it in a frame.
 
 ## 0.22.0, 2026-12-21 (feature)
 

@@ -75,7 +75,7 @@
   --en-c-text-detail: var(--en-text-small); /* picker row description and toast text (measured: the same as the small text) */
   --en-c-backdrop-strength: 85%;       /* how dark the page goes behind a dialog (Steam's value) */
   --en-c-backdrop-blur: 3px;           /* how blurred it goes (Steam's value) */
-  --en-c-topbar-strength: 85%;         /* how dark the top bar's see-through black is, once pinned */
+  --en-c-topbar-strength: 60%;         /* how dark the top bar's see-through black is, once pinned (Gaming Mode's, measured) */
   --en-c-topbar-blur: 8px;             /* how blurred the content under the top bar goes */
   --en-c-toast-width: 28rem;           /* widest toast; a shorter message makes it narrower (measured) */
   --en-c-hintbar-height: var(--en-size-bar); /* where the picker's layer and the toast stop above the hint bar; the behaviour script keeps it at the real bar's height, which grows when its hints wrap */
@@ -1159,12 +1159,12 @@ input, textarea, [contenteditable]:not([contenteditable="false"]), [data-en-sele
    data-stage: at rest (no attribute; the bar sits in the page) it has no
    background, no shadow and no glyphs; pinned ("pinned": at the top, nothing
    under it yet) it is see-through black with a light shadow, and shows L1 and
-   R1; with content under it ("under") the same black blurs that content and
-   the shadow is heavier. A bar with a title strip is pinned from the start.
-   data-glyphs-fit="false", also from the script, leaves out glyphs the tabs
-   leave no room for. With the lighter fallback there is no blur and no
-   shadow: the bar is solid, the near black it is when pinned over the page.
-   It has no motion of its own. */
+   R1; with content under it ("under") the same black blurs that content, the
+   shadow is heavier and the bar's own text turns white. A bar with a title
+   strip is pinned from the start. data-glyphs-fit="false", also from the
+   script, leaves out glyphs the tabs leave no room for. With the lighter
+   fallback there is no blur and no shadow: the bar is solid, the near black
+   it is when pinned over the page. It has no motion of its own. */
 .en-topbar {
   position: sticky;
   top: 0;
@@ -1207,6 +1207,21 @@ input, textarea, [contenteditable]:not([contenteditable="false"]), [data-en-sele
 .en-topbar[data-stage="under"] {
   backdrop-filter: blur(var(--en-c-topbar-blur));
   box-shadow: var(--en-shadow-3);
+}
+/* With content under it, what is drawn straight on the bar turns white, the
+   one colour that keeps its contrast over the brightest content seen through
+   the bar: an unselected tab's label, icon, count and second line, its new
+   dot, and a keyboard focus ring. The selected tab keeps its own pill and
+   colours, and the solid bar of the lighter fallback keeps them all. */
+.en-topbar[data-stage="under"]:not([data-en-lighter="true"], [data-en-lighter="true"] *) .en-tab:not([aria-selected="true"]),
+.en-topbar[data-stage="under"]:not([data-en-lighter="true"], [data-en-lighter="true"] *) .en-tab:not([aria-selected="true"]) :is(.en-tab__count, .en-tab__meta) {
+  color: var(--en-text-strong);
+}
+.en-topbar[data-stage="under"]:not([data-en-lighter="true"], [data-en-lighter="true"] *) .en-tab:not([aria-selected="true"]) .en-dot {
+  background: var(--en-text-strong);
+}
+.en-topbar[data-stage="under"]:not([data-en-lighter="true"], [data-en-lighter="true"] *) .en-tab:focus-visible {
+  outline-color: var(--en-text-strong);
 }
 :is([data-en-lighter="true"] .en-topbar, .en-topbar[data-en-lighter="true"]):is([data-stage="pinned"], [data-stage="under"], :has(> .en-topbar__title)) {
   background-color: color-mix(in srgb, var(--en-surface-bar) var(--en-c-topbar-strength), var(--en-surface-page));

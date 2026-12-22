@@ -164,7 +164,8 @@ DISABLED = 3.8
 # A button's label is checked on every background the style guide shows one on.
 REST, OFF = "--en-c-button-fill", "--en-c-button-fill-disabled"
 # What can be under a top bar: the page when it is pinned (and the solid bar of
-# the lighter fallback, which is that same colour), and, once content scrolls
+# the lighter fallback, which is that same colour and keeps the pinned bar's
+# text colours), and, once content scrolls
 # under it, anything up to white, the brightest content there can be. At rest
 # it has no background, and its tabs are the Tabs pairs on the page.
 BAR_PINNED, BAR_UNDER = ("topbar", "--en-surface-page"), ("topbar", "--en-text-strong")
@@ -222,14 +223,17 @@ PAIRS = [
     ("Top bar", "title, pinned", "--en-text-strong", BAR_PINNED, "text"),
     ("Top bar", "title, content under it", "--en-text-strong", BAR_UNDER, "text"),
     ("Top bar", "tab, pinned", "--en-text", BAR_PINNED, "text"),
-    ("Top bar", "tab, content under it", "--en-text", BAR_UNDER, "text"),
+    # With content under it, what is drawn straight on the bar is white (#90).
+    ("Top bar", "tab, content under it", "--en-text-strong", BAR_UNDER, "text"),
     ("Top bar", "count or second line, pinned", "--en-text-muted", BAR_PINNED, "text"),
-    ("Top bar", "count or second line, content under it", "--en-text-muted", BAR_UNDER, "text"),
-    ("Top bar", "icon, content under it", "--en-text", BAR_UNDER, "graphic"),
-    ("Top bar", "new dot, content under it", "--en-accent", BAR_UNDER, "graphic"),
+    ("Top bar", "count or second line, content under it", "--en-text-strong", BAR_UNDER, "text"),
+    ("Top bar", "icon, content under it", "--en-text-strong", BAR_UNDER, "graphic"),
+    ("Top bar", "new dot, pinned", "--en-accent", BAR_PINNED, "graphic"),
+    ("Top bar", "new dot, content under it", "--en-text-strong", BAR_UNDER, "graphic"),
     ("Top bar", "L1 and R1, pinned", "--en-focus-fill", BAR_PINNED, "graphic"),
     ("Top bar", "L1 and R1, content under it", "--en-focus-fill", BAR_UNDER, "graphic"),
-    ("Top bar", "keyboard focus ring, content under it", "--en-focus-ring", BAR_UNDER, "graphic"),
+    ("Top bar", "keyboard focus ring, pinned", "--en-focus-ring", BAR_PINNED, "graphic"),
+    ("Top bar", "keyboard focus ring, content under it", "--en-text-strong", BAR_UNDER, "graphic"),
     ("Picker", "question, over the darkened page", "--en-text-strong", "--en-surface-bar", "text"),
     ("Picker", "row title", "--en-text", "--en-surface-raised", "text"),
     ("Picker", "row description", "--en-text-muted", "--en-surface-raised", "text"),

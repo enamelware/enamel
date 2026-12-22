@@ -8,6 +8,8 @@ Reads the files directly:
     tab row has the layout of Kettle Video's Home bar, written in tokens; the
     three stages are one attribute, and a bar with a title strip is pinned;
   - with the lighter fallback it has no blur and no shadow, and is solid;
+  - since the testing feedback: 60% black, its own text and marks white with
+    content under it, and bright artwork in the scrolling examples;
   - every new rule names the top bar, so nothing else looks different;
   - the behaviour script offers "previous tab" and "next tab";
   - the Components page shows it with and without a title strip, with plain
@@ -117,8 +119,26 @@ class Stylesheet(unittest.TestCase):
             "backdrop-filter": "none", "box-shadow": "none"})
 
     def test_its_own_two_variables(self):
+        """Since the testing feedback on #90: 60% black, as measured on Gaming
+        Mode, with the 8px blur."""
         root = dict(check_guide.declarations(CSS_TEXT))
-        self.assertEqual((root["--en-c-topbar-strength"], root["--en-c-topbar-blur"]), ("85%", "8px"))
+        self.assertEqual((root["--en-c-topbar-strength"], root["--en-c-topbar-blur"]), ("60%", "8px"))
+
+    def test_with_content_under_it_its_own_text_turns_white(self):
+        """The testing feedback on #90: with content under it, everything drawn
+        straight on the bar is white, the selected tab keeps its own colours,
+        and the lighter fallback, whose bar is solid, changes nothing."""
+        under = '.en-topbar[data-stage="under"]:not([data-en-lighter="true"], [data-en-lighter="true"] *)'
+        tab = under + ' .en-tab:not([aria-selected="true"])'
+        self.assertEqual(one(f"{tab}, {tab} :is(.en-tab__count, .en-tab__meta)"), {"color": "var(--en-text-strong)"})
+        self.assertEqual(one(f"{tab} .en-dot"), {"background": "var(--en-text-strong)"})
+        self.assertEqual(one(f"{under} .en-tab:focus-visible"), {"outline-color": "var(--en-text-strong)"})
+        # The icon takes its colour from the label.
+        self.assertIn('stroke="currentColor"', components_page.STORAGE_ICON)
+        white = [s for s, d in BAR if "var(--en-text-strong)" in d.values() and "en-tab" in s]
+        self.assertEqual(len(white), 3)
+        for selector in white:
+            self.assertTrue(selector.startswith(under), selector)
 
     def test_only_tokens_and_variables(self):
         self.assertGreaterEqual(len(BAR), 10)
@@ -172,6 +192,22 @@ class Pages(unittest.TestCase):
         self.assertIn('data-glyphs-fit="false"', EXAMPLES["No room for L1 and R1"]["html"])
         self.assertEqual(components_page.BOTH_LOOKS["topbar"], ["With a title strip", "Content under it"])
 
+    def test_bright_artwork_scrolls_under_the_bar(self):
+        """The testing feedback on #90: the scrolling examples pass bright
+        artwork under the bar as well as rows; the HTML offered for copying
+        stays free of the guide's own picture."""
+        for caption, x in EXAMPLES.items():
+            with self.subTest(caption=caption):
+                self.assertEqual(components_page.POSTER in x["html"], not x["copy"])
+                if not x["copy"]:
+                    self.assertLess(x["html"].index("site-poster"), x["html"].index("en-row"))
+        self.assertEqual(components_page.TOPBAR_TRY.count(components_page.POSTER), 2)
+        css = rules(read("docs", "site.css"))
+        poster = [d for s, d in css if s == ".site-poster"][0]
+        self.assertEqual(poster["height"], "var(--site-poster-height)")
+        for token in ("--en-text-strong", "--en-yellow", "--en-accent", "--en-cream"):
+            self.assertIn(f"var({token})", poster["background"])
+
     def test_the_glyphs_are_signs_only(self):
         self.assertEqual(components_page.SHOULDER.format("L1"),
                          '<span class="en-glyph en-glyph--shoulder" aria-hidden="true">L1</span>')
@@ -198,7 +234,17 @@ class GuideCheck(unittest.TestCase):
             for bg in (check_guide.BAR_PINNED, check_guide.BAR_UNDER):
                 self.assertIn((fg, bg, kind), pairs)
         self.assertEqual(check_guide.BAR_UNDER, ("topbar", "--en-text-strong"))
-        self.assertAlmostEqual(check_guide.topbar_strength(), 0.85)
+        self.assertAlmostEqual(check_guide.topbar_strength(), 0.6)
+
+    def test_with_content_under_it_the_bars_own_marks_are_white(self):
+        """The testing feedback on #90: over white seen through 60% black, only
+        white keeps the contrast, so every part drawn on the bar is checked white."""
+        under = {what: fg for comp, what, fg, bg, _ in check_guide.PAIRS
+                 if comp == "Top bar" and bg == check_guide.BAR_UNDER}
+        for what in ("title, content under it", "tab, content under it", "count or second line, content under it",
+                     "icon, content under it", "new dot, content under it", "keyboard focus ring, content under it"):
+            self.assertEqual(under[what], "--en-text-strong", what)
+        self.assertEqual(under["L1 and R1, content under it"], "--en-focus-fill")
 
 
 class Docs(unittest.TestCase):
