@@ -97,7 +97,7 @@ SECTIONS = [
         (None, ["--en-text-title", "--en-text-heading", "--en-text-body",
                 "--en-text-small", "--en-text-caps"], "size"),
         (None, ["--en-caps-tracking"], "tracking"),
-        (None, ["--en-weight-regular", "--en-weight-bold", "--en-weight-heavy"], "weight"),
+        (None, ["--en-weight-regular", "--en-weight-semibold", "--en-weight-bold", "--en-weight-heavy"], "weight"),
         (None, ["--en-line-height"], "leading"),
         (None, ["--en-line-height-tight"], "leading-tight"),
     ]),

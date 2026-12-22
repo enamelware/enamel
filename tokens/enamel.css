@@ -95,6 +95,7 @@
   --en-text-caps: clamp(1.0625rem, 0.70833rem + 0.35417vw, 1.275rem); /* steam baseline: grows by at most a fifth on pages wider than 100rem */
   --en-caps-tracking: 0.06em;
   --en-weight-regular: 400; /* regular text */
+  --en-weight-semibold: 600; /* the name of a section header */
   --en-weight-bold: 700; /* bold text */
   --en-weight-heavy: 800; /* button letters in the hint bar and the numbers of numbered steps */
   --en-line-height-tight: 1; /* the same letters and numbers, which sit alone in a small shape */

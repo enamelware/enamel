@@ -79,6 +79,7 @@ Each of these is marked on its board with a "Differs from code" tag.
 
 - Hint bar and Numbered steps: glyph letters and step numbers use a line height of 1, set raw. Enamel has had a token for it since 0.20.0 (`--en-line-height-tight`, #68); the next update of the file binds it.
 - Tabs: a tab's optional icon and second line (`.en-tab__meta`), in Enamel since 0.22.0 (#87), are not drawn yet; the next update of the file adds them to Tabs / Tab.
+- Group band: since 0.23.0 (#91) the code has Section header in its place, plain capitals with no fill or outline, an optional icon and an optional detail (`.en-sectionheader`), and the semibold weight it uses (`--en-weight-semibold`). The file still has Band / Filled and Band / Outline; the next update of the file replaces them by Section header, with the icon and the detail as options, and moves its board to the new name.
 - Tile: widths are the code's widest (`en-c-tile-width`, `en-c-tile-large-max`); in the code a tile is a share of its shelf, between limits. A focused tile does not grow to `--en-focus-scale` and has no soft glow, since Penpot cannot scale a variant or bind a shadow's colour to `en-accent-glow`. The ring's corner is set raw, 16px in the Enamel look and 10px in the baseline look: it is `en-radius-face` plus the ring's offset and width.
 - Button: the style guide's Pressed example is not drawn; the buttons in Penpot have no Pressed state. The resting Default and Icon buttons are filled with `en-surface-control`, and there is no Disabled state. Since 0.21.0 the code fills them with see-through white and black (`--en-c-button-fill`, `--en-c-button-fill-disabled`, #86); the next update of the file adds both tokens and the Disabled state.
 - Progress: the fill's cream speckle (`--en-speckle-fill`) is not drawn.
@@ -145,8 +146,8 @@ Every component that can take focus has a separate focused variant, because Penp
 | Picker / Dialog | none | Picker dialog | `.en-dialog` with its `.en-picker` |
 | Toast | Kind: Text, Icon, Progress; Look: Enamel, Baseline | Toast | `.en-toast`, `.en-toast__icon`, `.en-toast__text` |
 | Step label | none | Step label | `.en-steplabel` |
-| Band / Filled | Look: Enamel, Baseline (never takes focus) | Group band | `.en-band` |
-| Band / Outline | none (never takes focus) | Group band | `.en-band.en-band--outline` |
+| Band / Filled | Look: Enamel, Baseline (never takes focus) | none since 0.23.0: Section header replaces it | `.en-sectionheader` replaces it ("Differences from the code") |
+| Band / Outline | none (never takes focus) | none since 0.23.0: Section header replaces it | `.en-sectionheader` replaces it ("Differences from the code") |
 | Badge | Ground: Default, Focused row | Badge | `.en-badge` (on a focused row it turns to the page colour) |
 | List / Destructive row | State: Default, Focused, Pressed; Look: Enamel, Baseline | Destructive row | `.en-row.en-row--destructive`; Pressed is `data-pressed="true"` |
 | Numbered steps / Step | Look: Enamel, Baseline | Numbered steps | `.en-steps > li` |

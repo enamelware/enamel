@@ -907,35 +907,29 @@ input, textarea, [contenteditable]:not([contenteditable="false"]), [data-en-sele
   font-weight: var(--en-weight-regular);
 }
 
-/* m) Group band: the header of a group of list rows, with an icon, a name in
-   capitals and a count on the right. The icon sits inside the name, so the
-   two stay together. It never takes focus. The two kinds
-   differ by fill and by icon, not by colour alone: the default band is
-   filled, the outlined one is drawn with a line as thick as its icon's. When
-   the name and count don't fit side by side, the count moves onto a line of
-   its own, still on the right. */
-.en-band {
+/* m) Section header: the heading above a group of list rows, in plain
+   capitals as large as a row's title, with no fill, outline or shadow in any
+   look. An optional icon sits inside the name, so the two stay together, and
+   an optional detail sits at the right end, ending where a row's text ends.
+   It never takes focus. When the name and the detail don't fit side by side,
+   the detail moves onto a line of its own, still on the right. After other
+   content it has more space above it than below, so it stays with its own
+   rows. */
+.en-sectionheader {
   box-sizing: border-box;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--en-space-tight) var(--en-space-icon);
   margin: 0 0 var(--en-space-gap);
-  padding: var(--en-space-gap) var(--en-space-inset);
-  border-radius: var(--en-radius-face);
-  background-color: var(--en-surface-control);
-  background-image: var(--en-satin-light);
-  box-shadow: var(--en-satin-edge), var(--en-c-satin-shadow);
+  padding: 0 var(--en-space-inset) 0 0;
   color: var(--en-text-strong);
-  font-size: var(--en-text-caps);
-  font-weight: var(--en-weight-bold);
+  font-size: var(--en-text-body);
+  font-weight: var(--en-weight-semibold);
   overflow-wrap: anywhere;
 }
-.en-band--outline {
-  background: none;
-  box-shadow: inset 0 0 0 var(--en-c-icon-stroke) var(--en-text-muted);
-}
-.en-band__name {
+.en-sectionheader:not(:first-child) { margin-top: var(--en-space-inset); }
+.en-sectionheader__name {
   display: inline-flex;
   align-items: center;
   gap: var(--en-space-icon);
@@ -943,9 +937,9 @@ input, textarea, [contenteditable]:not([contenteditable="false"]), [data-en-sele
   text-transform: uppercase;
   letter-spacing: var(--en-caps-tracking);
 }
-.en-band__count {
+.en-sectionheader__detail {
   margin-left: auto;
-  color: var(--en-text-soft);
+  color: var(--en-text-muted);
   font-size: var(--en-text-small);
   font-weight: var(--en-weight-regular);
 }
