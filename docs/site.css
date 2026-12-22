@@ -152,6 +152,12 @@ a.site-term:focus-visible { outline: var(--en-focus-ring-width) solid var(--en-f
 .site-stage--flush { min-height: 0; padding: 0; box-shadow: none; }
 .site-stage--center { align-items: center; }
 .site-stage--start { align-items: flex-start; }
+/* An example that scrolls, for the top bar pinned in it: as tall as the Base
+   section's lists. docs/site.js scrolls the "under" one, so that content is
+   under its bar. A narrow one is the smallest example box. */
+.site-stage--scroll { justify-content: flex-start; height: var(--site-scroller-height); overflow-y: auto; }
+.site-stage--scroll .en-rows { padding: 0 var(--en-space-gap) var(--en-space-gap); }
+.site-stage--narrow { max-width: var(--site-state-width); }
 .site-code {
   margin: 0;
   padding: var(--en-space-inset);

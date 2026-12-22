@@ -103,6 +103,37 @@ def one_tab(tab):
     return f'<div class="en-tabs" role="tablist">{tab}</div>'
 
 
+# The top bar's L1 and R1: signs only, never focused, so screen readers skip them.
+SHOULDER = '<span class="en-glyph en-glyph--shoulder" aria-hidden="true">{}</span>'
+PLAIN_TABS = [TAB_MOVIES.format(sel="true", extra=""), TAB_TV]
+DRIVE_TABS = [drive_tab("Internal storage", STORAGE_ICON, "/home · 6 videos"),
+              drive_tab("SD card", CARD_ICON, "SD512 · 24 videos", selected=True)]
+TASK_TITLE = "Choose the folder with your movies"
+
+
+def topbar(tabs, title=None, attrs="", ident=None):
+    """A top bar: an optional title strip, then the tab row with L1 and R1 at
+    its two ends. attrs is any state written in (data-stage, data-glyphs-fit),
+    which the behaviour script then keeps up to date."""
+    i = f' id="{ident}"' if ident else ""
+    strip = f'\n  <h2 class="en-topbar__title">{html.escape(title)}</h2>' if title else ""
+    return (f'<header class="en-topbar"{i}{attrs}>{strip}\n  <div class="en-topbar__tabs">\n    {SHOULDER.format("L1")}\n'
+            '    <div class="en-tabs" role="tablist">\n' + "\n".join(f"      {t}" for t in tabs)
+            + f'\n    </div>\n    {SHOULDER.format("R1")}\n  </div>\n</header>')
+
+
+def under_bar(bar, rows=("Orchard Weather", "Copper Tide Rising", "Driftwood", "Lantern Street"), above=""):
+    """A bar, with what sits above it (if anything) and the list that scrolls
+    under it."""
+    items = "\n".join(f'  <li><button class="en-row">{html.escape(t)}</button></li>' for t in rows)
+    return f'{above}{bar}\n<ul class="en-rows">\n{items}\n</ul>'
+
+
+# Something above a bar at rest, as a shelf of tiles sits above Home's tabs.
+SHELF_ABOVE = ('<div class="en-shelf">\n' + "\n".join(indent(tile(t, v)) for t, v in [
+    ("Copper Tide Rising", 34), ("Driftwood · Episode 5", 18), ("Orchard Weather · Part 1", 11)]) + "\n</div>\n")
+
+
 def message_row(title, meta, message=None, focused=False):
     f = ' data-focused="true"' if focused else ""
     inner = f"{ERROR_ICON}{html.escape(message)}" if message else ""
@@ -312,6 +343,7 @@ MOTION = {
     'toggle': 'Motion: the thumb slides and the track colour fades over --en-motion-medium when it is switched. As in Gaming Mode, focus appears at once, without breathing.',
     'progress': 'Motion: the fill glides to each new value over --en-motion-slow.',
     'actionbar': 'Motion: none of its own. Its buttons behave like every other button.',
+    'topbar': "Motion: none of its own. It changes stage at once as the content scrolls; its selected tab fades as tabs do.",
     'picker': "Motion: when it opens, the darkened, blurred page appears at once and the panel fades in over --en-motion-dialog; it leaves the same way. The focused row rises and presses as a button does.",
     'toast': 'Motion: it slides in from the right edge over --en-motion-slow with --en-ease-enter, and fades out where it is over the same time with the same curve. In reduced motion it simply appears and disappears.',
     'menu': "Motion: on focus the focus bar grows from the centre and the colours fade over --en-motion-medium; the current item's glow fades in and out over --en-motion-medium.",
@@ -466,6 +498,28 @@ SECTIONS = [
         ex("Default", actionbar(), "flush", wide=True, copy=True),
         ex("Text button focused", actionbar("text"), "flush", wide=True),
         ex("Icon button focused", actionbar("icon"), "flush", wide=True),
+     ]),
+    ("topbar", "Top bar",
+     "A full-width bar pinned to the top of a screen, with its tabs in the middle and L1 and R1 at its two ends, "
+     "and an optional title strip above them that says what the person is doing. The content scrolls under it.",
+     "It is made of the tabs and the hint bar's shoulder glyphs. It goes through three stages, as in Gaming Mode's "
+     "Home: at rest, sitting in the page below something such as a shelf, it has no background and no L1 and R1; "
+     "pinned to the top, it is near black with a light shadow and shows L1 and R1; with content under it, the "
+     "content shows through it, dimmed and blurred, and its shadow is heavier. A bar with a title strip is pinned "
+     "from the start. enamel-components.js follows the stages, leaves L1 and R1 out where the tabs leave them no "
+     "room, and keeps a focused row from being left under the bar. When the app reads L1 or R1, it calls "
+     "EnamelUI.tabs.previous() or EnamelUI.tabs.next(), which go round at the ends. With the lighter fallback the "
+     "bar is solid near black, with no blur and no shadow.", [
+        ex("With a title strip", under_bar(topbar(DRIVE_TABS, TASK_TITLE)), "scroll flush", wide=True, copy=True),
+        ex("Without a title strip", under_bar(topbar(PLAIN_TABS)), "scroll flush", wide=True, copy=True),
+        ex("Without a title strip, drives", under_bar(topbar(DRIVE_TABS)), "scroll flush", wide=True),
+        ex("At rest", under_bar(topbar(PLAIN_TABS), above=SHELF_ABOVE), "scroll flush", wide=True),
+        ex("Pinned", under_bar(topbar(PLAIN_TABS, attrs=' data-stage="pinned"')), "scroll flush", wide=True),
+        # docs/site.js scrolls this one, so that its rows are under the bar.
+        ex("Content under it", under_bar(topbar(DRIVE_TABS, TASK_TITLE, attrs=' data-stage="under"')),
+           "scroll flush under", wide=True),
+        ex("No room for L1 and R1", under_bar(topbar(DRIVE_TABS, attrs=' data-stage="pinned" data-glyphs-fit="false"')),
+           "scroll flush narrow"),
      ]),
     ("picker", "Picker dialog",
      "A list of choices over a darkened, blurred screen: actions to take, a setting to choose, or a question to "
@@ -663,11 +717,25 @@ SECTIONS = [
      ]),
 ]
 
+# A top bar to try: a shelf above it, a long list under it, and three tabs that
+# L1 and R1 (docs/site.js reads them from the controller) or two buttons switch.
+TOPBAR_TRY = (
+    '<p class="site-note">Try it: scroll the list to see the three stages. L1 and R1 on a controller, or the two '
+    'buttons under the list, select the previous and the next tab, going round at the ends; holding one switches '
+    'once.</p>\n<div class="site-stage site-stage--scroll site-stage--flush">\n'
+    + under_bar(topbar(PLAIN_TABS + ['<button class="en-tab" role="tab" aria-selected="false">Home videos '
+                                     '<span class="en-tab__count">12</span></button>'], ident="try-topbar"),
+                rows=SCROLL_ROWS, above=SHELF_ABOVE)
+    + '\n</div>\n<div class="site-actions">'
+    '<button class="en-button" data-turn-tab="previous" data-tabs="try-topbar">Previous tab (L1)</button>'
+    '<button class="en-button" data-turn-tab="next" data-tabs="try-topbar">Next tab (R1)</button></div>')
+
 # Live demos after a section's examples, run by components/enamel-components.js.
 EXTRA = {
     "base": POINTER_SWITCH,
     "picker": '<p class="site-note">Try it:</p>' + open_buttons("try") + "\n" + live_pickers("try"),
     "toast": '<p class="site-note">Try it:</p>' + TOAST_BUTTONS,
+    "topbar": TOPBAR_TRY,
 }
 
 # The examples drawn in both looks, by caption: each component at rest and
@@ -682,6 +750,7 @@ BOTH_LOOKS = {
     "progress": ["With head line"],
     "menu": ["Whole menu"],
     "actionbar": ["Text button focused"],
+    "topbar": ["With a title strip", "Content under it"],
     "picker": ["Action list"],
     "toast": ["With a progress bar"],
     "steplabel": ["Above a title"],
