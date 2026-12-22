@@ -234,9 +234,6 @@ PAIRS = [
     ("Row message", "mark on its red disc", "--en-focus-fill-ink", "--en-danger", "graphic"),
     ("Row message", "text, focused picker row", "--en-focus-fill-ink", "--en-focus-fill", "text"),
     ("Row message", "red disc, focused picker row", "--en-danger", "--en-focus-fill", "graphic"),
-    # A message at a row's end shows only on a focused row.
-    ("Row message", "at the row's end, text", "--en-text-strong", "--en-surface-control", "text"),
-    ("Row message", "at the row's end, mark on its red disc", "--en-focus-fill-ink", "--en-danger", "graphic"),
     # Unfocused, a destructive row is a plain row: its text and message are the
     # plain row's pairs above, and its icon is drawn in the row's text colour.
     ("Destructive row", "icon, unfocused", "--en-text", "--en-surface-raised", "graphic"),

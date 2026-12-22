@@ -199,8 +199,10 @@ class GuideCheck(unittest.TestCase):
         for cls in NEW_CLASSES:
             self.assertIn(cls, required)
         pairs = {(what, fg, bg, kind) for comp, what, fg, bg, kind in check_guide.PAIRS if comp == "Row message"}
-        self.assertIn(("at the row's end, text", "--en-text-strong", "--en-surface-control", "text"), pairs)
-        self.assertIn(("at the row's end, mark on its red disc", "--en-focus-fill-ink", "--en-danger", "graphic"), pairs)
+        # A message at a row's end shows only on a focused row, so the focused
+        # row's pairs cover it.
+        self.assertIn(("text, focused row", "--en-text-strong", "--en-surface-control", "text"), pairs)
+        self.assertIn(("mark on its red disc", "--en-focus-fill-ink", "--en-danger", "graphic"), pairs)
 
 
 class Docs(unittest.TestCase):
