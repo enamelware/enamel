@@ -104,6 +104,47 @@ def one_tab(tab):
     return f'<div class="en-tabs" role="tablist">{tab}</div>'
 
 
+# The top bar's L1 and R1: signs only, never focused, so screen readers skip them.
+SHOULDER = '<span class="en-glyph en-glyph--shoulder" aria-hidden="true">{}</span>'
+PLAIN_TABS = [TAB_MOVIES.format(sel="true", extra=""), TAB_TV]
+DRIVE_TABS = [drive_tab("Internal storage", STORAGE_ICON, "/home · 6 videos"),
+              drive_tab("SD card", CARD_ICON, "SD512 · 24 videos", selected=True)]
+TASK_TITLE = "Choose the folder with your movies"
+
+
+def topbar(tabs, title=None, attrs="", ident=None):
+    """A top bar: an optional title strip, then the tab row with L1 and R1 at
+    its two ends. attrs is any state written in (data-stage, data-glyphs-fit),
+    which the behaviour script then keeps up to date."""
+    i = f' id="{ident}"' if ident else ""
+    strip = f'\n  <h2 class="en-topbar__title">{html.escape(title)}</h2>' if title else ""
+    return (f'<header class="en-topbar"{i}{attrs}>{strip}\n  <div class="en-topbar__tabs">\n    {SHOULDER.format("L1")}\n'
+            '    <div class="en-tabs" role="tablist">\n' + "\n".join(f"      {t}" for t in tabs)
+            + f'\n    </div>\n    {SHOULDER.format("R1")}\n  </div>\n</header>')
+
+
+# Bright made-up artwork (docs/site.css), only for the guide: it scrolls under
+# a bar so that the see-through black and the blur can be judged over bright
+# content as well as over rows.
+POSTER = '<li class="site-poster" aria-hidden="true"></li>'
+
+
+def under_bar(bar, rows=("Orchard Weather", "Copper Tide Rising", "Driftwood", "Lantern Street"), above="",
+              posters=()):
+    """A bar, with what sits above it (if anything) and the list that scrolls
+    under it. posters are the places in the list, counted in rows, where
+    bright artwork comes first."""
+    items = []
+    for i, t in enumerate(rows):
+        items += [f"  {POSTER}"] * posters.count(i) + [f'  <li><button class="en-row">{html.escape(t)}</button></li>']
+    return f'{above}{bar}\n<ul class="en-rows">\n' + "\n".join(items) + "\n</ul>"
+
+
+# Something above a bar at rest, as a shelf of tiles sits above Home's tabs.
+SHELF_ABOVE = ('<div class="en-shelf">\n' + "\n".join(indent(tile(t, v)) for t, v in [
+    ("Copper Tide Rising", 34), ("Driftwood · Episode 5", 18), ("Orchard Weather · Part 1", 11)]) + "\n</div>\n")
+
+
 def message_row(title, meta, message=None, focused=False):
     f = ' data-focused="true"' if focused else ""
     inner = f"{ERROR_ICON}{html.escape(message)}" if message else ""
@@ -231,6 +272,27 @@ ROW_WITH_BUTTONS = '''
       </div>
     </div>'''
 
+
+def layout(rows, hints=True):
+    """A screen laid out with the section band and the content column: the
+    section band across the top, list rows in the column, and the hint bar,
+    which runs the full width and never uses the column. rows is a list of (title, meta or None, focused)."""
+    focus = ' data-focused="true"'
+    items = "\n".join(f'    <li><button class="en-row"{focus if focused else ""}>{html.escape(title)}'
+                      + (f' <span class="en-row__meta">{html.escape(meta)}</span>' if meta else "") + '</button></li>'
+                      for title, meta, focused in rows)
+    bar = ('\n<footer class="en-hintbar">\n  <span class="en-hint"><span class="en-glyph">A</span>Use this folder</span>\n'
+           '  <span class="en-hint"><span class="en-glyph">B</span>Back</span>\n</footer>') if hints else ""
+    return ('<header class="en-sectionband">\n'
+            f'  {steplabel("Step 1 of 3", "Which folder has your movies?")}\n'
+            '  <p>Kettle looks for movies in it and in every folder inside it.</p>\n'
+            '</header>\n<div class="en-column">\n  <ul class="en-rows">\n' + items + '\n  </ul>\n</div>' + bar)
+
+
+LAYOUT_ROWS = [("Internal storage › Videos › Films", "7 videos in 5 folders", True),
+               ("SD card › Films", "62 videos", False),
+               ("SD card › Series", "31 videos in 4 folders", False)]
+
 STEPS_THREE = ("Make one folder for movies and one for TV shows, on this device or on a card.",
                "Copy your videos in. Give each TV show its own folder.",
                "If they are on a card, put it in. Then choose Look again.")
@@ -350,6 +412,7 @@ MOTION = {
     'toggle': 'Motion: the thumb slides and the track colour fades over --en-motion-medium when it is switched. As in Gaming Mode, focus appears at once, without breathing.',
     'progress': 'Motion: the fill glides to each new value over --en-motion-slow.',
     'actionbar': 'Motion: none of its own. Its buttons behave like every other button.',
+    'topbar': "Motion: none of its own. It changes stage at once as the content scrolls; its selected tab fades as tabs do.",
     'picker': "Motion: when it opens, the darkened, blurred page appears at once and the panel fades in over --en-motion-dialog; it leaves the same way. The focused row rises and presses as a button does.",
     'toast': 'Motion: it slides in from the right edge over --en-motion-slow with --en-ease-enter, and fades out where it is over the same time with the same curve. In reduced motion it simply appears and disappears.',
     'menu': "Motion: on focus the focus bar grows from the centre and the colours fade over --en-motion-medium; the current item's glow fades in and out over --en-motion-medium.",
@@ -363,6 +426,7 @@ MOTION = {
     'note': 'Motion: none. A note never takes focus.',
     'standalone': 'Motion: none. A message never takes focus.',
     'speckle': 'Motion: none. Nothing animates.',
+    'layout': 'Motion: none. Neither the column nor the section band ever moves or takes focus.',
     'lighter': 'Motion: faces no longer rise or drop. Everything else moves as usual.',
 }
 
@@ -531,6 +595,32 @@ SECTIONS = [
         ex("Default", actionbar(), "flush", wide=True, copy=True),
         ex("Text button focused", actionbar("text"), "flush", wide=True),
         ex("Icon button focused", actionbar("icon"), "flush", wide=True),
+     ]),
+    ("topbar", "Top bar",
+     "A full-width bar pinned to the top of a screen, with its tabs in the middle and L1 and R1 at its two ends, "
+     "and an optional title strip above them that says what the person is doing. The content scrolls under it.",
+     "It is made of the tabs and the hint bar's shoulder glyphs. It goes through three stages, as in Gaming Mode's "
+     "Home: at rest, sitting in the page below something such as a shelf, it has no background and no L1 and R1; "
+     "pinned to the top, it is near black with a light shadow and shows L1 and R1; with content under it, the "
+     "content shows through it, dimmed and blurred, its shadow is heavier, and the text on the bar itself turns "
+     "white. A bar with a title strip is pinned "
+     "from the start. enamel-components.js follows the stages, leaves L1 and R1 out where the tabs leave them no "
+     "room, and keeps a focused row from being left under the bar. When the app reads L1 or R1, it calls "
+     "EnamelUI.tabs.previous() or EnamelUI.tabs.next(), which go round at the ends. With the lighter fallback the "
+     "bar is solid near black, with no blur and no shadow. The bright pictures in the examples below are the "
+     "guide's own, there to show what the bar does to bright content scrolled under it.", [
+        ex("With a title strip", under_bar(topbar(DRIVE_TABS, TASK_TITLE)), "scroll flush", wide=True, copy=True),
+        ex("Without a title strip", under_bar(topbar(PLAIN_TABS)), "scroll flush", wide=True, copy=True),
+        ex("Without a title strip, drives", under_bar(topbar(DRIVE_TABS), posters=(0,)), "scroll flush", wide=True),
+        ex("At rest", under_bar(topbar(PLAIN_TABS), above=SHELF_ABOVE, posters=(0,)), "scroll flush", wide=True),
+        ex("Pinned", under_bar(topbar(PLAIN_TABS, attrs=' data-stage="pinned"'), posters=(0,)), "scroll flush",
+           wide=True),
+        # docs/site.js scrolls this one, so that its bright picture is half under the bar.
+        ex("Content under it", under_bar(topbar(DRIVE_TABS, TASK_TITLE, attrs=' data-stage="under"'), posters=(0,)),
+           "scroll flush under", wide=True),
+        ex("No room for L1 and R1", under_bar(topbar(DRIVE_TABS, attrs=' data-stage="pinned" data-glyphs-fit="false"'),
+                                              posters=(0,)),
+           "scroll flush narrow"),
      ]),
     ("picker", "Picker dialog",
      "A list of choices over a darkened, blurred screen: actions to take, a setting to choose, or a question to "
@@ -727,20 +817,51 @@ SECTIONS = [
      "contrast check.", [
         ex("An empty area", '<div class="en-speckle" style="min-height: 15rem"></div>', "flush", wide=True, copy=True),
      ]),
+    ("layout", "Layout",
+     "Two parts a screen is laid out with. The content column centres the content in two thirds of the space, with "
+     "room on both sides; where two thirds would be too narrow for a list row, it fills the space less a gutter at "
+     "each side. The section band sets the top part of a screen, which says what it is for, on a surface a step "
+     "darker than the page, across the full width, with its content in the column.",
+     "Bars, such as the hint bar and the action bar, run the full width and never use the column. Put the "
+     "section band and the column straight in the screen, outside any padding; the section band needs no column "
+     "inside it. Both follow their own space, never the screen, and neither takes focus. The section band is a "
+     "plain surface, with no edge or shadow, so it never groups content on its own: its text keeps the contrast "
+     "it has on the page.", [
+        ex("Section band above list rows, in the column", layout(LAYOUT_ROWS), "flush", wide=True, copy=True),
+        ex("Narrow space", layout([("SD card › Films", None, True), ("Videos", None, False)], hints=False), "flush"),
+        ex("Section band on its own", '<header class="en-sectionband">\n'
+           f'  {steplabel("Step 3 of 3", "No videos found yet")}\n</header>', "flush", wide=True, copy=True),
+     ]),
     ("lighter", "Lighter fallback",
      "One switch for devices that stutter: data-en-lighter=\"true\" on the page's root drops the soft shadows and the "
-     "lift and press movement. Colours, cream focus, the accent underside and the speckle all stay.",
+     "lift and press movement, and a top bar's blur and shadow (the bar is solid near black there, and its text keeps the colours it has when pinned instead of turning white while content is under it). Colours, cream focus, the accent underside and the speckle all stay.",
      "Compare the two below, or use the Lighter fallback switch at the bottom of the menu to see the whole guide this way.", [
         ex("Full", '<button class="en-button" data-focused="true">Rescan library</button>', "raised start"),
         ex("Lighter", '<div data-en-lighter="true"><button class="en-button" data-focused="true">Rescan library</button></div>', "raised start"),
      ]),
 ]
 
+# A top bar to try: a shelf above it, a long list with bright pictures in it
+# under it, and three tabs that L1 and R1 (docs/site.js reads them from the
+# controller) or two buttons switch.
+TOPBAR_TRY = (
+    '<p class="site-note">Try it: scroll the list to see the three stages, and the rows and the bright pictures '
+    'show through the bar once they pass under it. L1 and R1 on a controller, or the two '
+    'buttons under the list, select the previous and the next tab, going round at the ends; holding one switches '
+    'once.</p>\n<div class="site-stage site-stage--scroll site-stage--flush">\n'
+    + under_bar(topbar(PLAIN_TABS + ['<button class="en-tab" role="tab" aria-selected="false">Home videos '
+                                     '<span class="en-tab__count">12</span></button>'], ident="try-topbar"),
+                rows=SCROLL_ROWS, above=SHELF_ABOVE, posters=(0, 4))
+    + '\n</div>\n<div class="site-actions">'
+    '<button class="en-button" data-turn-tab="previous" data-tabs="try-topbar">Previous tab (L1)</button>'
+    '<button class="en-button" data-turn-tab="next" data-tabs="try-topbar">Next tab (R1)</button></div>')
+
 # Live demos after a section's examples, run by components/enamel-components.js.
 EXTRA = {
     "base": POINTER_SWITCH,
     "picker": '<p class="site-note">Try it:</p>' + open_buttons("try") + "\n" + live_pickers("try"),
     "toast": '<p class="site-note">Try it:</p>' + TOAST_BUTTONS,
+    "topbar": TOPBAR_TRY,
 }
 
 # The examples drawn in both looks, by caption: each component at rest and
@@ -755,6 +876,7 @@ BOTH_LOOKS = {
     "progress": ["With head line"],
     "menu": ["Whole menu"],
     "actionbar": ["Text button focused"],
+    "topbar": ["With a title strip", "Content under it"],
     "picker": ["Action list"],
     "toast": ["With a progress bar"],
     "steplabel": ["Above a title"],
@@ -767,6 +889,7 @@ BOTH_LOOKS = {
     "note": ["With an icon"],
     "standalone": ["Error", "Neutral"],
     "speckle": ["An empty area"],
+    "layout": ["Section band above list rows, in the column"],
 }
 LOOKS = [("enamel", "Enamel"), ("baseline", "Baseline")]
 

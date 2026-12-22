@@ -73,7 +73,7 @@ VERSION = os.path.join(en.ROOT, "VERSION")
 SECTIONS = [
     ("colour", "Colour", [
         ("Grey ramp", ["--en-grey-1", "--en-grey-2", "--en-grey-3", "--en-grey-4",
-                       "--en-grey-5", "--en-grey-6", "--en-grey-7"], "swatch"),
+                       "--en-grey-5", "--en-grey-6", "--en-grey-7", "--en-grey-8"], "swatch"),
         ("Accent", ["--en-accent", "--en-accent-ink"], "swatch"),
         (None, ["--en-accent-glow"], "glow"),
         ("Cream", ["--en-cream", "--en-cream-pressed"], "swatch"),
@@ -83,7 +83,7 @@ SECTIONS = [
     ("accents", "Accents", []),  # the named accents; drawn by accents_section()
     ("surfaces", "Surfaces and text", [
         ("Surfaces", ["--en-surface-page", "--en-surface-raised",
-                      "--en-surface-control", "--en-surface-bar"], "swatch"),
+                      "--en-surface-control", "--en-surface-bar", "--en-surface-sunken"], "swatch"),
         ("Text", ["--en-text-strong", "--en-text", "--en-text-soft", "--en-text-muted"], "text"),
     ]),
     ("focus", "Focus", [
@@ -106,7 +106,7 @@ SECTIONS = [
         ("Spacing", ["--en-space-tight", "--en-space-gap", "--en-focus-affordance", "--en-space-icon",
                      "--en-space-inset", "--en-space-gutter", "--en-space-gutter-grid"], "bar"),
         ("Sizes", ["--en-size-target", "--en-size-row", "--en-size-bar", "--en-size-button",
-                   "--en-size-row-control", "--en-size-tile-portrait"], "bar"),
+                   "--en-size-row-control", "--en-size-tile-portrait", "--en-size-column"], "bar"),
     ]),
     ("radius", "Radius", [(None, ["--en-radius", "--en-radius-face", "--en-radius-panel", "--en-radius-pill"], "radius")]),
     ("satin", "Satin, lift and speckle", [
@@ -150,7 +150,7 @@ MENU_PAGES = [
 ]
 
 CONTRAST_FG = ["--en-accent", "--en-text-strong", "--en-text", "--en-text-soft", "--en-text-muted"]
-CONTRAST_BG = ["--en-surface-page", "--en-surface-raised", "--en-surface-control"]
+CONTRAST_BG = ["--en-surface-page", "--en-surface-raised", "--en-surface-control", "--en-surface-sunken"]
 
 STYLE = """
 * { box-sizing: border-box; }
@@ -459,7 +459,8 @@ def build():
     for sid, title, subs in SECTIONS:
         body.append(f'<section id="{sid}"><h2>{e(title)}</h2>')
         if sid == "colour":
-            body.append('<p class="lede">The greys and status colours match Steam\'s Gaming Mode. '
+            body.append('<p class="lede">The greys and status colours match Steam\'s Gaming Mode, except '
+                        '<code>--en-grey-8</code>, Enamel\'s step under the ramp for the section band. '
                         'The accent is Enamel\'s; these are the active accent tokens that components '
                         'use. The named accents are under <a href="#accents">Accents</a>.</p>')
         if sid == "accents":
@@ -491,7 +492,7 @@ def build():
         body.append(f'<div class="grid">{"".join(grid)}</div>')
         if sid == "colour":
             body.append('<h3>Contrast</h3><p class="note">WCAG 2 contrast ratios of the accent and each '
-                        'text colour against the three surfaces. Text needs 4.5:1; graphics such as '
+                        'text colour against the four surfaces text sits on. Text needs 4.5:1; graphics such as '
                         'icons, fills and focus rings need 3:1. Each cell is drawn in that colour on '
                         'that surface. The accent row uses the default accent.</p>' + table)
         body.append("</section>")

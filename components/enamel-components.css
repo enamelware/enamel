@@ -1,5 +1,5 @@
 /*
- * Enamel components, version 0.24.0.
+ * Enamel components, version 0.25.0.
  * Copyright (c) 2026 Mario Carabotta
  * SPDX-License-Identifier: MIT
  * Plain CSS. Link tokens/enamel.css first, then this file.
@@ -30,11 +30,13 @@
  * <html> or any element is the lighter fallback, for devices that stutter.
  * data-en-look="baseline" on <html> or any element is the baseline look; its
  * values are in tokens/enamel.css.
- * The picker dialog and the toast also have a small behaviour script,
- * components/enamel-components.js. These styles do not need it: a picker or
- * toast written by hand in HTML looks right without it, stopping one minimum
- * hint bar height (--en-size-bar) above the bottom. With it, they stop at the
- * real hint bar's top however tall the bar has grown.
+ * The picker dialog, the toast and the top bar also have a small behaviour
+ * script, components/enamel-components.js. These styles do not need it: a
+ * picker or toast written by hand in HTML looks right without it, stopping one
+ * minimum hint bar height (--en-size-bar) above the bottom. With it, they stop
+ * at the real hint bar's top however tall the bar has grown. A top bar without
+ * it stays at rest, or pinned with a title strip; the script follows its
+ * stages (data-stage) and whether its glyphs fit (data-glyphs-fit).
  */
 :root {
   --en-c-hint-gap: 1.75rem;            /* space between hints in the hint bar */
@@ -73,6 +75,8 @@
   --en-c-text-detail: var(--en-text-small); /* picker row description and toast text (measured: the same as the small text) */
   --en-c-backdrop-strength: 85%;       /* how dark the page goes behind a dialog (Steam's value) */
   --en-c-backdrop-blur: 3px;           /* how blurred it goes (Steam's value) */
+  --en-c-topbar-strength: 60%;         /* how dark the top bar's see-through black is, once pinned (Gaming Mode's, measured) */
+  --en-c-topbar-blur: 8px;             /* how blurred the content under the top bar goes */
   --en-c-toast-width: 28rem;           /* widest toast; a shorter message makes it narrower (measured) */
   --en-c-hintbar-height: var(--en-size-bar); /* where the picker's layer and the toast stop above the hint bar; the behaviour script keeps it at the real bar's height, which grows when its hints wrap */
   --en-c-statpanel-min: 18rem;         /* the narrowest a stat panel sits beside another; below it a pair stacks */
@@ -85,6 +89,9 @@
   --en-c-satin-shadow: var(--en-satin-shadow); /* these three soft shadows are dropped by the lighter fallback */
   --en-c-lift-shadow: var(--en-lift-shadow);
   --en-c-press-shadow: var(--en-press-shadow);
+  --en-c-column-min: 30rem;            /* the narrowest the content column is at two thirds: room for a row's title and a button side by side */
+  --en-c-column-width: max(var(--en-size-column), min(100% - 2 * var(--en-space-gutter),
+                       (var(--en-c-column-min) - var(--en-size-column)) * 10000)); /* two thirds of the space; where that would be narrower than --en-c-column-min, the space less a gutter at each side */
 }
 
 /* The baseline look. Its values are tokens (tokens/enamel.css); these five
@@ -1204,6 +1211,114 @@ input, textarea, [contenteditable]:not([contenteditable="false"]), [data-en-sele
   color: var(--en-danger);
   stroke: var(--en-focus-fill-ink);
 }
+
+/* t) Top bar: a full-width bar pinned to the top of what scrolls, made of
+   tabs (b) and the hint bar's L1 and R1 glyphs (a), with an optional title
+   strip above its tab row. The tabs are centred; L1 is at the left gutter
+   and R1 at the right, centred on the tab row and out of its layout, so they
+   never move a tab. Three stages, which the behaviour script keeps in
+   data-stage: at rest (no attribute; the bar sits in the page) it has no
+   background, no shadow and no glyphs; pinned ("pinned": at the top, nothing
+   under it yet) it is see-through black with a light shadow, and shows L1 and
+   R1; with content under it ("under") the same black blurs that content, the
+   shadow is heavier and the bar's own text turns white. A bar with a title
+   strip is pinned from the start. data-glyphs-fit="false", also from the
+   script, leaves out glyphs the tabs leave no room for. With the lighter
+   fallback there is no blur and no shadow: the bar is solid, the near black
+   it is when pinned over the page. It has no motion of its own. */
+.en-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.en-topbar__title {
+  margin: 0;
+  padding: var(--en-space-gap) var(--en-space-gutter);
+  color: var(--en-text-strong);
+  font-size: var(--en-text-heading);
+  font-weight: var(--en-weight-bold);
+  overflow-wrap: anywhere;
+}
+.en-topbar__tabs {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(var(--en-size-target) + 2 * var(--en-space-gap));
+  padding: var(--en-space-gap);
+}
+/* Wider than a set of tabs' own gap, so a ring never runs under a neighbour. */
+.en-topbar__tabs > .en-tabs { gap: var(--en-space-gap); }
+.en-topbar__tabs > .en-glyph {
+  position: absolute;
+  inset-block: 0;
+  margin-block: auto;
+  visibility: hidden;
+}
+.en-topbar__tabs > .en-glyph:first-child { left: var(--en-space-gutter); }
+.en-topbar__tabs > .en-glyph:last-child { right: var(--en-space-gutter); }
+.en-topbar:is([data-stage="pinned"], [data-stage="under"], :has(> .en-topbar__title)) {
+  background-color: color-mix(in srgb, var(--en-surface-bar) var(--en-c-topbar-strength), transparent);
+  box-shadow: var(--en-shadow-2);
+}
+.en-topbar:is([data-stage="pinned"], [data-stage="under"], :has(> .en-topbar__title)):not([data-glyphs-fit="false"]) > .en-topbar__tabs > .en-glyph {
+  visibility: visible;
+}
+.en-topbar[data-stage="under"] {
+  backdrop-filter: blur(var(--en-c-topbar-blur));
+  box-shadow: var(--en-shadow-3);
+}
+/* With content under it, what is drawn straight on the bar turns white, the
+   one colour that keeps its contrast over the brightest content seen through
+   the bar: an unselected tab's label, icon, count and second line, its new
+   dot, and a keyboard focus ring. The selected tab keeps its own pill and
+   colours, and the solid bar of the lighter fallback keeps them all. */
+.en-topbar[data-stage="under"]:not([data-en-lighter="true"], [data-en-lighter="true"] *) .en-tab:not([aria-selected="true"]),
+.en-topbar[data-stage="under"]:not([data-en-lighter="true"], [data-en-lighter="true"] *) .en-tab:not([aria-selected="true"]) :is(.en-tab__count, .en-tab__meta) {
+  color: var(--en-text-strong);
+}
+.en-topbar[data-stage="under"]:not([data-en-lighter="true"], [data-en-lighter="true"] *) .en-tab:not([aria-selected="true"]) .en-dot {
+  background: var(--en-text-strong);
+}
+/* Tabs show keyboard focus only (b), so this names :focus-visible alone. */
+.en-tab:focus-visible:is(.en-topbar[data-stage="under"]:not([data-en-lighter="true"], [data-en-lighter="true"] *) *) {
+  outline-color: var(--en-text-strong);
+}
+:is([data-en-lighter="true"] .en-topbar, .en-topbar[data-en-lighter="true"]):is([data-stage="pinned"], [data-stage="under"], :has(> .en-topbar__title)) {
+  background-color: color-mix(in srgb, var(--en-surface-bar) var(--en-c-topbar-strength), var(--en-surface-page));
+  backdrop-filter: none;
+  box-shadow: none;
+}
+
+/* Layout: two parts a screen is laid out with, above the components. Bars,
+   such as the hint bar and the action bar, run the full width and never use
+   either.
+   u) Content column: content centred in two thirds of the space it sits in,
+   with room on both sides, as Gaming Mode's browser of controller layouts
+   does. Where two thirds would be narrower than --en-c-column-min, it fills
+   the space less a gutter at each side. It follows its own space, never the
+   screen. */
+.en-column {
+  box-sizing: border-box;
+  width: var(--en-c-column-width);
+  margin-inline: auto;
+}
+
+/* v) Section band: the top part of a screen, which says what it is for, on a
+   surface a step darker than the page, across the full width of its space.
+   Its content stays in the content column, with the inset above and below
+   (its first and last child's own outer margins are taken away, so the inset
+   is all there is); it grows with its content. A plain surface: no edge,
+   shadow or satin, the same in both looks and with the lighter fallback. */
+.en-sectionband {
+  box-sizing: border-box;
+  margin: 0;
+  padding: var(--en-space-inset) calc((100% - var(--en-c-column-width)) / 2);
+  background: var(--en-surface-sunken);
+}
+.en-sectionband > :first-child { margin-top: 0; }
+.en-sectionband > :last-child { margin-bottom: 0; }
 
 /*
  * Reduced motion. No pulse, no scale, no sliding or growing: those changes

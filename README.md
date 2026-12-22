@@ -27,10 +27,10 @@ All tokens live in [`tokens/enamel.css`](tokens/enamel.css), in one `:root` bloc
 ## Using it in an app
 
 1. Copy `tokens/enamel.css` and `DESIGN.md` into the app.
-2. Note the copied version (from [`VERSION`](VERSION), currently 0.24.0) next to them, for example in a comment at the top of the copied CSS or in the app's README.
+2. Note the copied version (from [`VERSION`](VERSION), currently 0.25.0) next to them, for example in a comment at the top of the copied CSS or in the app's README.
 3. Link `enamel.css` before the app's own styles. Use only the Group C tokens, and follow the rules in `DESIGN.md`.
 4. To use the components, also copy [`components/enamel-components.css`](components/enamel-components.css) and link it after `enamel.css`.
-5. For the picker dialog and the toast, also copy [`components/enamel-components.js`](components/enamel-components.js) and load it after the stylesheets. Apps with their own key handling should read the "Behaviour script" part of `DESIGN.md`.
+5. For the picker dialog, the toast and the top bar, also copy [`components/enamel-components.js`](components/enamel-components.js) and load it after the stylesheets. Apps with their own key handling should read the "Behaviour script" part of `DESIGN.md`.
 
 ## Versions and tags, for apps
 
@@ -43,7 +43,7 @@ Every released version has an annotated git tag named `v` plus the version, for 
 
 ## Components
 
-`components/enamel-components.css` has eleven components, in plain CSS: hint bar, tabs, list row, tile, button, toggle, progress, side menu, action bar, picker dialog and toast. The picker and the toast get their behaviour from `components/enamel-components.js`. Class names start with `en-`. State comes from standard attributes (`aria-selected`, `aria-pressed`, `aria-current`, `disabled`), and focus shows on keyboard focus or on `data-focused="true"`. DESIGN.md Part 3 lists each one's classes and states.
+`components/enamel-components.css` has twelve components, in plain CSS: hint bar, tabs, list row, tile, button, toggle, progress, side menu, action bar, top bar, picker dialog and toast. The picker, the toast and the top bar get their behaviour from `components/enamel-components.js`. Class names start with `en-`. State comes from standard attributes (`aria-selected`, `aria-pressed`, `aria-current`, `disabled`), and focus shows on keyboard focus or on `data-focused="true"`. DESIGN.md Part 3 lists each one's classes and states.
 
 Components move on their own (focus, state changes) and honour reduced motion; see the Motion section of `DESIGN.md`.
 

@@ -76,7 +76,8 @@ TEXT = {"--en-text-title", "--en-text-heading", "--en-text-body", "--en-text-sma
 # Sizes kept in px on purpose: lines, corners, blur and the touch target.
 PX_ALLOWED = {"--en-radius", "--en-radius-pill", "--en-focus-ring-width", "--en-focus-ring-offset",
               "--en-focus-ring-start", "--en-focus-affordance", "--en-size-target", "--en-c-icon-stroke",
-              "--en-c-backdrop-blur", "--en-radius-face", "--en-radius-panel", "--en-focus-underside", "--en-lift",
+              "--en-c-backdrop-blur", "--en-c-topbar-blur", "--en-radius-face", "--en-radius-panel", "--en-focus-underside",
+              "--en-lift",
               "--en-satin-edge", "--en-satin-shadow", "--en-lift-shadow", "--en-press-shadow", "--en-sunken",
               "--en-c-glyph-shoulder-radius", "--en-c-tab-padding", "--en-c-button-padding", "--en-c-progress-height",
               "--en-c-progress-thin", "--en-c-menu-bar", "--en-c-picker-inset", "--en-c-tile-glow", "--en-c-rise",

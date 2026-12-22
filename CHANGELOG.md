@@ -2,29 +2,69 @@
 
 Each version of Enamel, newest first. Apps copy a version and re-sync after a new one; check the entry before updating. A version is released only once its entry is written and its git tag (for example `v0.6.0`) is pushed; each entry says which apps should adopt it and when. "Visual" means things look or move differently; no existing name changed unless the entry says so.
 
-## 0.24.0, 2026-12-22 (feature)
+## 0.25.0, 2026-12-22 (feature)
+
+A centred content column and a darker section band (#92), the first two layout parts, a level above the components. The column keeps a screen's content in the middle two thirds of its space, as Gaming Mode's browser of controller layouts does, and the section band sets the top part of a screen on a surface a step darker than the page. Kettle Video draws its onboarding and its folder navigation this way. Nothing that already exists looks different.
 
 A list row can have buttons at its end, and in their place a message at its end (#93), as SteamOS's own settings do. Kettle Video needs both for its folder step and its folder navigation: "Use this folder" on a suggested folder, "Open" and "Use folder" on a folder that holds others, and "Folders can only be used once" on a folder that can't be chosen. Both show only on the focused row. Rows without them look exactly as before.
 
-**Renamed or removed: none.** Two component classes are new; no token, component class, component variable, state attribute, or script function or event was renamed or removed, and no token, component variable, state attribute, or script function or event was added.
+**Renamed or removed: none.** Three tokens, two component variables and four component classes are new; no token, component class, component variable, state attribute, or script function or event was renamed or removed, and no state attribute or script function or event was added.
 
-**Who should adopt it, and when:** Kettle Video, whenever it next re-syncs, then uses the buttons and the message in its folder step and its folder navigation, as issues of its own. Other apps whenever a row needs actions of its own.
+**Who should adopt it, and when:** Kettle Video, whenever it next re-syncs, then lays out its onboarding and its folder navigation with the column and the section band, and uses a row's buttons and message in its folder step and its folder navigation, as issues in its own repo. Other apps whenever a screen needs the layout parts, or a row needs actions of its own.
 
 **What each app must do to pick it up:**
-- Re-sync the three main files. Rows an app already has need no change.
+- Re-sync the three main files. Screens and rows an app already has need no change.
+- For a centred column, wrap the content in `<div class="en-column">`, straight in the screen. A list inside it needs no gutter of its own.
+- For a section band, put the top part of the screen in `<header class="en-sectionband">`, straight in the screen, before the column. Its content needs no column of its own.
+- Keep bars, such as the hint bar and the action bar, outside both: they run the full width.
 - For buttons at a row's end, put the row's title, any badge and its meta together in one plain `<span>`, then the buttons in a `.en-row__actions`: `<li class="en-row" tabindex="-1"><span>Films <span class="en-row__meta">2 videos in 2 folders</span></span><span class="en-row__actions"><button class="en-button">Open</button><button class="en-button">Use folder</button></span></li>`. Such a row is not itself a `<button>`.
 - Move the focus as DESIGN.md's List row says: with one button the row is one stop for the focus, with `data-focused="true"` on its button while the row has the focus; with several, the first button is focused when the row gets the focus, Left and Right move between them, and Up and Down go to the next or previous row's first button. Mark a row focused before moving the focus to one of its buttons, since a hidden button can't take it.
 - For a message at a row's end, put the row's title, any badge and its meta together in one plain `<span>`, as for buttons, then the row's `.en-row__message` with `.en-row__message--trailing` added, and keep its text in it on every row it applies to: it shows only on the focused row.
 
 Added:
+- `--en-grey-8` (`#0B0F12`): one step under the grey ramp, darker than the page. It is Enamel's own value, from the design, not matched to Gaming Mode.
+- `--en-surface-sunken`: the section band's surface, `--en-grey-8`. `--en-text-muted` and every brighter text colour pass 4.5:1 on it, as on the page.
+- `--en-size-column` (`66.667%`): the content column's width, two thirds of the space it sits in.
+- `.en-column`: the content column. It is `--en-size-column` wide and centred; where that would be narrower than `--en-c-column-min` (30rem, so it grows with larger text), too narrow for a list row with its title and a button, it fills the space less `--en-space-gutter` at each side.
+- `.en-sectionband`: the section band, across the full width of its space on `--en-surface-sunken`, with no edge, shadow or satin, the same in both looks and with the lighter fallback. Its content stays in the content column, with `--en-space-inset` above and below, and it grows with its content.
+- `--en-c-column-min` and `--en-c-column-width`: the narrowest the column is at two thirds, and the width the column and the section band's content take.
 - `.en-row__actions`: buttons at a row's right end, side by side and in the middle of its height. They show only on the focused row, or while one of them has the focus, and fade in with it; their space is kept on every row, so the text never moves when they appear. The text keeps at least half the row and wraps before them; when they don't fit in the other half, they go on a line of their own under the text, at the right. A row with them is at least `--en-size-row-control` tall and lifts while one of its buttons has the focus.
 - `.en-row__message--trailing`: on a message in a row, puts it in place of the buttons, at the row's right end and in the middle of its whole height. The text keeps at least half the row; when the message doesn't fit in the other half, it goes on a line of its own under the text, starting where the text starts. It is in the same error style, shows only on the focused row, and keeps its space on the others.
 
 Changed:
+- The getting-started guide and the example page load 0.24.0, the newest release, from jsDelivr.
+
+Style guide:
+- The Components page has a Layout section: a section band above list rows, all in the column, in a wide and a narrow space and in both looks, and the section band on its own. The Resize page has them in a frame resized by hand and at each fixed width. The Token reference shows the three new tokens, and its contrast table the section band's surface.
+- The Components page shows a row with one button, with two and with a message at its end, each focused and not focused, a long title next to the buttons, the buttons and the message under the text in a narrow box, and rows with buttons and the message in both looks. The Motion page's focus demo has a list of rows with buttons, in full and in reduced motion, whose "Move focus" takes the row's focus and its first button's to the next row.
+
+## 0.24.0, 2026-12-22 (feature)
+
+A Top bar (#90): a full-width bar pinned to the top of a screen, with its tabs in the middle, L1 and R1 at its two ends, and an optional title strip above them that says what the person is doing. Kettle Video built one of its own for Home, and its folder navigation needs the same bar with a title. It goes through the three stages of Gaming Mode's Home: no background at rest, near black once pinned, and see-through and blurred once content scrolls under it.
+
+**Renamed or removed: none.** Three component classes, two component variables, two state attributes and two script functions are new; no token, component class, component variable, state attribute, or script function or event was renamed or removed, and no token or script event was added.
+
+**Who should adopt it, and when:** Kettle Video, whenever it next re-syncs, then moves Home and its folder navigation to the Top bar in an issue of its own. Other apps whenever a screen switches its lists with tabs.
+
+**What each app must do to pick it up:**
+- Re-sync the three main files. Nothing an app already has changes.
+- To use it, write the bar as on the Components page: a `<header class="en-topbar">`, an optional `<h2 class="en-topbar__title">`, then a `.en-topbar__tabs` row holding an L1 glyph, the `.en-tabs` set and an R1 glyph, both glyphs with `aria-hidden="true"`. Make it the first thing in what scrolls, and load the behaviour script, which follows its stages.
+- When the app reads L1 or R1, call `EnamelUI.tabs.previous()` or `EnamelUI.tabs.next()` and show the list of the tab they return.
+- An app that has its own tab bar, such as Kettle Video's Home, can drop its own code for the bar's stages, for whether L1 and R1 fit and for the scroll padding under the bar. A rule that lets the bar scroll with the page in a very short window stays the app's own: it gives the bar `position: relative`.
+
+Added:
+- `.en-topbar`, `.en-topbar__title` and `.en-topbar__tabs`: the bar, its title strip and its tab row. The tabs are centred and `--en-space-gap` apart; L1 and R1 sit at the gutters, centred on the row, and never move a tab.
+- `data-stage` (`"pinned"` or `"under"`, none at rest) and `data-glyphs-fit` (`"false"` when the tabs leave L1 and R1 no room), both set by the behaviour script. A bar with a title strip is pinned from the start.
+- `--en-c-topbar-strength` (60%, as measured on Gaming Mode) and `--en-c-topbar-blur` (8px): how dark the bar's see-through black is and how much it blurs what is under it. With content under it, everything drawn straight on the bar turns white, so it stays readable over white content scrolled under it: the unselected tabs' labels, icons, counts, second lines and new dots, and the keyboard focus ring. The selected tab keeps its own colours.
+- `EnamelUI.tabs.previous(scope, press)` and `EnamelUI.tabs.next(scope, press)`: select the previous or the next tab, going round at the ends. Given the key event that asked, a held key makes one switch.
+- The behaviour script follows each top bar's stage and whether its L1 and R1 fit, and keeps the scroll padding of what the bar is pinned in at the bar's height, so a focused row is never left under it.
+
+Changed:
+- The lighter fallback also drops the top bar's blur and shadow: there the bar is solid near black once pinned. The baseline look keeps them, as Gaming Mode has them.
 - The getting-started guide and the example page load 0.23.0, the newest release, from jsDelivr.
 
 Style guide:
-- The Components page shows a row with one button, with two and with a message at its end, each focused and not focused, a long title next to the buttons, the buttons and the message under the text in a narrow box, and rows with buttons and the message in both looks. The Motion page's focus demo has a list of rows with buttons, in full and in reduced motion, whose "Move focus" takes the row's focus and its first button's to the next row.
+- The Components page shows the Top bar with and without a title strip, with plain tabs and with drive tabs, in its three stages, without room for L1 and R1, and a live bar to scroll, whose tabs L1 and R1 on a controller or two buttons switch. Bright made-up pictures scroll under the bar with the rows, so its see-through black and blur can be judged. The Resize page has it in a frame.
 
 ## 0.23.0, 2026-12-22 (breaking)
 

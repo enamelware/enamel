@@ -4,7 +4,7 @@ A dated log of design decisions for the Enamel design system. Newest first.
 
 Kettle is the family of apps Enamel was built for; Kettle Video is the first of them and the first app built on Enamel.
 
-## 2026-12-22, a row's actions and its message at the end (0.24.0, #93)
+## 2026-12-22, a row's actions and its message at the end (0.25.0, #93)
 
 **The classes are `.en-row__actions` and `.en-row__message--trailing`.** The message is a variant of the message in a row, as the issue allows, so it keeps that message's error style, its mark, its colours on a destructive row and its announcement, and only its place changes.
 
@@ -18,7 +18,37 @@ Kettle is the family of apps Enamel was built for; Kettle Video is the first of 
 
 **The title and meta keep the row's own layout:** the meta sits beside the title when there is room, as on every other row. Both designs draw every row's meta under its title, rows without buttons included; that would change every list row, and isn't part of this issue.
 
-**Version 0.24.0, marked feature.** It was built as 0.23.0, which the section header (#91) took when it was released first.
+**Version 0.25.0, marked feature.** It was built as 0.23.0, then as 0.24.0; the section header (#91) took 0.23.0 and the top bar (#90) 0.24.0, both released first. It ships in 0.25.0 with the content column and the section band (#92), and its merge tags that version.
+
+## 2026-12-22, the content column and the section band (0.25.0, #92)
+
+**The names are the ones the issue suggests: `.en-column`, `.en-sectionband`, `--en-size-column`, `--en-surface-sunken` and `--en-grey-8`.** The section band's class is far from `.en-band`, the old group band, so the two are never confused. "Sunken" puts the section band's surface where it sits among the surfaces, one step below the page, as "raised" is one above it.
+
+**`--en-grey-8` is labelled Enamel, in Group B, not Steam baseline.** Its value, `#0B0F12`, comes from the design, which draws the darker band Gaming Mode shows in a game's controller settings; it was never measured there. Group A holds only values matched to Gaming Mode, so the step goes with Enamel's own colours, and the token reference says so.
+
+**The column is two thirds of its space until that would be narrower than 30rem (`--en-c-column-min`), then the space less a gutter at each side.** 30rem holds a list row's title and a button side by side. It is in rem, so with larger text the column fills its space sooner: at twice the text size a space 40rem wide still gives a row the whole width less the gutters. The switch is worked out from the column's own space with `min()` and `max()`, with no container query, so the column and the section band need nothing set on the element around them.
+
+**The section band keeps its content in the column with its own side padding,** worked out from the same width, so its content lines up with a column next to it and needs no `.en-column` inside it. A column inside the section band would be two thirds of two thirds.
+
+**#91's check that nothing of the old group band is left lets the word through only as part of "section band".** The two changes passed on their own and clashed only once both were on `main`. The old classes, their parts, the old title and the word on its own still fail the check, so this layout part is always called the section band, never just the band.
+
+**Version 0.25.0.** It was built as 0.23.0, alongside #90 and #91, then as 0.24.0; #91 took 0.23.0 and the top bar (#90) 0.24.0, both merged first, so this takes the next number. It ships together with the list row's trailing parts (#93), whose merge tags 0.25.0.
+
+## 2026-12-22, the Top bar (0.24.0, #90)
+
+**The names are `.en-topbar`, `.en-topbar__title` and `.en-topbar__tabs`, after the action bar's `.en-actionbar`.** The stages are one attribute, `data-stage`, with `"pinned"` and `"under"` and none at rest, so a bar is in exactly one stage. Whether L1 and R1 fit is `data-glyphs-fit`, the name Kettle Video's Home already uses; only `"false"` changes the look, so a bar without the script keeps its glyphs.
+
+**The see-through black is 60%, as measured on Gaming Mode, and with content under the bar its own text turns white.** It was first 85%, so that muted text, such as a drive tab's second line, kept 4.5:1 over white content scrolled under the bar. Tried on a test device, 85% with the blur hid almost everything under the bar, so it read as solid black. At 60%, white content seen through the bar is a mid grey, and only white text keeps 4.5:1 there (5.74:1, against 4.25:1 for the light grey and 1.83:1 for the muted grey), so everything drawn straight on the bar turns white while content is under it: the unselected tabs' labels, icons, counts and second lines. The accent new dot and the keyboard focus ring would fall to about 2.3:1 there, under the 3:1 a graphic needs, so they turn white too. The selected tab keeps its own pill and colours. One amount serves both stages: over the near-black page, 60% black still reads as near black when pinned, and the lighter fallback's solid bar is that same near black. The blur is 8px, enough to soften text under the bar so it never competes with the tabs; the backdrop's 3px is Steam's value for a whole-screen layer.
+
+**The light shadow of stage 2 is `--en-shadow-2`.** `--en-shadow-1` hardly shows on a near-black page; stage 3 uses `--en-shadow-3`, as Home does.
+
+**The baseline look keeps the bar's shadows and blur.** Both come from Gaming Mode itself (the shadows are Steam's tokens), while the baseline look drops Enamel's own soft shadows. The lighter fallback drops them, and the bar is solid: the near black it is when pinned over the page.
+
+**The script keeps the scroll padding under the bar.** Home sets it in its own stylesheet from a measured height; in Enamel the bar's height changes with the title, the tabs that wrap and the text size, so the script measures it, as it measures the hint bar.
+
+**"Previous tab" and "next tab" take the key event that asked.** Kettle Video ignores a held key's repeats in its own handler; with the event, Enamel does it for every app, and an app that reads buttons some other way calls them once per press.
+
+**Version 0.24.0, a feature.** The top bar was built for 0.23.0, but the section header (#91) was released as 0.23.0 while the bar was being tested, so the bar comes in the next version. It renames and removes nothing.
 
 ## 2026-12-22, the section header (0.23.0, #91)
 
