@@ -4,8 +4,7 @@
 temporary profile):
 
   - with data-en-look="baseline" on <html>, every component example on the
-    Components page is flat: no shadow but the outlined band's line, no
-    picture, corners of 2px or round;
+    Components page is flat: no shadow, no picture, corners of 2px or round;
   - a focused or pressed button and picker row: a white or light grey fill,
     dark text, no underside drawn at all (the page is drawn exactly as with no
     shadow), and no movement; a focused destructive row keeps its red face;
@@ -92,7 +91,7 @@ async () => {
   for (const el of all) for (const p of PSEUDO) {
     const s = cs(el, p), name = el.className + (p || '');
     if (p && s.content === 'none') continue;
-    if (drawn(s.boxShadow).length && !el.classList.contains('en-band--outline')) fail(`${name} has a shadow: ${s.boxShadow}`);
+    if (drawn(s.boxShadow).length) fail(`${name} has a shadow: ${s.boxShadow}`);
     if (s.backgroundImage.includes('url(')) fail(`${name} is speckled`);
     if (s.backgroundImage !== 'none' && !el.classList.contains('en-menu__item')) fail(`${name} has a picture: ${s.backgroundImage}`);
     if (s.maskImage.includes('url(')) fail(`${name} has accent flecks`);

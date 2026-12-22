@@ -98,7 +98,7 @@ def selectors(group):
 class Satin(unittest.TestCase):
     """Item 3: every raised surface is satin; item 1: their corners."""
     RAISED = (".en-row", ".en-button", ".en-tile__frame", '.en-tab[aria-selected="true"]', ".en-picker", ".en-toast",
-              ".en-statpanel", ".en-band")
+              ".en-statpanel")
 
     def test_every_raised_surface_is_satin(self):
         for selector in self.RAISED:
@@ -121,7 +121,7 @@ class Satin(unittest.TestCase):
         self.assertLessEqual(float(m.group(3)), 0.3)
 
     def test_corners(self):
-        for selector in (".en-row", ".en-button", ".en-tile__frame", ".en-tile::after", ".en-picker__row", ".en-band",
+        for selector in (".en-row", ".en-button", ".en-tile__frame", ".en-tile::after", ".en-picker__row",
                          ".en-badge"):
             self.assertIn("border-radius: var(--en-radius-face)", rule(selector), selector)
         for selector in (".en-picker", ".en-statpanel", ".en-toast"):
