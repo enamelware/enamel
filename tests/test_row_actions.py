@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Mario Carabotta
 # SPDX-License-Identifier: MIT
-"""Issue #93: a list row's actions and its message at the end (0.25.0).
+"""Issue #93: a list row's actions and its message at the end (0.26.0).
 
 Reads the files directly:
   - the actions sit side by side at the row's end, the text keeps at least half
@@ -14,7 +14,7 @@ Reads the files directly:
   - they fade over --en-motion-fast, and not at all in either reduced-motion
     block;
   - only tokens, and every new rule needs the actions or the message, so a row
-    without them keeps every rule it had in v0.24.0;
+    without them keeps every rule it had in v0.25.0;
   - the Components page shows one button, two buttons and the message, each
     focused and not, a long title next to the buttons and a narrow box, with
     only the first button focused on a focused row;
@@ -118,7 +118,8 @@ class Showing(unittest.TestCase):
         self.assertFalse(selectors("display", "none") & {f".{c}" for c in NEW_CLASSES})
 
     def test_both_show_on_a_focused_row(self):
-        shown = selectors("visibility", "visible")
+        # Only a row's own parts: other components (the top bar's glyphs) show things too.
+        shown = {s for s in selectors("visibility", "visible") if "en-row__" in s}
         self.assertIn(f"{FOCUSED} > :is(.en-row__actions, .en-row__message--trailing)", shown)
         for inside in INSIDE:
             self.assertIn(f"{inside} > .en-row__actions", shown)
@@ -257,18 +258,18 @@ class Docs(unittest.TestCase):
             self.assertIn(words, row)
 
     def test_the_release_entry(self):
-        self.assertGreaterEqual(tuple(map(int, read("VERSION").strip().split("."))), (0, 25, 0))
-        entry = read("CHANGELOG.md").split("## 0.25.0, ", 1)[1].split("\n## ", 1)[0]
+        self.assertGreaterEqual(tuple(map(int, read("VERSION").strip().split("."))), (0, 26, 0))
+        entry = read("CHANGELOG.md").split("## 0.26.0, ", 1)[1].split("\n## ", 1)[0]
         self.assertTrue(entry.startswith("2026-12-22 (feature)"))
         for words in ("**Renamed or removed: none.**", "`.en-row__actions`", "`.en-row__message--trailing`", "#93",
                       "Kettle Video", "Re-sync the three main files."):
             self.assertIn(words, entry)
-        self.assertEqual(set(build_migration.ADDED_SINCE["0.25.0"]) & set(NEW_CLASSES), set(NEW_CLASSES))
+        self.assertEqual(set(build_migration.ADDED_SINCE["0.26.0"]), set(NEW_CLASSES))
         for cls in NEW_CLASSES:
             self.assertNotIn(cls, read("MIGRATION.md"))
 
     def test_the_penpot_file_lists_the_difference(self):
-        self.assertIn("`.en-row__actions`, `.en-row__message--trailing`), in Enamel since 0.25.0 (#93)", read("docs", "penpot.md"))
+        self.assertIn("`.en-row__actions`, `.en-row__message--trailing`), in Enamel since 0.26.0 (#93)", read("docs", "penpot.md"))
 
 
 def at(ref, path):
@@ -280,18 +281,18 @@ def at(ref, path):
 
 
 class NothingElseChanges(unittest.TestCase):
-    """Compares 0.25.0 with v0.24.0, the last release before #93: the v0.25.0
-    tag once it exists, this branch's files while VERSION is still 0.25.0."""
+    """Compares 0.26.0 with v0.25.0, the last release before #93: the v0.26.0
+    tag once it exists, this branch's files while VERSION is still 0.26.0."""
 
     PATH = "components/enamel-components.css"
 
     def setUp(self):
-        self.old, self.new = at("v0.24.0", self.PATH), at("v0.25.0", self.PATH)
+        self.old, self.new = at("v0.25.0", self.PATH), at("v0.26.0", self.PATH)
         if self.old is None:
-            self.skipTest("the v0.24.0 tag can't be read here")
+            self.skipTest("the v0.25.0 tag can't be read here")
         if self.new is None:
-            if read("VERSION").strip() != "0.25.0":
-                self.skipTest("VERSION has moved past 0.25.0 before its tag was read")
+            if read("VERSION").strip() != "0.26.0":
+                self.skipTest("VERSION has moved past 0.26.0 before its tag was read")
             self.new = CSS_TEXT
 
     def test_every_rule_stays_and_each_new_one_needs_them(self):

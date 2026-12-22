@@ -70,7 +70,8 @@ ADDED_SINCE = {
     "0.23.0": ["--en-weight-semibold", "en-sectionheader", "en-sectionheader__name", "en-sectionheader__detail"],
     "0.24.0": ["en-topbar", "en-topbar__title", "en-topbar__tabs", "--en-c-topbar-strength", "--en-c-topbar-blur"],
     "0.25.0": ["--en-grey-8", "--en-surface-sunken", "--en-size-column", "--en-c-column-min", "--en-c-column-width",
-               "en-column", "en-sectionband", "en-row__actions", "en-row__message--trailing"],
+               "en-column", "en-sectionband"],
+    "0.26.0": ["en-row__actions", "en-row__message--trailing"],
 }
 ADDED = {name for names in ADDED_SINCE.values() for name in names}
 

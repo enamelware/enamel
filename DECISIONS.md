@@ -4,7 +4,7 @@ A dated log of design decisions for the Enamel design system. Newest first.
 
 Kettle is the family of apps Enamel was built for; Kettle Video is the first of them and the first app built on Enamel.
 
-## 2026-12-22, a row's actions and its message at the end (0.25.0, #93)
+## 2026-12-22, a row's actions and its message at the end (0.26.0, #93)
 
 **The classes are `.en-row__actions` and `.en-row__message--trailing`.** The message is a variant of the message in a row, as the issue allows, so it keeps that message's error style, its mark, its colours on a destructive row and its announcement, and only its place changes.
 
@@ -18,7 +18,7 @@ Kettle is the family of apps Enamel was built for; Kettle Video is the first of 
 
 **The title and meta keep the row's own layout:** the meta sits beside the title when there is room, as on every other row. Both designs draw every row's meta under its title, rows without buttons included; that would change every list row, and isn't part of this issue.
 
-**Version 0.25.0, marked feature.** It was built as 0.23.0, then as 0.24.0; the section header (#91) took 0.23.0 and the top bar (#90) 0.24.0, both released first. It ships in 0.25.0 with the content column and the section band (#92), and its merge tags that version.
+**Version 0.26.0, marked feature.** It was built as 0.23.0, then as 0.24.0; the section header (#91) took 0.23.0 and the top bar (#90) 0.24.0, both released first. It was then to share 0.25.0 with the content column and the section band (#92), but needed another fix once brought up to date, so 0.25.0 was released without it. It ships alone in 0.26.0, and its merge tags that version.
 
 ## 2026-12-22, the content column and the section band (0.25.0, #92)
 
