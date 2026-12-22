@@ -10,6 +10,8 @@ Kettle is the family of apps Enamel was built for; Kettle Video is the first of 
 
 **After other content, a header has `--en-space-inset` above it; under it, `--en-space-gap`.** The design asks for more space above a header than below, so each header stays with its own rows, without naming a size. Without a box of its own, a header right under a row would sit as close to that row as to its own. The inset keeps about the proportion the design draws.
 
+**What replaces each removed class is listed in the changelog, not in MIGRATION.md.** MIGRATION.md is the table of the old "kt" names and their "en" names, and never listed the band's classes, which came after that rename.
+
 **Version 0.23.0, marked breaking.** The group band and its classes are removed, as the issue asks, so apps that use it must change.
 
 ## 2026-12-21, a tab's icon and second line (0.22.0, #87)
