@@ -4,6 +4,20 @@ A dated log of design decisions for the Enamel design system. Newest first.
 
 Kettle is the family of apps Enamel was built for; Kettle Video is the first of them and the first app built on Enamel.
 
+## 2026-12-22, the content column and the section band (0.25.0, #92)
+
+**The names are the ones the issue suggests: `.en-column`, `.en-sectionband`, `--en-size-column`, `--en-surface-sunken` and `--en-grey-8`.** The section band's class is far from `.en-band`, the old group band, so the two are never confused. "Sunken" puts the section band's surface where it sits among the surfaces, one step below the page, as "raised" is one above it.
+
+**`--en-grey-8` is labelled Enamel, in Group B, not Steam baseline.** Its value, `#0B0F12`, comes from the design, which draws the darker band Gaming Mode shows in a game's controller settings; it was never measured there. Group A holds only values matched to Gaming Mode, so the step goes with Enamel's own colours, and the token reference says so.
+
+**The column is two thirds of its space until that would be narrower than 30rem (`--en-c-column-min`), then the space less a gutter at each side.** 30rem holds a list row's title and a button side by side. It is in rem, so with larger text the column fills its space sooner: at twice the text size a space 40rem wide still gives a row the whole width less the gutters. The switch is worked out from the column's own space with `min()` and `max()`, with no container query, so the column and the section band need nothing set on the element around them.
+
+**The section band keeps its content in the column with its own side padding,** worked out from the same width, so its content lines up with a column next to it and needs no `.en-column` inside it. A column inside the section band would be two thirds of two thirds.
+
+**#91's check that nothing of the old group band is left lets the word through only as part of "section band".** The two changes passed on their own and clashed only once both were on `main`. The old classes, their parts, the old title and the word on its own still fail the check, so this layout part is always called the section band, never just the band.
+
+**Version 0.25.0.** It was built as 0.23.0, alongside #90 and #91, then as 0.24.0; #91 took 0.23.0 and the top bar (#90) 0.24.0, both merged first, so this takes the next number. It ships together with the list row's trailing parts (#93), whose merge tags 0.25.0.
+
 ## 2026-12-22, the Top bar (0.24.0, #90)
 
 **The names are `.en-topbar`, `.en-topbar__title` and `.en-topbar__tabs`, after the action bar's `.en-actionbar`.** The stages are one attribute, `data-stage`, with `"pinned"` and `"under"` and none at rest, so a bar is in exactly one stage. Whether L1 and R1 fit is `data-glyphs-fit`, the name Kettle Video's Home already uses; only `"false"` changes the look, so a bar without the script keeps its glyphs.

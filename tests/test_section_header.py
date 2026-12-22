@@ -14,7 +14,8 @@ Reads the files directly:
     wraps onto its own line; only tokens;
   - nothing of the old component is left in the components, the tokens, the
     script, DESIGN.md, the glossary, the style guide or the tests (its names
-    are built from parts here, so this file doesn't use them);
+    are built from parts here, so this file doesn't use them); the word only
+    passes as part of "section band", the layout part #92 adds;
   - the Components page shows the header with and without the icon and the
     detail, above list rows, and a long name with the detail on its own line;
     the guide check requires each class and checks each colour pair;
@@ -169,13 +170,28 @@ class NothingOldIsLeft(unittest.TestCase):
         files += [os.path.relpath(p, ROOT) for p in glob.glob(os.path.join(ROOT, "tests", "*.py"))]
         return files
 
+    # The section band (#92) keeps the word, always after "section"; on its own,
+    # or in a class name such as the old one's, parts included, it still names
+    # the old component.
+    OLD = re.compile(rf"(?<!section )\b{OLD_WORD}s?(?![^\W_])", re.I)
+
     def test_no_class_name_or_example_is_left(self):
-        old = re.compile(rf"\b{OLD_WORD}s?\b", re.I)
         self.assertGreater(len(self.places()), 40)
         for rel in self.places():
             with self.subTest(file=rel):
-                found = [n for n, line in enumerate(read(*rel.split("/")).splitlines(), 1) if old.search(line)]
+                found = [n for n, line in enumerate(read(*rel.split("/")).splitlines(), 1) if self.OLD.search(line)]
                 self.assertEqual(found, [], f"{rel} still names the old component on lines {found}")
+
+    def test_the_section_band_is_told_from_the_old_component(self):
+        """Issue #92: the section band and its class pass; the old names and the word on its own don't."""
+        for text in (f"The section {OLD_WORD} sets the top part", f"Section {OLD_WORD}s", "en-section" + OLD_WORD,
+                     f'<header class="en-section{OLD_WORD}">'):
+            with self.subTest(text=text):
+                self.assertIsNone(self.OLD.search(text))
+        for text in OLD_CLASSES + [OLD_TITLE, f"The {OLD_WORD} is a plain surface", f"{OLD_WORD.title()}s of rows",
+                                   f"a {OLD_WORD}'s count"]:
+            with self.subTest(text=text):
+                self.assertIsNotNone(self.OLD.search(text))
 
     def test_the_glossary_has_no_entry_for_it(self):
         terms = [e["term"] for g in json.loads(read("docs", "glossary.json"))["groups"] for e in g["entries"]]

@@ -57,6 +57,8 @@ GROUPS = ('<div>\n' + cp.section_header("SD card", "2 folders", cp.CARD_ICON) + 
           f'  <li>{cp.message_row("Videos", "8 videos")}</li>\n'
           '</ul>\n</div>')
 
+LAYOUT = cp.layout(cp.LAYOUT_ROWS)
+
 RESULT = (cp.stat_pair(cp.STATS_MOVIES, cp.STATS_SHOWS) + "\n" + cp.stat_pair(cp.stat_panel(None, "Movies"), cp.STATS_SHOWS)
           + "\n" + cp.NOTES_TWO)
 
@@ -125,6 +127,9 @@ BY_HAND = [
     ("Stat panels and notes", RESULT, "", "The two panels sit side by side, and stack when they can't both fit at "
                                           "their minimum width. A long note wraps.", ""),
     ("Messages", MESSAGES, "", "A long message wraps and gets taller, never wider than its space.", ""),
+    ("Section band and content column", LAYOUT, "flush", "The column is two thirds of the frame, or the frame less "
+                                                         "a gutter at each side when that is too narrow; the "
+                                                         "section band and the hint bar run the full width.", ""),
     ("Page speckle", '<div class="en-speckle" style="min-height: 15rem"></div>', "flush",
      "The flecks stay the same size; a bigger area shows more of them, with no visible repeat.", ""),
     ("Action bar", ACTIONBAR, "flush", "When its buttons don't fit on one line they wrap and the bar gets taller.", ""),
@@ -169,11 +174,16 @@ def over_bar(width, hints):
             f'<div class="site-fixed site-fixed--toast" style="width: {width:g}rem">\n{toast}\n</div>\n')
 
 
+def laid_out(width):
+    """A screen laid out with the section band and the content column, at one width."""
+    return f'<div class="site-fixed site-fixed--layout" style="width: {width:g}rem">\n{LAYOUT}\n</div>\n'
+
+
 def fixed(width):
     # The narrowest frame also shows a hint bar that wraps onto two lines.
     two = over_bar(width, HINTS_TWO_LINES) if width == WIDTHS[0] else ""
     return (f'<figure class="site-state site-frame"><figcaption>{e(label(width))}</figcaption>\n{screen(width)}\n'
-            f'{over_bar(width, HINTS)}{two}</figure>')
+            f'{over_bar(width, HINTS)}{two}{laid_out(width)}</figure>')
 
 
 def page(menu_block):
@@ -197,7 +207,8 @@ adapt.</p>
 <section id="fixed">
 <h2>Fixed widths</h2>
 <p>The same components in frames from very narrow to very wide. Scroll along the row. Each frame shows a screen with
-the action bar, the components and the hint bar; a picker over a screen; and a toast above the hint bar. The narrowest
+the action bar, the components and the hint bar; a picker over a screen; a toast above the hint bar; and a screen
+laid out with the section band and the content column. The narrowest
 frame is the smallest supported box's width, {WIDTHS[0]:g}rem; it also shows the picker and the toast over a hint bar
 whose hints, Select and Cancel, wrap onto two lines, and both still stop just above it. Widths are in rem, so a larger browser font makes the
 frames and everything in them larger; the pixel widths are at the browser's normal font size.</p>

@@ -2,6 +2,34 @@
 
 Each version of Enamel, newest first. Apps copy a version and re-sync after a new one; check the entry before updating. A version is released only once its entry is written and its git tag (for example `v0.6.0`) is pushed; each entry says which apps should adopt it and when. "Visual" means things look or move differently; no existing name changed unless the entry says so.
 
+## 0.25.0, 2026-12-22 (feature)
+
+A centred content column and a darker section band (#92), the first two layout parts, a level above the components. The column keeps a screen's content in the middle two thirds of its space, as Gaming Mode's browser of controller layouts does, and the section band sets the top part of a screen on a surface a step darker than the page. Kettle Video draws its onboarding and its folder navigation this way. Nothing that already exists looks different.
+
+**Renamed or removed: none.** Three tokens, two component variables and two component classes are new; no token, component class, component variable, state attribute, or script function or event was renamed or removed, and no state attribute or script function or event was added.
+
+**Who should adopt it, and when:** Kettle Video, whenever it next re-syncs, then lays out its onboarding and its folder navigation with them, as issues in its own repo. Other apps whenever a screen needs either.
+
+**What each app must do to pick it up:**
+- Re-sync the three main files. Screens an app already has need no change.
+- For a centred column, wrap the content in `<div class="en-column">`, straight in the screen. A list inside it needs no gutter of its own.
+- For a section band, put the top part of the screen in `<header class="en-sectionband">`, straight in the screen, before the column. Its content needs no column of its own.
+- Keep bars, such as the hint bar and the action bar, outside both: they run the full width.
+
+Added:
+- `--en-grey-8` (`#0B0F12`): one step under the grey ramp, darker than the page. It is Enamel's own value, from the design, not matched to Gaming Mode.
+- `--en-surface-sunken`: the section band's surface, `--en-grey-8`. `--en-text-muted` and every brighter text colour pass 4.5:1 on it, as on the page.
+- `--en-size-column` (`66.667%`): the content column's width, two thirds of the space it sits in.
+- `.en-column`: the content column. It is `--en-size-column` wide and centred; where that would be narrower than `--en-c-column-min` (30rem, so it grows with larger text), too narrow for a list row with its title and a button, it fills the space less `--en-space-gutter` at each side.
+- `.en-sectionband`: the section band, across the full width of its space on `--en-surface-sunken`, with no edge, shadow or satin, the same in both looks and with the lighter fallback. Its content stays in the content column, with `--en-space-inset` above and below, and it grows with its content.
+- `--en-c-column-min` and `--en-c-column-width`: the narrowest the column is at two thirds, and the width the column and the section band's content take.
+
+Changed:
+- The getting-started guide and the example page load 0.24.0, the newest release, from jsDelivr.
+
+Style guide:
+- The Components page has a Layout section: a section band above list rows, all in the column, in a wide and a narrow space and in both looks, and the section band on its own. The Resize page has them in a frame resized by hand and at each fixed width. The Token reference shows the three new tokens, and its contrast table the section band's surface.
+
 ## 0.24.0, 2026-12-22 (feature)
 
 A Top bar (#90): a full-width bar pinned to the top of a screen, with its tabs in the middle, L1 and R1 at its two ends, and an optional title strip above them that says what the person is doing. Kettle Video built one of its own for Home, and its folder navigation needs the same bar with a title. It goes through the three stages of Gaming Mode's Home: no background at rest, near black once pinned, and see-through and blurred once content scrolls under it.

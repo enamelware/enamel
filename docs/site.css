@@ -114,6 +114,8 @@ a.site-term:focus-visible { outline: var(--en-focus-ring-width) solid var(--en-f
   outline-offset: var(--en-focus-ring-offset); border-radius: var(--en-radius); }
 /* A page title inside an example (the step label sits above one). */
 .site-stage h1, .site-resize h1 { margin: 0; }
+/* The intro under a title in a section band, right under it, as the design draws it. */
+.site-main .en-sectionband p { margin: 0; }
 .site-states {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(var(--site-state-width), 1fr));
@@ -273,6 +275,7 @@ a.site-term:focus-visible { outline: var(--en-focus-ring-width) solid var(--en-f
 .site-fixed { flex: none; gap: 0; }
 .site-fixed__body { display: flex; flex-direction: column; gap: var(--en-space-gap); padding: var(--en-space-gutter); }
 .site-fixed--toast { justify-content: flex-end; min-height: calc(var(--en-size-bar) * 4); }
+.site-fixed--layout { gap: var(--en-space-gap); }
 .site-frames {
   display: flex;
   align-items: flex-start;

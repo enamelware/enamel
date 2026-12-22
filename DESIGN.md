@@ -56,6 +56,7 @@ A size in rem grows with the user's text size and a size in px does not (see "Sc
 | `--en-radius-panel` | `12px` | Enamel |
 | `--en-cream` | `#F2EBDA` | Enamel |
 | `--en-cream-pressed` | `#E6DDC8` | Enamel |
+| `--en-grey-8` | `#0B0F12` | Enamel |
 | `--en-satin-light` | `linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0) 60%)` | Enamel |
 | `--en-satin-edge` | `inset 0 0 0 1px rgba(255, 255, 255, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 1px 0 #05080B` | Enamel |
 | `--en-satin-shadow` | `0 4px 8px rgba(0, 0, 0, 0.22)` | Enamel |
@@ -78,6 +79,7 @@ A size in rem grows with the user's text size and a size in px does not (see "Sc
 | `--en-surface-raised` | `var(--en-grey-6)` (= `#23262E`) | Enamel |
 | `--en-surface-control` | `var(--en-grey-5)` (= `#3D4450`) | Enamel |
 | `--en-surface-bar` | `#000000` | Enamel |
+| `--en-surface-sunken` | `var(--en-grey-8)` (= `#0B0F12`) | Enamel |
 | `--en-text-strong` | `#FFFFFF` | Enamel |
 | `--en-text` | `var(--en-grey-1)` (= `#DCDEDF`) | Enamel |
 | `--en-text-soft` | `var(--en-grey-2)` (= `#B8BCBF`) | Enamel |
@@ -115,6 +117,7 @@ A size in rem grows with the user's text size and a size in px does not (see "Sc
 | `--en-size-target` | `44px` | Steam baseline |
 | `--en-size-button` | `3.75rem` | Steam baseline |
 | `--en-size-tile-portrait` | `12.5rem` | Steam baseline |
+| `--en-size-column` | `66.667%` | Enamel |
 | `--en-root-size` | `100%` | Enamel |
 
 ### Group D: Motion
@@ -377,6 +380,25 @@ An app with its own key or controller handling should check `EnamelUI.picker.isO
 
 These function names, their options, the `en-select` and `en-cancel` events, and the `data-closing`, `data-stage` and `data-glyphs-fit` attributes are part of the system: renaming or removing any of them later is a breaking change.
 
+## Part 4: Layout
+
+Two parts lay out a screen's content, a level above the components: the content column and the section band. Both are in `components/enamel-components.css`, follow the space they are given, never the screen, and never take focus. Put them straight in the screen, outside any padding of the app's own.
+
+### Content column
+- Classes: `.en-column`.
+- State: none.
+- Use it for the content of a screen, such as a list, so it sits in a centred column with room on both sides, as Gaming Mode's browser of controller layouts does. It is `--en-size-column` wide, two thirds of the space it sits in, and centred in it. Where two thirds would be narrower than `--en-c-column-min`, too narrow for a list row with its title and a button, it fills the space less `--en-space-gutter` at each side instead. A list inside it needs no gutter of its own. The column is a share of its space, never a size taken from a screen, so it scales with the space.
+- Motion: none.
+
+### Section band
+- Classes: `.en-sectionband`.
+- State: none. It never takes focus.
+- Use it for the top part of a screen, the part that says what the screen is for, such as a step label, a question and an intro. It runs the full width of its space on `--en-surface-sunken`, a step darker than the page, with no edge, shadow or satin, the same in both looks and with the lighter fallback. Its content stays in the content column, with `--en-space-inset` above and below it (the outer margins of its first and last child are taken away, so the inset is all there is), and it grows with its content; put the content straight in it, since it needs no `.en-column` of its own. The section band is only slightly darker than the page, so it is never the only thing that sets content apart, and text on it keeps the contrast it has on the page: `--en-text-muted` and every brighter text colour pass 4.5:1 on it.
+- Motion: none.
+
+### With the bars
+Bars, such as the hint bar and the action bar, run the full width and never use the column. A screen goes, from top to bottom: any bar at the top, the section band, the content in the column, then the hint bar. Use the section band for the top part of a screen in a flow, such as a step of setting up; use the column on any screen whose content would be too wide across the whole space, with or without a section band.
+
 ## Scaling
 
 Two separate controls, never mixed.
@@ -476,7 +498,7 @@ The same glossary is the style guide's "How to read this guide" page. 60 terms i
 - **cubic-bezier(...)**: A curve that says how a movement speeds up and slows down. Its four numbers draw the curve. A curve can also have a name: ease-in-out starts slowly and ends slowly. _Example:_ `--en-ease-standard` is `cubic-bezier(0.16, 0.86, 0.43, 0.99)`, and `--en-ease-pulse` is `ease-in-out`. _In the guide:_ [Token reference, Motion](docs/index.html#motion), [Motion, Motion tokens](docs/motion.html#tokens).
 - **Docs (a change log label)**: A version marked docs changes only the explanations: the style guide and the documents. Nothing apps use looks or works differently, and apps need to change nothing. See version number. _Example:_ The newest version marked docs is 0.18.0. _In the guide:_ [Getting started, Pinning a version](docs/getting-started.html#pinning-a-version).
 - **em**: A size measured against the text it belongs to: 1em is the size of that text. Enamel uses it for the space between letters, so the space grows with the letters. _Example:_ `--en-caps-tracking` is `0.06em`. _In the guide:_ [Token reference, Type](docs/index.html#type).
-- **Feature (a change log label)**: A version marked feature adds something new for apps to use, and changes nothing they already use. See version number. _Example:_ The newest version marked feature is 0.24.0. _In the guide:_ [Getting started, Pinning a version](docs/getting-started.html#pinning-a-version).
+- **Feature (a change log label)**: A version marked feature adds something new for apps to use, and changes nothing they already use. See version number. _Example:_ The newest version marked feature is 0.25.0. _In the guide:_ [Getting started, Pinning a version](docs/getting-started.html#pinning-a-version).
 - **linear-gradient(...) and deg**: A colour that changes gradually from one to another across a surface. Its first part is the direction, in degrees (deg): 180deg runs from top to bottom. _Example:_ `--en-satin-light` is `linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0) 60%)`: a faint light at the top that fades out. _In the guide:_ [Token reference, Satin, lift and speckle](docs/index.html#satin).
 - **ms and s**: Milliseconds and seconds, for how long a movement takes. 1000ms is one second. _Example:_ `--en-motion-fast` is `100ms`, and `--en-pulse-duration` is `1.2s`. _In the guide:_ [Token reference, Motion](docs/index.html#motion), [Motion, Motion tokens](docs/motion.html#tokens).
 - **% (percent)**: A share of something, out of 100. Enamel uses it for how strong a mix is and for the interface size. _Example:_ `--en-root-size` is `100%`: everything at its normal size. _In the guide:_ [Token reference, Spacing and sizes](docs/index.html#spacing), [Token reference, Colour](docs/index.html#colour).
@@ -484,7 +506,7 @@ The same glossary is the style guide's "How to read this guide" page. 60 terms i
 - **rem**: A size that grows with the user's text size. 1rem is that text size: 16px, unless the user changes it. Enamel uses it for text, rows and the space between blocks of text. _Example:_ `--en-size-row` is `4rem`, which is 64px at the normal text size. _In the guide:_ [Token reference](docs/index.html), [Token reference, Spacing and sizes](docs/index.html#spacing).
 - **rgba(...)**: A colour written as four numbers: red, green and blue, each from 0 (none) to 255 (full), then how solid it is, from 0 (see-through) to 1 (solid). _Example:_ `--en-press-shadow` is `0 1px 4px rgba(0, 0, 0, 0.3)`, a soft shadow in see-through black. _In the guide:_ [Token reference, Satin, lift and speckle](docs/index.html#satin).
 - **#RRGGBB**: A colour written as three pairs of digits or letters, for red, green and blue, each from 00 (none) to FF (full). A fourth pair, as in #RRGGBBAA, says how solid the colour is, from 00 (see-through) to FF (solid). _Example:_ `--en-cream` is `#F2EBDA`. `--en-shadow-1` is `0px 2px 2px 0px #0000003D`, a see-through black. _In the guide:_ [Token reference, Colour](docs/index.html#colour), [Token reference, Shadows](docs/index.html#shadows).
-- **Version number**: Three numbers that name one release of Enamel. The first changes for a big step, the middle one when something is added or changed, and the last one for a small fix. Each version has an entry in the change log, the file CHANGELOG.md, that says what changed and what apps must do. The entry's label says what kind of change it is: visual, breaking, feature or docs. _Example:_ This guide is version 0.24.0; the version is also at the top of the menu. _In the guide:_ [Token reference](docs/index.html), [Getting started, Pinning a version](docs/getting-started.html#pinning-a-version).
+- **Version number**: Three numbers that name one release of Enamel. The first changes for a big step, the middle one when something is added or changed, and the last one for a small fix. Each version has an entry in the change log, the file CHANGELOG.md, that says what changed and what apps must do. The entry's label says what kind of change it is: visual, breaking, feature or docs. _Example:_ This guide is version 0.25.0; the version is also at the top of the menu. _In the guide:_ [Token reference](docs/index.html), [Getting started, Pinning a version](docs/getting-started.html#pinning-a-version).
 - **Visual (a change log label)**: A version marked visual changes how something looks or moves. Apps show the change once they update. See version number. _Example:_ The newest version marked visual is 0.21.0. _In the guide:_ [Getting started, Pinning a version](docs/getting-started.html#pinning-a-version).
 
 ### Token words
@@ -492,7 +514,7 @@ The same glossary is the style guide's "How to read this guide" page. 60 terms i
 - **Accent**: The one colour Enamel adds to the greys. It marks the focus, what is selected or on, and how far something has got. It is coral by default, and an app can choose another. _Example:_ `--en-accent` is `#EE8A72`. _In the guide:_ [Token reference, Colour](docs/index.html#colour), [Token reference, Accents](docs/index.html#accents).
 - **Cream**: Enamel's warm off-white. A focused button or picker row is filled with it. It is a neutral colour, never a second accent. _Example:_ `--en-cream` is `#F2EBDA`. _In the guide:_ [Token reference, Colour](docs/index.html#colour), [Token reference, Focus](docs/index.html#focus).
 - **Enamel (a source label)**: A value that is Enamel's own choice, not matched to anything else. _Example:_ `--en-cream` is labelled Enamel. _In the guide:_ [Token reference](docs/index.html).
-- **--en- (the prefix)**: Every Enamel token name starts with --en-, so it can't be mixed up with an app's own names. _Example:_ `--en-surface-page`, `--en-accent` and `--en-motion-fast` are three of Enamel's 98 tokens. _In the guide:_ [Token reference](docs/index.html).
+- **--en- (the prefix)**: Every Enamel token name starts with --en-, so it can't be mixed up with an app's own names. _Example:_ `--en-surface-page`, `--en-accent` and `--en-motion-fast` are three of Enamel's 101 tokens. _In the guide:_ [Token reference](docs/index.html).
 - **Ink**: The colour of text and marks drawn on the accent, chosen so they stay easy to read on it. _Example:_ `--en-accent-ink` is `#0E141B`, at 7.50:1 on the accent. _In the guide:_ [Token reference, Colour](docs/index.html#colour), [Token reference, Accents](docs/index.html#accents).
 - **Semantic token**: A token named for its job, such as the page's background, not for its colour. Apps use these, so a colour can change without renaming anything. _Example:_ `--en-surface-page` is `var(--en-grey-7)`, which is `#0E141B`. _In the guide:_ [Token reference, Surfaces and text](docs/index.html#surfaces), [Token reference, Rules](docs/index.html#rules).
 - **Status colours**: Green, yellow and red, kept for success, warning and error only, so they always mean the same thing. _Example:_ `--en-success` is `#59BF40`, `--en-warning` is `#FFC82C` and `--en-danger` is `#D94126`. _In the guide:_ [Token reference, Colour](docs/index.html#colour).
