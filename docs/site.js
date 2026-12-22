@@ -97,13 +97,21 @@
     if (reduced(el)) anim.finish();
   }
 
-  // Focus moves to the next item in a group, and restarts its motion there.
+  // Focus moves to the next item in a group, and restarts its motion there. A
+  // row with buttons at its end takes its first button's focus with it, as an
+  // app does.
   function moveFocus(group) {
     var sel = group.querySelector(".en-actionbar") ? ".en-actionbar .en-button" : ".en-tile, .en-row, .en-menu__item";
     var items = Array.prototype.slice.call(group.querySelectorAll(sel));
     var at = items.findIndex(function (i) { return i.getAttribute("data-focused") === "true"; });
-    if (at >= 0) items[at].removeAttribute("data-focused");
-    items[(at + 1) % items.length].setAttribute("data-focused", "true");
+    function mark(item, on) {
+      [item, item.querySelector(".en-row__actions > .en-button")].forEach(function (el) {
+        if (el && on) el.setAttribute("data-focused", "true");
+        else if (el) el.removeAttribute("data-focused");
+      });
+    }
+    if (at >= 0) mark(items[at], false);
+    mark(items[(at + 1) % items.length], true);
   }
 
   // The picker and toast demos call components/enamel-components.js, the

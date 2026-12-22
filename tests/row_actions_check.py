@@ -23,6 +23,8 @@ the lighter fallback:
     wide one they stay beside it on every row;
   - the buttons and the message fade over --en-motion-fast, and at once in
     reduced motion, whether the device or the page asks for it;
+  - on the Motion page, "Move focus" takes a row's focus and its first button's
+    to the next row, the buttons follow, and no text moves;
   - all of it again with a larger browser font size.
 
     scripts/test.sh check row_actions_check
@@ -270,6 +272,37 @@ async (args) => {
 }
 """
 
+# The Motion page's lists of rows with buttons: "Move focus" takes the row's focus and its
+# first button's to the next row, the buttons follow it, and no text moves.
+MOVE = r"""
+async (args) => {
+""" + HELPERS + r"""
+  const place = el => { const r = el.getBoundingClientRect(); return [r.left + scrollX, r.top + scrollY, r.width, r.height].map(v => Math.round(v * 10) / 10).join(','); };
+  const lists = [...document.querySelectorAll('[id$="-buttonrows"]')];
+  let moves = 0;
+  for (const list of lists) {
+    const rows = [...list.querySelectorAll('.en-row')], mover = document.querySelector(`[data-move-focus="${list.id}"]`);
+    if (!mover) { errors.push(`${list.id} has no Move focus button`); continue; }
+    const texts = () => rows.map(r => place(r.firstElementChild) + ' ' + place(r.querySelector('.en-row__actions')) + ' ' + place(r));
+    const before = texts();
+    for (let step = 1; step <= rows.length; step++) {
+      mover.click(); await settle(); moves++;
+      const at = step % rows.length;
+      rows.forEach((row, i) => {
+        const on = row.getAttribute('data-focused') === 'true', buttons = [...row.querySelectorAll('.en-button')];
+        const marked = buttons.map(b => b.getAttribute('data-focused') === 'true');
+        if (on !== (i === at)) errors.push(`${list.id}, move ${step}: row ${i} is ${on ? '' : 'not '}focused`);
+        if (JSON.stringify(marked) !== JSON.stringify(buttons.map((b, j) => i === at && j === 0))) errors.push(`${list.id}, move ${step}: row ${i}'s buttons are marked ${marked}`);
+        if ((cs(row.querySelector('.en-row__actions')).visibility === 'visible') !== on) errors.push(`${list.id}, move ${step}: row ${i}'s buttons don't follow its focus`);
+      });
+      const now = texts();
+      now.forEach((t, i) => { if (t !== before[i]) errors.push(`${list.id}, move ${step}: row ${i} moved (${before[i]}, then ${t})`); });
+    }
+  }
+  return JSON.stringify({ errors, lists: lists.length, moves });
+}
+"""
+
 # How the buttons and the message come and go: their transition, in this motion mode.
 MOTION = r"""
 async (args) => {
@@ -354,6 +387,15 @@ class RowActions(unittest.TestCase):
                 print(f"Rows with actions or a message at the end, {seen['rem']:g}px per rem: {seen['rows']} measured, "
                       f"{seen['toggled']} focused and unfocused in turn, {seen['taps']} taps tried; the message's lowest "
                       f"contrast on a focused row {seen['lowest']}:1")
+
+    def test_moving_the_focus_on_the_motion_page(self):
+        ff = self.browser()
+        ff.load(self.base + "motion.html")
+        out = ff.run(MOVE, {}, "the Move focus check")
+        errors = out["errors"] + [f"script error: {e}" for e in ff.errors()]
+        self.assertEqual(errors, [], "\n".join(errors[:40]))
+        self.assertEqual((out["lists"], out["moves"]), (2, 6))
+        print(f"Motion page: {out['lists']} lists of rows with buttons, {out['moves']} moves of the focus, no text moved")
 
     def test_they_fade_with_the_focus_and_appear_at_once_in_reduced_motion(self):
         for device, motion, moves in ((False, None, True), (False, "reduced", False), (True, None, False), (True, "full", True)):

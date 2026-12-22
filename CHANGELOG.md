@@ -24,7 +24,7 @@ Changed:
 - The getting-started guide and the example page load 0.22.0, the newest release, from jsDelivr.
 
 Style guide:
-- The Components page shows a row with one button, with two and with a message at its end, each focused and not focused, a long title next to the buttons, the buttons under the text in a narrow box, and rows with buttons and the message in both looks.
+- The Components page shows a row with one button, with two and with a message at its end, each focused and not focused, a long title next to the buttons, the buttons under the text in a narrow box, and rows with buttons and the message in both looks. The Motion page's focus demo has a list of rows with buttons, in full and in reduced motion, whose "Move focus" takes the row's focus and its first button's to the next row.
 
 ## 0.22.0, 2026-12-21 (feature)
 

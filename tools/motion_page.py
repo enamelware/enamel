@@ -90,13 +90,25 @@ def rows(prefix):
     return f'<ul class="en-rows" id="{prefix}-rows">\n' + "\n".join(out) + "\n</ul>"
 
 
+def button_rows(prefix):
+    """Rows with buttons at their end, shown on the focused row only. Moving the
+    focus marks the row and its first button, as an app does."""
+    items = [("Orchard Weather", "2 videos in 2 folders"), ("Copper Tide Rising", "1 video"),
+             ("Driftwood", "5 videos in 1 folder")]
+    out = [f"  {cp.action_row(t, m, cp.TWO_BUTTONS, focused=(i == 0))}" for i, (t, m) in enumerate(items)]
+    return f'<ul class="en-rows" id="{prefix}-buttonrows">\n' + "\n".join(out) + "\n</ul>"
+
+
 def focus_demo(prefix):
     return (f'<figure class="site-state site-state--wide"><div class="site-stage">\n{tiles(prefix)}\n</div>'
             f'<figcaption>Tiles</figcaption>'
             f'<div class="site-actions"><button class="en-button" data-move-focus="{prefix}-tiles">Move focus</button></div></figure>\n'
             f'<figure class="site-state site-state--wide"><div class="site-stage">\n{rows(prefix)}\n</div>'
             f'<figcaption>List rows</figcaption>'
-            f'<div class="site-actions"><button class="en-button" data-move-focus="{prefix}-rows">Move focus</button></div></figure>')
+            f'<div class="site-actions"><button class="en-button" data-move-focus="{prefix}-rows">Move focus</button></div></figure>\n'
+            f'<figure class="site-state site-state--wide"><div class="site-stage">\n{button_rows(prefix)}\n</div>'
+            f'<figcaption>List rows with buttons</figcaption>'
+            f'<div class="site-actions"><button class="en-button" data-move-focus="{prefix}-buttonrows">Move focus</button></div></figure>')
 
 
 CONTROLS = '''<div class="site-states" data-demo-controls>
@@ -168,7 +180,8 @@ at once. In an app, only one element shows focus at a time.</p>
 <code>--en-motion-slow</code> without moving its neighbours. Its ring appears <code>--en-focus-ring-start</code> thick and
 narrows over <code>--en-motion-ring</code>, then breathes <code>--en-pulse-count</code> times and rests fully visible,
 about five seconds after focus arrived. Each time focus arrives it all starts again. When focus leaves, the tile and
-ring return over <code>--en-motion-fast</code>. A row's colours fade over <code>--en-motion-fast</code>.</p>
+ring return over <code>--en-motion-fast</code>. A row's colours fade over <code>--en-motion-fast</code>, and so do
+the buttons at its end as they appear and go, while its text stays where it is.</p>
 <div class="site-states">
 {focus_demo("focus")}
 </div>
@@ -233,8 +246,8 @@ like every other button.</p>
 <h2>Reduced motion</h2>
 <p>The same focus demo, forced into reduced motion with <code>data-en-motion="reduced"</code> on this section. There
 is no breathing, no growing, no narrowing, no rising and no sliding: the ring simply appears, a focused button turns
-cream at once, a press only darkens, the colours still fade over <code>--en-motion-fast</code>, and focus ends up
-exactly as visible as in full motion.</p>
+cream at once, a press only darkens, the colours still fade over <code>--en-motion-fast</code>, a row's buttons
+appear and go at once, and focus ends up exactly as visible as in full motion.</p>
 <div class="site-states">
 {focus_demo("reduced")}
 <figure class="site-state site-state--wide"><figcaption>Picker and toast</figcaption>

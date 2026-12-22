@@ -104,7 +104,8 @@ at once. In an app, only one element shows focus at a time.</p>
 <code>--en-motion-slow</code> without moving its neighbours. Its ring appears <code>--en-focus-ring-start</code> thick and
 narrows over <code>--en-motion-ring</code>, then breathes <code>--en-pulse-count</code> times and rests fully visible,
 about five seconds after focus arrived. Each time focus arrives it all starts again. When focus leaves, the tile and
-ring return over <code>--en-motion-fast</code>. A row's colours fade over <code>--en-motion-fast</code>.</p>
+ring return over <code>--en-motion-fast</code>. A row's colours fade over <code>--en-motion-fast</code>, and so do
+the buttons at its end as they appear and go, while its text stays where it is.</p>
 <div class="site-states">
 <figure class="site-state site-state--wide"><div class="site-stage">
 <div class="en-shelf" id="focus-tiles">
@@ -132,6 +133,13 @@ ring return over <code>--en-motion-fast</code>. A row's colours fade over <code>
   <li><div class="en-row">Driftwood <span class="en-row__meta">Episode 5</span></div></li>
 </ul>
 </div><figcaption><a class="site-term" href="how-to-read.html#term-row">List rows</a></figcaption><div class="site-actions"><button class="en-button" data-move-focus="focus-rows">Move focus</button></div></figure>
+<figure class="site-state site-state--wide"><div class="site-stage">
+<ul class="en-rows" id="focus-buttonrows">
+  <li class="en-row" tabindex="-1" data-focused="true"><span>Orchard Weather <span class="en-row__meta">2 videos in 2 folders</span></span><span class="en-row__actions"><button class="en-button" data-focused="true">Open</button><button class="en-button">Use folder</button></span></li>
+  <li class="en-row" tabindex="-1"><span>Copper Tide Rising <span class="en-row__meta">1 video</span></span><span class="en-row__actions"><button class="en-button">Open</button><button class="en-button">Use folder</button></span></li>
+  <li class="en-row" tabindex="-1"><span>Driftwood <span class="en-row__meta">5 videos in 1 folder</span></span><span class="en-row__actions"><button class="en-button">Open</button><button class="en-button">Use folder</button></span></li>
+</ul>
+</div><figcaption>List rows with buttons</figcaption><div class="site-actions"><button class="en-button" data-move-focus="focus-buttonrows">Move focus</button></div></figure>
 </div>
 </section>
 
@@ -267,8 +275,8 @@ like every other button.</p>
 <h2>Reduced motion</h2>
 <p>The same focus demo, forced into reduced motion with <code>data-en-motion="reduced"</code> on this section. There
 is no breathing, no growing, no narrowing, no rising and no sliding: the ring simply appears, a focused button turns
-<a class="site-term" href="how-to-read.html#term-cream">cream</a> at once, a press only darkens, the colours still fade over <code>--en-motion-fast</code>, and focus ends up
-exactly as visible as in full motion.</p>
+<a class="site-term" href="how-to-read.html#term-cream">cream</a> at once, a press only darkens, the colours still fade over <code>--en-motion-fast</code>, a row's buttons
+appear and go at once, and focus ends up exactly as visible as in full motion.</p>
 <div class="site-states">
 <figure class="site-state site-state--wide"><div class="site-stage">
 <div class="en-shelf" id="reduced-tiles">
@@ -296,6 +304,13 @@ exactly as visible as in full motion.</p>
   <li><div class="en-row">Driftwood <span class="en-row__meta">Episode 5</span></div></li>
 </ul>
 </div><figcaption>List rows</figcaption><div class="site-actions"><button class="en-button" data-move-focus="reduced-rows">Move focus</button></div></figure>
+<figure class="site-state site-state--wide"><div class="site-stage">
+<ul class="en-rows" id="reduced-buttonrows">
+  <li class="en-row" tabindex="-1" data-focused="true"><span>Orchard Weather <span class="en-row__meta">2 videos in 2 folders</span></span><span class="en-row__actions"><button class="en-button" data-focused="true">Open</button><button class="en-button">Use folder</button></span></li>
+  <li class="en-row" tabindex="-1"><span>Copper Tide Rising <span class="en-row__meta">1 video</span></span><span class="en-row__actions"><button class="en-button">Open</button><button class="en-button">Use folder</button></span></li>
+  <li class="en-row" tabindex="-1"><span>Driftwood <span class="en-row__meta">5 videos in 1 folder</span></span><span class="en-row__actions"><button class="en-button">Open</button><button class="en-button">Use folder</button></span></li>
+</ul>
+</div><figcaption>List rows with buttons</figcaption><div class="site-actions"><button class="en-button" data-move-focus="reduced-buttonrows">Move focus</button></div></figure>
 <figure class="site-state site-state--wide"><figcaption>Picker and toast</figcaption>
 <p class="site-note">In reduced motion they simply appear and disappear.</p>
 <div class="site-actions"><button class="en-button" data-open-picker="reduced-confirm">Open the confirm</button>
