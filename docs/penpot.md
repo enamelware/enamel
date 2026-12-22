@@ -84,10 +84,11 @@ Each of these is marked on its board with a "Differs from code" tag.
 - Button: the style guide's Pressed example is not drawn; the buttons in Penpot have no Pressed state. The resting Default and Icon buttons are filled with `en-surface-control`, and there is no Disabled state. Since 0.21.0 the code fills them with see-through white and black (`--en-c-button-fill`, `--en-c-button-fill-disabled`, #86); the next update of the file adds both tokens and the Disabled state.
 - Progress: the fill's cream speckle (`--en-speckle-fill`) is not drawn.
 - Side menu: the current item's glow is flat `en-accent-glow`; in the code it fades to transparent.
+- Top bar: in Enamel since 0.24.0 (#90), not drawn yet; the next update of the file adds it, with its title strip and its three stages, and its blur set by hand as the picker backdrop's is.
 - Picker dialog: the backdrop's 3px background blur is set by hand in Penpot, because the plugin tools can only set a layer blur and Penpot has no blur token. The picker's width is fixed; in the code it is a quarter to two thirds of its dialog.
 - Destructive row: the optional icon in front of the title is not drawn.
 - Page speckle: drawn as small circles from the code's two images, as one 640px tile that the code repeats. The cream flecks' opacities are set raw, as they are inside the image; the accent flecks use `en-accent` and `en-c-speckle-accent`.
-- Layout: the content column and the section band (`.en-column`, `.en-sectionband`) and their tokens (`--en-grey-8`, `--en-surface-sunken`, `--en-size-column`), in Enamel since 0.24.0 (#92), are not in the file yet; the next update of the file adds them after that release.
+- Layout: the content column and the section band (`.en-column`, `.en-sectionband`) and their tokens (`--en-grey-8`, `--en-surface-sunken`, `--en-size-column`), in Enamel since 0.25.0 (#92), are not in the file yet; the next update of the file adds them after that release.
 - Lighter fallback: Off and On cannot be shown side by side, because the Lighter fallback theme switches the whole file.
 - In both looks (every section): the Look theme switches the whole file, so side by side only the satin, the speckle and the tile's ring corner differ. Corners, focus colours and shadows follow the theme; set Look to the side being read. The style guide's standalone message (Error, Neutral) is not in the file yet.
 

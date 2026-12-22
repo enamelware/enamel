@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Mario Carabotta
 # SPDX-License-Identifier: MIT
-"""Issue #92: the content column and the section band (0.24.0).
+"""Issue #92: the content column and the section band (0.25.0).
 
 Reads the files directly:
   - the three new tokens, with their values, groups and source labels, the
@@ -18,8 +18,8 @@ Reads the files directly:
     outside;
   - the guide check knows both classes and the section band's colour pairs;
   - DESIGN.md has a layout part that names both, when to use each and the bars;
-  - the 0.24.0 changelog entry names everything new, and nothing is renamed or
-    removed since v0.23.0.
+  - the 0.25.0 changelog entry names everything new, and nothing is renamed or
+    removed since v0.24.0.
 
 How they really lay out, at every width, in both looks and with larger text,
 is checked in Firefox by tests/layout_check.py.
@@ -180,11 +180,11 @@ class Docs(unittest.TestCase):
 
     def test_the_release_entry(self):
         self.assertGreaterEqual(tuple(map(int, read("VERSION").strip().split("."))), (0, 23, 0))
-        entry = read("CHANGELOG.md").split("## 0.24.0, ", 1)[1].split("\n## ", 1)[0]
+        entry = read("CHANGELOG.md").split("## 0.25.0, ", 1)[1].split("\n## ", 1)[0]
         for words in ("**Renamed or removed: none.**", "`.en-column`", "`.en-sectionband`", "`--en-grey-8`",
                       "`--en-surface-sunken`", "`--en-size-column`", "Kettle Video", "Re-sync the three main files."):
             self.assertIn(words, entry)
-        self.assertEqual(set(build_migration.ADDED_SINCE["0.24.0"]) & {"en-column", "en-sectionband", *NEW_TOKENS},
+        self.assertEqual(set(build_migration.ADDED_SINCE["0.25.0"]) & {"en-column", "en-sectionband", *NEW_TOKENS},
                          {"en-column", "en-sectionband", *NEW_TOKENS})
 
 
@@ -197,11 +197,11 @@ def at(ref, path):
 
 
 class NothingRenamedOrRemoved(unittest.TestCase):
-    def test_since_v0_23_0(self):
+    def test_since_v0_24_0(self):
         for path in ("components/enamel-components.css", "tokens/enamel.css"):
-            old = at("v0.23.0", path)
+            old = at("v0.24.0", path)
             if old is None:
-                self.skipTest("the v0.23.0 tag can't be read here")
+                self.skipTest("the v0.24.0 tag can't be read here")
             new = read(*path.split("/"))
             for pattern in (r"\.(en-[A-Za-z0-9_-]+)", r"(--en-[a-z0-9-]+)\s*:", r"\[([a-z-]+)[\]=]",
                             r"@keyframes\s+([\w-]+)"):

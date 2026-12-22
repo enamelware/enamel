@@ -114,6 +114,10 @@ STATES = [
     ("en-menu__item", 'aria-current="page"', "menu item, current"),
     ("en-menu__item", 'data-focused="true"', "menu item, focused"),
     ("en-actionbar", None, "action bar"), ("en-icon", None, "drawn icon"),
+    ("en-topbar", None, "top bar"), ("en-topbar__title", None, "top bar title strip"),
+    ("en-topbar__tabs", None, "top bar tab row"), ("en-topbar", 'data-stage="pinned"', "top bar, pinned"),
+    ("en-topbar", 'data-stage="under"', "top bar, content under it"),
+    ("en-topbar", 'data-glyphs-fit="false"', "top bar, no room for L1 and R1"),
     ("en-dialog", "open", "picker dialog, open over a screen"), ("en-picker", None, "picker panel"),
     ("en-picker__title", None, "picker question"), ("en-picker__rows", None, "picker rows"),
     ("en-picker__row", None, "picker row"), ("en-picker__row", 'data-focused="true"', "picker row, focused"),
@@ -156,9 +160,16 @@ DISABLED = 3.8
 # Text (or graphic) on background, for every pair the components use.
 # A background of ("glow", base) is --en-accent-glow laid over base; one of
 # ("fleck", colour) is the page with its strongest speckle fleck in that colour;
-# one of ("fill", variable, base) is a component's see-through fill over base.
+# one of ("fill", variable, base) is a component's see-through fill over base;
+# one of ("topbar", base) is the top bar's see-through black over base.
 # A button's label is checked on every background the style guide shows one on.
 REST, OFF = "--en-c-button-fill", "--en-c-button-fill-disabled"
+# What can be under a top bar: the page when it is pinned (and the solid bar of
+# the lighter fallback, which is that same colour and keeps the pinned bar's
+# text colours), and, once content scrolls
+# under it, anything up to white, the brightest content there can be. At rest
+# it has no background, and its tabs are the Tabs pairs on the page.
+BAR_PINNED, BAR_UNDER = ("topbar", "--en-surface-page"), ("topbar", "--en-text-strong")
 PAIRS = [
     ("Hint bar", "label", "--en-text-strong", "--en-surface-bar", "text"),
     ("Hint bar", "glyph letter", "--en-focus-fill-ink", "--en-focus-fill", "text"),
@@ -210,6 +221,20 @@ PAIRS = [
     ("Action bar", "button label", "--en-text", ("fill", REST, "--en-surface-bar"), "text"),
     ("Action bar", "disabled button label", "--en-text-muted", ("fill", OFF, "--en-surface-bar"), "text"),
     ("Action bar", "focused button on the bar", "--en-focus-fill", "--en-surface-bar", "graphic"),
+    ("Top bar", "title, pinned", "--en-text-strong", BAR_PINNED, "text"),
+    ("Top bar", "title, content under it", "--en-text-strong", BAR_UNDER, "text"),
+    ("Top bar", "tab, pinned", "--en-text", BAR_PINNED, "text"),
+    # With content under it, what is drawn straight on the bar is white (#90).
+    ("Top bar", "tab, content under it", "--en-text-strong", BAR_UNDER, "text"),
+    ("Top bar", "count or second line, pinned", "--en-text-muted", BAR_PINNED, "text"),
+    ("Top bar", "count or second line, content under it", "--en-text-strong", BAR_UNDER, "text"),
+    ("Top bar", "icon, content under it", "--en-text-strong", BAR_UNDER, "graphic"),
+    ("Top bar", "new dot, pinned", "--en-accent", BAR_PINNED, "graphic"),
+    ("Top bar", "new dot, content under it", "--en-text-strong", BAR_UNDER, "graphic"),
+    ("Top bar", "L1 and R1, pinned", "--en-focus-fill", BAR_PINNED, "graphic"),
+    ("Top bar", "L1 and R1, content under it", "--en-focus-fill", BAR_UNDER, "graphic"),
+    ("Top bar", "keyboard focus ring, pinned", "--en-focus-ring", BAR_PINNED, "graphic"),
+    ("Top bar", "keyboard focus ring, content under it", "--en-text-strong", BAR_UNDER, "graphic"),
     ("Picker", "question, over the darkened page", "--en-text-strong", "--en-surface-bar", "text"),
     ("Picker", "row title", "--en-text", "--en-surface-raised", "text"),
     ("Picker", "row description", "--en-text-muted", "--en-surface-raised", "text"),
@@ -614,6 +639,15 @@ def see_through(variable):
     return m.group(1), float(m.group(2)) / 100
 
 
+def topbar_strength():
+    """How solid the top bar's see-through black is, from --en-c-topbar-strength."""
+    value = dict(declarations(read(COMPONENTS))).get("--en-c-topbar-strength", "")
+    m = re.fullmatch(r"(\d+(?:\.\d+)?)%", value)
+    if not m:
+        raise ValueError(f"--en-c-topbar-strength is not a percentage: {value!r}")
+    return float(m.group(1)) / 100
+
+
 def check_contrast():
     """Every component pair, once per look and named accent."""
     groups = en.load()
@@ -644,6 +678,9 @@ def contrast_in_look(look, groups):
                 token, alpha = see_through(bg[1])
                 b = blend(colour(token), alpha, colour(bg[2]))
                 bg_name = f"fill over {bg[2]}"
+            elif isinstance(bg, tuple) and bg[0] == "topbar":
+                b = blend(colour("--en-surface-bar"), topbar_strength(), colour(bg[1]))
+                bg_name = f"top bar over {bg[1]}"
             elif isinstance(bg, tuple):
                 b = blend(colour("--en-accent"), strength, colour(bg[1]))
                 bg_name = f"glow over {bg[1]}"
