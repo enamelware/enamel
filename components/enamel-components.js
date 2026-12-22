@@ -437,6 +437,7 @@
     var at = -1;
     list.forEach(function (t, i) { if (at < 0 && t.getAttribute("aria-selected") === "true") at = i; });
     var tab = list[at < 0 ? (step > 0 ? 0 : list.length - 1) : (at + step + list.length) % list.length];
+    if (at >= 0 && tab === list[at]) return null;
     list.forEach(function (t) { setAttr(t, "aria-selected", String(t === tab)); });
     return tab;
   }
