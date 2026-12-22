@@ -156,8 +156,8 @@ class ComponentsPage(unittest.TestCase):
                     row = self.example(caption)
                     self.assertEqual(row.count('class="en-button"'), buttons)
                     self.assertIn('class="en-row__actions"', row)
-                    self.assertEqual(bool(re.search(r'<li class="en-row" tabindex="-1"[^>]* data-focused="true">', row)),
-                                     focused)
+                    focused_row = r'<li class="en-row" tabindex="-1"(?: [a-z-]+="[^"]*")* data-focused="true">'
+                    self.assertEqual(bool(re.search(focused_row, row)), focused)
                     # On a focused row only the first button is focused; on another, none.
                     marks = re.findall(r'<button class="en-button"(?: id="[^"]+")?( data-focused="true")?>', row)
                     self.assertEqual(marks, [' data-focused="true"' if focused else ""] + [""] * (buttons - 1))
