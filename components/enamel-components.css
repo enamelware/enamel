@@ -1,5 +1,5 @@
 /*
- * Enamel components, version 0.21.0.
+ * Enamel components, version 0.22.0.
  * Copyright (c) 2026 Mario Carabotta
  * SPDX-License-Identifier: MIT
  * Plain CSS. Link tokens/enamel.css first, then this file.
@@ -12,7 +12,8 @@
  * the root font size. Every component is sized by its
  * content and the space it is given, never by the screen: text wraps, rows
  * of hints, tabs and buttons wrap, heights are minimums, and tiles take
- * their width from their shelf (a size container).
+ * their width from their shelf (a size container). The one text that is cut
+ * short instead of wrapping is a tab's second line.
  * State comes from standard attributes: aria-selected, aria-pressed,
  * aria-current, disabled, open, hidden, plus data-en-selectable on text that
  * stays selectable, data-en-pointer="hidden" on <html> to hide the pointer
@@ -266,6 +267,33 @@ input, textarea, [contenteditable]:not([contenteditable="false"]), [data-en-sele
 .en-tab:focus-visible { box-shadow: none; }
 .en-tab__count { color: var(--en-text-muted); }
 .en-tab[aria-selected="true"] .en-tab__count { color: var(--en-text-soft); }
+/* A tab can start with an icon, a plain .en-icon in the label's colour, and
+   can have a second line under its label. The label and the second line then
+   share one plain element, and the count, dot or badge comes after it. The
+   tab is as wide as its longest line. A second line too long for its space is
+   cut short with an ellipsis and never makes the tab wider than its space;
+   the label still wraps. With one line of each, the tab is as tall as a list
+   row and --en-space-tight above and below. */
+.en-tab:has(.en-tab__meta) {
+  min-height: max(var(--en-size-target), calc(var(--en-size-row) + 2 * var(--en-space-tight)));
+  padding-block: var(--en-space-tight);
+}
+.en-tab > :has(> .en-tab__meta) {
+  display: grid;
+  grid-template-columns: minmax(0, max-content);
+  min-width: 0;
+}
+.en-tab:has(> .en-icon), .en-tab:has(.en-tab__meta) { text-align: left; }
+.en-tab__meta {
+  overflow: hidden;
+  color: var(--en-text-muted);
+  font-weight: var(--en-weight-regular);
+  letter-spacing: normal;
+  text-overflow: ellipsis;
+  text-transform: none;
+  white-space: nowrap;
+}
+.en-tab[aria-selected="true"] .en-tab__meta { color: var(--en-text-soft); }
 .en-dot {
   display: inline-block;
   flex: none;
@@ -954,6 +982,19 @@ input, textarea, [contenteditable]:not([contenteditable="false"]), [data-en-sele
   justify-content: center;
   row-gap: var(--en-space-tight);
   padding-block: var(--en-space-tight);
+}
+/* With an icon too, the icon keeps its place at the start of the tab, so only
+   the badge moves under the label, never the label under its icon. */
+.en-tab:has(> .en-icon):has(> .en-badge) {
+  position: relative;
+  justify-content: flex-start;
+  padding-left: calc(var(--en-c-tab-padding) + var(--en-c-icon-size) + var(--en-space-gap));
+}
+.en-tab:has(> .en-badge) > .en-icon {
+  position: absolute;
+  inset-block: 0;
+  left: var(--en-c-tab-padding);
+  margin-block: auto;
 }
 
 /* o) Numbered steps: an ordered list of two to five short steps. Each number
