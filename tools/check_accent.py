@@ -22,7 +22,7 @@ DISTINCT = "It could be mistaken for {}; a clearly different colour avoids that.
 WORDS = {
     "on --en-surface-page": ("The accent on the page", LIGHTER),
     "on --en-surface-raised": ("The accent on raised surfaces, such as rows and panels", LIGHTER),
-    "on --en-surface-control": ("The accent on controls, such as buttons", LIGHTER),
+    "on --en-surface-control": ("The accent on controls, such as a selected tab", LIGHTER),
     f"{INK} on the accent": ("The ink on the accent", "An ink that stands out more, usually a very dark one, is easier to read."),
     "distance from --en-green": ("The accent next to the success green", DISTINCT.format("success")),
     "distance from --en-yellow": ("The accent next to the warning yellow", DISTINCT.format("a warning")),

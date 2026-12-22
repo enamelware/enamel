@@ -2,6 +2,32 @@
 
 Each version of Enamel, newest first. Apps copy a version and re-sync after a new one; check the entry before updating. A version is released only once its entry is written and its git tag (for example `v0.6.0`) is pushed; each entry says which apps should adopt it and when. "Visual" means things look or move differently; no existing name changed unless the entry says so.
 
+## 0.21.0, 2026-12-21 (visual)
+
+A resting button stays visible on a focused row (#86): its grey was the same as the focused row's, so only its label and its thin edge showed. Kettle Video found it in its folder navigation, where a focused row holds two buttons.
+
+**Renamed or removed: none.** Two component variables are new; no token, component class, component variable, state attribute, or script function or event was renamed or removed, and no token, component class, state attribute, or script function or event was added.
+
+**Who should adopt it, and when:** Kettle Video and any other app, whenever it next re-syncs.
+
+**What each app must do to pick it up:**
+- Re-sync the three main files. Nothing else: every button follows by itself.
+- An app that fills something of its own with `--en-surface-control` to match a resting button may use `--en-c-button-fill` instead; nothing requires it.
+
+Changed (visual):
+- A button at rest, an icon button included, is filled with see-through white at 15% in place of the control grey, so it is always a step lighter than whatever is behind it. On a focused row it is now clearly lighter than the row; on a row at rest it looks almost as before; directly on the page and in the action bar it is darker than before.
+- A disabled button, a primary one included, is filled with see-through black at 20%, so it is a step darker than what is behind it instead of lighter. Its label keeps its muted grey, and is easier to read than before.
+- Both looks change the same way, with and without the lighter fallback. Focused, pressed and primary buttons look as before, and so does everything else that uses the control grey: focused rows, selected tabs, toggles and badges.
+
+Added:
+- `--en-c-button-fill` and `--en-c-button-fill-disabled`: the two fills, as component variables.
+
+Changed:
+- The getting-started guide and the example page load 0.20.0, the newest release, from jsDelivr.
+
+Style guide:
+- The Components page shows a resting button next to a focused one on a focused row.
+
 ## 0.20.0, 2026-12-13 (feature)
 
 Tokens for font weights and a tight line height (#68): the weights and the one line height the components wrote as plain numbers are now tokens, so the Penpot file can take them from Enamel too. Nothing looks or moves differently.
