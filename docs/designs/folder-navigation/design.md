@@ -59,6 +59,7 @@ The label is `--en-text-small`, bold, in capitals. The second line is `--en-text
 
 - A tab's icon and second line (#87).
 - The top bar, with its title strip (#90).
+- The centred content column (#92).
 - On the rest of the screen, and not part of either request: the place line with its last part in the accent colour.
 
 ### The top bar (#90)
@@ -68,3 +69,7 @@ The label is `--en-text-small`, bold, in capitals. The second line is `--en-text
 - **Tab row:** the two pills side by side, centred. L1 at the left gutter, R1 at the right gutter, both centred on the pills' height.
 - **The background:** the board draws the tab row one step lighter (`--en-surface-raised`). #90 follows Gaming Mode's Home instead, for the title strip and the tab row alike, as one bar: near black once pinned, frosted with a heavier shadow once the content scrolls under it. A bar with a title strip is pinned from the start.
 - **Not drawn:** the bar with content scrolled under it, and the bar without a title strip.
+
+### The content column (#92)
+
+- Under the full-width top bar, the place line, the counts and the list sit in one centred column, about two thirds of the screen wide. The top bar and the hint bar run the full width and never use it.

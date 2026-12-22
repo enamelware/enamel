@@ -55,4 +55,9 @@ No fill, outline, background or shadow.
 ### Not in the design system
 
 - The section header (#91).
-- On the rest of the screen, and not part of this request: the darker top section, which has no token yet.
+- The darker top section and the centred column (#92).
+
+### Layout parts (#92)
+
+- **Section band:** the top section runs the full width, behind the step label, the question and the intro, in `#0B0F12`, darker than the page (`--en-surface-page`, `#0E141B`). It has no edge or shadow. Its content starts at the column's left edge, with about `--en-space-inset` above and below it.
+- **Content column:** everything but the hint bar sits in one centred column, about two thirds of the screen wide. The band's content, the headers and the rows share its left and right edges. The hint bar runs the full width.
