@@ -1220,7 +1220,8 @@ input, textarea, [contenteditable]:not([contenteditable="false"]), [data-en-sele
 .en-topbar[data-stage="under"]:not([data-en-lighter="true"], [data-en-lighter="true"] *) .en-tab:not([aria-selected="true"]) .en-dot {
   background: var(--en-text-strong);
 }
-.en-topbar[data-stage="under"]:not([data-en-lighter="true"], [data-en-lighter="true"] *) .en-tab:focus-visible {
+/* Tabs show keyboard focus only (b), so this names :focus-visible alone. */
+.en-tab:focus-visible:is(.en-topbar[data-stage="under"]:not([data-en-lighter="true"], [data-en-lighter="true"] *) *) {
   outline-color: var(--en-text-strong);
 }
 :is([data-en-lighter="true"] .en-topbar, .en-topbar[data-en-lighter="true"]):is([data-stage="pinned"], [data-stage="under"], :has(> .en-topbar__title)) {

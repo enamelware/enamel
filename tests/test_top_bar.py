@@ -132,13 +132,13 @@ class Stylesheet(unittest.TestCase):
         tab = under + ' .en-tab:not([aria-selected="true"])'
         self.assertEqual(one(f"{tab}, {tab} :is(.en-tab__count, .en-tab__meta)"), {"color": "var(--en-text-strong)"})
         self.assertEqual(one(f"{tab} .en-dot"), {"background": "var(--en-text-strong)"})
-        self.assertEqual(one(f"{under} .en-tab:focus-visible"), {"outline-color": "var(--en-text-strong)"})
+        self.assertEqual(one(f".en-tab:focus-visible:is({under} *)"), {"outline-color": "var(--en-text-strong)"})
         # The icon takes its colour from the label.
         self.assertIn('stroke="currentColor"', components_page.STORAGE_ICON)
         white = [s for s, d in BAR if "var(--en-text-strong)" in d.values() and "en-tab" in s]
         self.assertEqual(len(white), 3)
         for selector in white:
-            self.assertTrue(selector.startswith(under), selector)
+            self.assertIn(under, selector)
 
     def test_only_tokens_and_variables(self):
         self.assertGreaterEqual(len(BAR), 10)
