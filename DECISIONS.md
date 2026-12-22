@@ -16,6 +16,14 @@ Kettle is the family of apps Enamel was built for; Kettle Video is the first of 
 
 **Version 0.22.0.** 0.21.0 belongs to #86, which waits for testing, so this change takes the next free number.
 
+## 2026-12-21, a button's see-through fills (0.21.0, #86)
+
+**A resting button is see-through white at 15%, and a disabled one see-through black at 20%.** A resting button shared its grey with a focused row and disappeared on it. A see-through fill is always a step lighter, or darker, than whatever is behind it. It also matches Gaming Mode's own buttons, measured in screenshots. Chosen over another solid grey, because the grey measured on a row there is almost the same as Enamel's focused row.
+
+**The two fills are component variables, mixed from `--en-text-strong` and `--en-surface-bar`.** They sit with the button's other variable in the components file. No colour is written outside the tokens there, so the white and the black are those two tokens at 15% and 20%, as the dialog's backdrop already mixes its own.
+
+**A disabled button's label is held to 3.8:1 on a focused row, and to 4.5:1 everywhere else.** A control that is off has no minimum in the accessibility guidelines, and the check used to let any value pass. On the black of the action bar the disabled fill can't show at all, so there the label carries it alone.
+
 ## 2026-12-13, tokens for font weights and a tight line height (0.20.0, #68)
 
 **The four tokens are in Group C, labelled Enamel.** They sit with the font, type sizes and caps tracking, which apps already use. They are labelled Enamel, not Steam baseline, because these weights and this line height were never measured from Gaming Mode; `--en-line-height` stays the baseline one in Group A.

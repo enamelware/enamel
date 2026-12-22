@@ -4,7 +4,8 @@
  * SPDX-License-Identifier: MIT
  * Plain CSS. Link tokens/enamel.css first, then this file.
  * Colour, type, spacing and radius come from --en- tokens only. Sizes that
- * have no token are component variables (--en-c-), declared once below.
+ * have no token are component variables (--en-c-), declared once below, and so
+ * are a button's two see-through fills, mixed from tokens.
  * Which unit, by one question: should this grow when the user makes text
  * bigger? Yes is rem. No is px: lines, the focus ring, corners, shadows, the
  * lift, and side padding that would squeeze text if it grew. Enamel never sets
@@ -51,6 +52,8 @@
   --en-c-shelf-room: calc((var(--en-focus-ring-offset) + var(--en-focus-ring-start)) * var(--en-focus-scale)
                      + (var(--en-focus-scale) - 1) * var(--en-c-tile-large-max) / 2); /* room around a shelf's tiles for the ring at its thickest and the growth */
   --en-c-button-padding: 36px;      /* side padding inside a button */
+  --en-c-button-fill: color-mix(in srgb, var(--en-text-strong) 15%, transparent); /* a button at rest: see-through white, a step lighter than whatever is behind it */
+  --en-c-button-fill-disabled: color-mix(in srgb, var(--en-surface-bar) 20%, transparent); /* a disabled button: see-through black, a step darker than what is behind it */
   --en-c-toggle-width: 3.75rem;        /* toggle track */
   --en-c-toggle-height: 2.25rem;       /* toggle track */
   --en-c-toggle-padding: 0.25rem;      /* between toggle track and thumb */
@@ -462,6 +465,8 @@ input, textarea, [contenteditable]:not([contenteditable="false"]), [data-en-sele
 }
 
 /* e) Button. At least --en-size-button tall, and never below the touch target.
+   At rest its fill is see-through white, so it shows on any row, focused or
+   not; disabled, it is see-through black.
    Focus: the face rises --en-lift over --en-motion-medium as its accent underside
    appears, in cream with dark text, and settles back over --en-motion-fast.
    Pressed: it drops onto its underside over --en-motion-fast and darkens; release
@@ -475,7 +480,7 @@ input, textarea, [contenteditable]:not([contenteditable="false"]), [data-en-sele
   min-height: max(var(--en-size-target), var(--en-size-button));
   padding: 0 var(--en-c-button-padding);
   border-radius: var(--en-radius-face);
-  background-color: var(--en-surface-control);
+  background-color: var(--en-c-button-fill);
   background-image: var(--en-satin-light);
   box-shadow: var(--en-satin-edge), var(--en-c-satin-shadow);
   color: var(--en-text);
@@ -512,7 +517,10 @@ input, textarea, [contenteditable]:not([contenteditable="false"]), [data-en-sele
   transform: translateY(0);
   transition-duration: var(--en-motion-fast);
 }
-.en-button:disabled { color: var(--en-text-muted); }
+.en-button:disabled {
+  background-color: var(--en-c-button-fill-disabled);
+  color: var(--en-text-muted);
+}
 
 /* f) Toggle: a button with aria-pressed. The thumb is ::before. */
 .en-toggle {
