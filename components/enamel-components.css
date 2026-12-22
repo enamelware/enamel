@@ -1154,9 +1154,10 @@ input, textarea, [contenteditable]:not([contenteditable="false"]), [data-en-sele
    such as the hint bar and the action bar, run the full width and never use
    either.
    t) Content column: content centred in two thirds of the space it sits in,
-   as Gaming Mode's browser of controller layouts does, with room on both sides. Where two thirds
-   would be narrower than --en-c-column-min, it fills the space less a gutter
-   at each side. It follows its own space, never the screen. */
+   with room on both sides, as Gaming Mode's browser of controller layouts
+   does. Where two thirds would be narrower than --en-c-column-min, it fills
+   the space less a gutter at each side. It follows its own space, never the
+   screen. */
 .en-column {
   box-sizing: border-box;
   width: var(--en-c-column-width);
@@ -1165,8 +1166,10 @@ input, textarea, [contenteditable]:not([contenteditable="false"]), [data-en-sele
 
 /* u) Section band: the top part of a screen, which says what it is for, on a
    surface a step darker than the page, across the full width of its space.
-   Its content stays in the content column, with the inset above and below;
-   it grows with its content. A plain surface: no edge, shadow or satin, the
+   Its content stays in the content column, with the inset above and below
+   (its first and last child's own outer margins are taken away, so the inset
+   is all there is); it grows with its content. A plain surface: no edge,
+   shadow or satin, the
    same in both looks and with the lighter fallback. */
 .en-sectionband {
   box-sizing: border-box;

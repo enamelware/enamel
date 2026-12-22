@@ -193,6 +193,7 @@ ROW_WITH_BUTTONS = '''
       </div>
     </div>'''
 
+
 def layout(rows, hints=True):
     """A screen laid out with the section band and the content column: the band
     across the top, list rows in the column, and the hint bar, which runs the
