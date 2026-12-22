@@ -4,7 +4,7 @@ A dated log of design decisions for the Enamel design system. Newest first.
 
 Kettle is the family of apps Enamel was built for; Kettle Video is the first of them and the first app built on Enamel.
 
-## 2026-12-22, a row's actions and its message at the end (0.23.0, #93)
+## 2026-12-22, a row's actions and its message at the end (0.24.0, #93)
 
 **The classes are `.en-row__actions` and `.en-row__message--trailing`.** The message is a variant of the message in a row, as the issue allows, so it keeps that message's error style, its mark, its colours on a destructive row and its announcement, and only its place changes.
 
@@ -18,7 +18,17 @@ Kettle is the family of apps Enamel was built for; Kettle Video is the first of 
 
 **The title and meta keep the row's own layout:** the meta sits beside the title when there is room, as on every other row. Both designs draw every row's meta under its title, rows without buttons included; that would change every list row, and isn't part of this issue.
 
-**Version 0.23.0, marked feature.** #90, #91 and #92 wait for testing with the same number; whichever merges later takes the next one.
+**Version 0.24.0, marked feature.** It was built as 0.23.0, which the section header (#91) took when it was released first.
+
+## 2026-12-22, the section header (0.23.0, #91)
+
+**The classes are `.en-sectionheader`, `.en-sectionheader__name` and `.en-sectionheader__detail`.** A component's name of two words is written as one in its class, as in `.en-steplabel`, `.en-statpanel` and `.en-hintbar`. The name keeps the icon inside it, as the group band's did, so the two stay together when the detail moves onto its own line.
+
+**After other content, a header has `--en-space-inset` above it; under it, `--en-space-gap`.** The design asks for more space above a header than below, so each header stays with its own rows, without naming a size. Without a box of its own, a header right under a row would sit as close to that row as to its own. The inset keeps about the proportion the design draws.
+
+**What replaces each removed class is listed in the changelog, not in MIGRATION.md.** MIGRATION.md is the table of the old "kt" names and their "en" names, and never listed the band's classes, which came after that rename.
+
+**Version 0.23.0, marked breaking.** The group band and its classes are removed, as the issue asks, so apps that use it must change.
 
 ## 2026-12-21, a tab's icon and second line (0.22.0, #87)
 

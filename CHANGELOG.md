@@ -2,7 +2,7 @@
 
 Each version of Enamel, newest first. Apps copy a version and re-sync after a new one; check the entry before updating. A version is released only once its entry is written and its git tag (for example `v0.6.0`) is pushed; each entry says which apps should adopt it and when. "Visual" means things look or move differently; no existing name changed unless the entry says so.
 
-## 0.23.0, 2026-12-22 (feature)
+## 0.24.0, 2026-12-22 (feature)
 
 A list row can have buttons at its end, and in their place a message at its end (#93), as SteamOS's own settings do. Kettle Video needs both for its folder step and its folder navigation: "Use this folder" on a suggested folder, "Open" and "Use folder" on a folder that holds others, and "Folders can only be used once" on a folder that can't be chosen. Both show only on the focused row. Rows without them look exactly as before.
 
@@ -21,10 +21,42 @@ Added:
 - `.en-row__message--trailing`: on a message in a row, puts it at the right end of the meta's line, in place of the buttons, or on a line of its own at the right when it doesn't fit. It is in the same error style, shows only on the focused row, and keeps its space on the others.
 
 Changed:
-- The getting-started guide and the example page load 0.22.0, the newest release, from jsDelivr.
+- The getting-started guide and the example page load 0.23.0, the newest release, from jsDelivr.
 
 Style guide:
 - The Components page shows a row with one button, with two and with a message at its end, each focused and not focused, a long title next to the buttons, the buttons under the text in a narrow box, and rows with buttons and the message in both looks. The Motion page's focus demo has a list of rows with buttons, in full and in reduced motion, whose "Move focus" takes the row's focus and its first button's to the next row.
+
+## 0.23.0, 2026-12-22 (breaking)
+
+Group band becomes Section header (#91). The heading above a group of list rows is now plain capitals, with no fill, outline or shadow, as Gaming Mode heads its own groups, and it can have an icon before the name and a detail on the right. Kettle Video needs it for its folder step, where each drive heads its folders. Everything else looks as before.
+
+**Removed (breaking):** Group band, both its kinds (the filled band and the outlined band) and all four of its classes. Nothing keeps the old names working. Each is replaced as follows:
+- `.en-band` is replaced by `.en-sectionheader`, still on a heading element.
+- `.en-band--outline` is replaced by nothing: there is one look now. Remove the class; the icon and the name tell storage that can be taken out from storage on the device itself.
+- `.en-band__name` is replaced by `.en-sectionheader__name`, still holding the `.en-icon` first, then the name.
+- `.en-band__count` is replaced by `.en-sectionheader__detail`, which is optional and written as typed, such as "2 suggested folders".
+
+No token, component variable, state attribute, or script function or event was renamed or removed. One token and three component classes are new.
+
+**Who should adopt it, and when:** Kettle Video, in its own folder step issue, which moves its onboarding from Group band to Section header; until then it stays on the Enamel version it has, where Group band still works. Other apps that use Group band move to Section header when they update to this version.
+
+**What each app must do to pick it up:**
+- Re-sync the three main files.
+- Rename the classes as listed above, and remove `.en-band--outline` wherever it is used.
+- Leave out the icon or the detail where a group needs neither: both are optional.
+
+Removed:
+- `.en-band`, `.en-band--outline`, `.en-band__name`, `.en-band__count`: the group band, in its filled and its outlined kind.
+
+Added:
+- `--en-weight-semibold` (600): a weight between regular and bold, for the section header's name. With the system font it shows where that font has the weight; elsewhere the browser shows the nearest one.
+- `.en-sectionheader`, `.en-sectionheader__name`, `.en-sectionheader__detail`: the section header. Its name is in capitals, semibold and letter-spaced, in the strongest text colour at the size of a list row's title, so its capitals match theirs. An optional icon sits before the name, in its colour. An optional detail, in muted small text, ends where a row's text ends, and moves onto its own line when the two don't fit side by side. It never takes focus, and looks the same in both looks and with the lighter fallback. After other content it has more space above it than below, so it stays with its own rows.
+
+Changed:
+- The getting-started guide and the example page load 0.22.0, the newest release, from jsDelivr.
+
+Style guide:
+- The Components page shows Section header in place of Group band: with and without the icon and the detail, above list rows, and a long name with the detail on its own line. The Token reference shows the new weight, and the Resize page's frame of grouped rows uses section headers.
 
 ## 0.22.0, 2026-12-21 (feature)
 

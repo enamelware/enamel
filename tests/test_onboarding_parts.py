@@ -1,13 +1,15 @@
 # Copyright (c) 2026 Mario Carabotta
 # SPDX-License-Identifier: MIT
-"""Issue #16: five small components for onboarding (0.9.0).
+"""Issue #16: five small components for onboarding (0.9.0). One of them was
+replaced by the section header in 0.23.0 (#91), which has its own tests in
+tests/test_section_header.py.
 
 Reads the files directly:
-  - the step label, group band, badge, message in a row and numbered steps
-    are in the components stylesheet, sized and coloured only from tokens
-    and existing component variables (no new token or variable);
-  - the badge only changes colour on a focused row or a selected tab, and the
-    outlined band draws its line without a border, so neither changes size;
+  - the step label, badge, message in a row and numbered steps are in the
+    components stylesheet, sized and coloured only from tokens and existing
+    component variables (no new token or variable);
+  - the badge only changes colour on a focused row or a selected tab, so it
+    never changes size;
   - the message takes no space while empty, fades in, and not in reduced
     motion (both reduced-motion blocks);
   - the guide check knows every new state and colour pair, and the Resize
@@ -16,7 +18,7 @@ Reads the files directly:
     renames nothing and lists each class as new; MIGRATION.md leaves them out.
 
 How they look and measure in the browser (sizes on focus, the message making
-its row taller and never wider, bands, steps lining up) is checked by
+its row taller and never wider, steps lining up) is checked by
 tests/onboarding_parts_check.py.
 
     scripts/test.sh unit tests.test_onboarding_parts
@@ -38,8 +40,7 @@ def read(*parts):
 
 
 CSS = re.sub(r"/\*.*?\*/", "", read("components", "enamel-components.css"), flags=re.S)
-CLASSES = ["en-steplabel", "en-band", "en-band--outline", "en-band__name", "en-band__count", "en-badge",
-           "en-row__message", "en-steps"]
+CLASSES = ["en-steplabel", "en-badge", "en-row__message", "en-steps"]
 LENGTH = re.compile(r"(?<![\w.-])-?\d*\.?\d+(?:px|em|rem|vh|vw|pt|ch|cqi)\b")
 
 
@@ -70,7 +71,7 @@ class Stylesheet(unittest.TestCase):
 
     def test_no_new_component_variable(self):
         names = re.findall(r"(--en-c-[a-z0-9-]+)\s*:", CSS)
-        for word in ("band", "badge", "step", "message"):
+        for word in ("badge", "step", "message"):
             self.assertFalse([n for n in names if word in n], f"a new component variable for the {word}")
 
     def test_badge_only_changes_colour(self):
@@ -86,17 +87,6 @@ class Stylesheet(unittest.TestCase):
         self.assertEqual(tab["flex-wrap"], "wrap")
         row = decls(dict(rules(".en-badge"))[".en-row:has(> .en-row__message:not(:empty), > .en-badge)"])
         self.assertEqual(row["flex-wrap"], "wrap")
-
-    def test_outlined_band_draws_its_line_without_a_border(self):
-        outline = decls(rules(".en-band--outline")[0][1])
-        self.assertNotIn("border", outline)
-        self.assertEqual(outline["box-shadow"], "inset 0 0 0 var(--en-c-icon-stroke) var(--en-text-muted)")
-        self.assertEqual(outline["background"], "none")
-        self.assertEqual(decls(rules(".en-band")[0][1])["background-color"], "var(--en-surface-control)")
-
-    def test_band_cannot_take_focus(self):
-        for sel, _ in rules(".en-band"):
-            self.assertNotRegex(sel, r"focus")
 
     def test_message_waits_empty_and_wraps_its_row(self):
         self.assertIn("display: none", dict(rules(".en-row__message"))[".en-row__message:empty"])
@@ -134,7 +124,7 @@ class GuideCheck(unittest.TestCase):
 
     def test_every_new_colour_pair_is_checked(self):
         comps = {c for c, *_ in check_guide.PAIRS}
-        for comp in ("Step label", "Group band", "Badge", "Row message", "Steps"):
+        for comp in ("Step label", "Badge", "Row message", "Steps"):
             self.assertIn(comp, comps)
         pairs = {(fg, bg) for _, _, fg, bg, kind in check_guide.PAIRS if kind != "disabled"}
         self.assertIn(("--en-text-strong", "--en-surface-control"), pairs)   # message on a focused row
@@ -143,14 +133,14 @@ class GuideCheck(unittest.TestCase):
 
     def test_resize_page_has_each_part_in_a_frame(self):
         markup = "".join(m for _, m, *_ in resize_page.BY_HAND)
-        for cls in ("en-steplabel", "en-band--outline", "en-badge", "en-row__message", "en-steps"):
+        for cls in ("en-steplabel", "en-badge", "en-row__message", "en-steps"):
             self.assertIn(cls, markup)
 
 
 class Docs(unittest.TestCase):
     def test_design_md_describes_each(self):
         part3 = read("DESIGN.md").split("## Part 3: Components", 1)[1]
-        for title, cls in [("Step label", "en-steplabel"), ("Group band", "en-band"), ("Badge", "en-badge"),
+        for title, cls in [("Step label", "en-steplabel"), ("Badge", "en-badge"),
                            ("Message in a row", "en-row__message"), ("Numbered steps", "en-steps")]:
             self.assertIn(f"### {title}\n", part3)
             section = part3.split(f"### {title}\n", 1)[1].split("\n### ", 1)[0]

@@ -5,8 +5,8 @@ Firefox (headless, its own temporary profile), in both looks, with and without
 the lighter fallback:
 
   - every row without them, on the Components, Motion and Resize pages, has the
-    size, place and style it has with the components stylesheet of 0.22.0
-    (until 0.23.0, which adds them, is released);
+    size, place and style it has with the components stylesheet of 0.23.0
+    (until 0.24.0, which adds them, is released);
   - on a focused row the buttons and the message show; on an unfocused row they
     are hidden, can't be tapped, and the title and meta have the same place and
     size as when the row is focused;
@@ -44,8 +44,8 @@ import browser_check  # noqa: E402
 import components_page as cp  # noqa: E402
 from serve import Handler  # noqa: E402
 
-BEFORE = "v0.22.0"  # the last release before a row could have actions or a message at its end
-RELEASE = "v0.23.0"  # the release that adds them
+BEFORE = "v0.23.0"  # the last release before a row could have actions or a message at its end
+RELEASE = "v0.24.0"  # the release that adds them
 
 
 def at_tag(tag):
