@@ -379,8 +379,9 @@ input, textarea, [contenteditable]:not([contenteditable="false"]), [data-en-sele
    centred on the row's height. The text keeps at least half the row, and wraps
    before the buttons; when the buttons don't fit in the other half they go on
    a line of their own under the text, still at the right. A row with a message
-   at its end has no buttons: the message comes after the meta, on its line at
-   the right end, or on a line of its own at the right when it doesn't fit.
+   at its end has no buttons: the message comes after the text, at the row's
+   right end and centred on its height, or, when it doesn't fit in the other
+   half, on a line of its own under the text, starting where the text starts.
    Both are laid out on every row that has them and shown only on the focused
    row, so nothing moves when they appear. Hidden, they are out of reach for
    screen readers, taps and the focus alike. A row with actions looks focused
@@ -401,7 +402,7 @@ input, textarea, [contenteditable]:not([contenteditable="false"]), [data-en-sele
 .en-row:has(> .en-row__actions :focus) .en-row__meta { color: var(--en-text-soft); }
 .en-row:has(> .en-row__actions :is(:focus-visible, [data-focused="true"])) .en-badge,
 .en-row:has(> .en-row__actions :focus) .en-badge { background: var(--en-surface-page); }
-.en-row > :has(~ .en-row__actions) {
+.en-row > :has(~ :is(.en-row__actions, .en-row__message--trailing)) {
   display: flex;
   flex: 1 1 50%;
   flex-wrap: wrap;
@@ -427,7 +428,6 @@ input, textarea, [contenteditable]:not([contenteditable="false"]), [data-en-sele
 }
 .en-row__message--trailing {
   flex: 0 1 auto;
-  margin-left: auto;
   animation: none;
 }
 .en-row:is(:focus-visible, [data-focused="true"]) > :is(.en-row__actions, .en-row__message--trailing),

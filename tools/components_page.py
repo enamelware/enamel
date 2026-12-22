@@ -128,11 +128,12 @@ def action_row(title, meta, buttons, focused=False, describe=None):
 
 
 def trailing_row(title, meta, message, badge=None, focused=False):
-    """A list row with a message at its end, after the meta, and no buttons."""
+    """A list row with a message at its end and no buttons. The title, badge and
+    meta share one plain element, then the message, as with buttons."""
     f = ' data-focused="true"' if focused else ""
     badge = f' <span class="en-badge">{html.escape(badge)}</span>' if badge else ""
-    return (f'<li class="en-row" tabindex="-1"{f}>{html.escape(title)}{badge} '
-            f'<span class="en-row__meta">{html.escape(meta)}</span>'
+    return (f'<li class="en-row" tabindex="-1"{f}><span>{html.escape(title)}{badge} '
+            f'<span class="en-row__meta">{html.escape(meta)}</span></span>'
             f'<span class="en-row__message en-row__message--trailing" role="status" aria-live="polite">'
             f'{ERROR_ICON}{html.escape(message)}</span></li>')
 
@@ -436,7 +437,8 @@ SECTIONS = [
      "One item in a vertical list, such as a film or a setting, with optional details after the title.",
      "A row can have buttons at its end, such as Open and Use folder, or in their place a short message that says "
      "why it can't be chosen. They show only on the focused row, and their space is kept on every row, so nothing "
-     "moves when they appear. Put the row's title, badge and meta in one plain <span>, then the buttons. With one "
+     "moves when they appear. Put the row's title, badge and meta in one plain <span>, then the buttons or the "
+     "message. With one "
      "button the row is one stop for the focus, and the button is drawn focused with it; with several, the first "
      "is focused when the row gets the focus, Left and Right move between them, and Up and Down go to the next "
      "row's first button. The app moves the focus; Enamel draws it.", [
@@ -457,6 +459,7 @@ SECTIONS = [
         ex("Two buttons, not focused", rows(action_row("Orchard Weather", "2 videos in 2 folders", TWO_BUTTONS)), wide=True),
         ex("Message at the end, focused", rows(trailing_row(*USED_FOLDER, focused=True)), wide=True, copy=True),
         ex("Message at the end, not focused", rows(trailing_row(*USED_FOLDER)), wide=True),
+        ex("Narrow box, message under the text", rows(trailing_row(*USED_FOLDER[:3], focused=True))),
         ex("Long title next to the buttons", rows(action_row(
             "Lighthouse Keepers of the Long Winter, with the extra scenes from the festival screening",
             "2 videos in 2 folders", TWO_BUTTONS, focused=True)), wide=True),

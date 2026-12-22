@@ -15,12 +15,13 @@ the lighter fallback:
     before them;
   - on a focused row with one button it is drawn focused; with two, only the
     first is;
-  - the message has the error mark, then its text, at the right end of the
-    meta's line, in the error style, with its contrast on the focused row, and
-    the row has no buttons;
+  - the message has the error mark, then its text, in the error style, with
+    its contrast on the focused row, and the row has no buttons; beside the
+    text it is at the row's right end and in the middle of its height, and
+    under the text (in a narrow row) it starts where the text starts;
   - a row with actions is at least --en-size-row-control tall;
-  - in a narrow list the buttons go under the text on every row alike, and in a
-    wide one they stay beside it on every row;
+  - in a narrow list the buttons and the message go under the text on every row
+    alike, and in a wide one they stay beside it on every row;
   - the buttons and the message fade over --en-motion-fast, and at once in
     reduced motion, whether the device or the page asks for it;
   - on the Motion page, "Move focus" takes a row's focus and its first button's
@@ -128,8 +129,7 @@ async (args) => {
   const parts = row => {
     const actions = row.querySelector(':scope > .en-row__actions'), message = row.querySelector(':scope > .en-row__message--trailing');
     const out = [['row', rect(row)], ['meta', rect(row.querySelector('.en-row__meta'))], ['end', rect(actions || message)]];
-    const text = actions ? [row.firstElementChild] : [...row.childNodes].filter(n => n !== message);
-    text.forEach(n => boxes(n).forEach(b => out.push(['text', b])));
+    boxes(row.firstElementChild).forEach(b => out.push(['text', b]));
     return out.map(([k, r]) => [k, [r.left + scrollX, r.top + scrollY, r.width, r.height].map(v => Math.round(v * 10) / 10).join(',')]);
   };
 
@@ -143,16 +143,16 @@ async (args) => {
     if (actions && message) fail('has both buttons and a message at its end');
     const shown = cs(end).visibility === 'visible' && cs(end).opacity === '1';
     if (on !== shown) fail(on ? "doesn't show its end while focused" : 'shows its end while not focused');
-    if (!near(rect(end).right, inner.right)) fail(`its end stops ${inner.right - rect(end).right}px from where its text ends`);
+    const text = row.firstElementChild, gap = px('var(--en-space-gap)', row);
+    if (text.tagName !== 'SPAN' || text.className || text === end) fail("its text isn't one plain <span> first");
     if (actions) {
-      const buttons = [...actions.children], text = row.firstElementChild, a = rect(actions);
+      const buttons = [...actions.children], a = rect(actions);
       seen.buttons += buttons.length;
-      if (text.tagName !== 'SPAN' || text.className || text === actions) fail("its text isn't one plain <span> first");
+      if (!near(a.right, inner.right)) fail(`its buttons stop ${inner.right - a.right}px from where its text ends`);
       if (!buttons.length || buttons.some(b => !b.classList.contains('en-button'))) fail('has something other than buttons in its actions');
       if (r.height < px('var(--en-size-row-control)', row) - 0.5) fail(`is ${r.height}px tall, below --en-size-row-control`);
       // Side by side, or one under the other when even a line of their own is too narrow: --en-space-gap
       // apart either way, measured without the focused button's rise.
-      const gap = px('var(--en-space-gap)', row);
       buttons.slice(1).forEach((b, i) => {
         const p = buttons[i], same = b.offsetTop === p.offsetTop;
         const apart = same ? b.offsetLeft - (p.offsetLeft + p.offsetWidth) : b.offsetTop - (p.offsetTop + p.offsetHeight);
@@ -179,26 +179,38 @@ async (args) => {
       }
       return beside;
     }
-    // A message at the end: the mark, then the text, on the meta's line, in the error style.
+    // A message at the end: the mark, then the text, in the error style. Beside the text, at the
+    // row's right end and in the middle of the row's whole height; under it, where the text starts.
     seen.messages++;
     if (row.querySelector('.en-button')) fail('has a button as well as its message');
-    const icon = message.firstElementChild, ms = cs(message), meta = row.querySelector('.en-row__meta'), m = rect(message);
+    const icon = message.firstElementChild, ms = cs(message), m = rect(message), t = rect(text);
     if (!icon || !icon.classList.contains('en-icon') || !near(rect(icon).width, px('1.5rem'))) fail('has no 24px mark first in its message');
     if (message.getAttribute('role') !== 'status') fail('has a message that is not announced');
     if (ms.color !== colour('var(--en-text-strong)', row) || ms.fontWeight !== weight('var(--en-weight-bold)')
         || !near(parseFloat(ms.fontSize), px('var(--en-text-small)', row), 0.1))
       fail(`has its message in ${ms.color}, weight ${ms.fontWeight}, ${ms.fontSize}`);
     if (cs(icon).color !== colour('var(--en-danger)', row) || cs(icon).stroke !== colour('var(--en-focus-fill-ink)', row)) fail("has a mark that isn't the error mark");
-    if (m.top < rect(meta).bottom - 0.5 && !near((m.top + m.bottom) / 2, (rect(meta).top + rect(meta).bottom) / 2, 2)) fail("has its message off the meta's line");
-    if (m.top < rect(meta).bottom - 0.5 && m.left < rect(meta).right + px('var(--en-space-gap)', row) - 0.5) fail('has its message over its meta');
+    const beside = m.top < t.bottom - 0.5;
+    if (beside) {
+      if (!near(m.right, inner.right)) fail(`has its message ${inner.right - m.right}px from where its text ends`);
+      if (!near((m.top + m.bottom) / 2, (r.top + r.bottom) / 2)) fail(`has its message ${(m.top + m.bottom - r.top - r.bottom) / 2}px off the middle of its height`);
+      if (t.right > m.left - gap + 0.5) fail('has text that runs under its message');
+      if (t.width < (inner.right - inner.left) / 2 - 1) fail('gives its text less than half its width beside its message');
+    } else {
+      if (!near(m.left, t.left) || !near(m.left, inner.left)) fail(`has its message under the text ${m.left - t.left}px from where the text starts`);
+      if (m.top < t.bottom + gap - 0.5) fail('has its message under the text closer than --en-space-gap');
+    }
+    boxes(text).forEach(b => { if (overlap(b, m)) fail('has text under its message'); });
+    if (m.left < inner.left - 0.5 || m.right > inner.right + 0.5) fail('has its message outside it');
     if (on) {
       const behind = parse(s.backgroundColor), at = (m.top - r.top) / r.height, satin = s.backgroundImage !== 'none' ? 0.04 * Math.max(0, 1 - at / 0.6) : 0;
       const ground = behind.slice(0, 3).map(x => x + (255 - x) * satin);
-      const text = contrast(parse(ms.color), ground), mark = contrast(parse(cs(icon).stroke), parse(cs(icon).color));
-      seen.lowest = Math.min(seen.lowest, Math.round(text * 100) / 100);
-      if (behind[3] !== 1 || text < 4.5) fail(`has its message at ${text.toFixed(2)}:1 on the focused row`);
+      const words = contrast(parse(ms.color), ground), mark = contrast(parse(cs(icon).stroke), parse(cs(icon).color));
+      seen.lowest = Math.min(seen.lowest, Math.round(words * 100) / 100);
+      if (behind[3] !== 1 || words < 4.5) fail(`has its message at ${words.toFixed(2)}:1 on the focused row`);
       if (mark < 3) fail(`has its mark at ${mark.toFixed(2)}:1 on its disc`);
     }
+    return beside;
   };
 
   // Turns a row's focus on or off, as an app would: the row, and its first button.
@@ -248,16 +260,32 @@ async (args) => {
         errors.push(`${mode}: the long title's buttons aren't beside it`);
     }
 
-    // A list in a narrow box and in a wide one: the buttons go under the text on every row alike, or stay beside it.
-    for (const [width, under] of [['20rem', true], ['24rem', true], ['60rem', false]]) {
-      box.innerHTML = `<div style="width: ${width}">${args.list}</div>`; await settle();
-      const rows = [...box.querySelectorAll('.en-row')];
-      const places = rows.map(row => checkRow(row, say(row, ` in a ${width} box`)));
-      if (places.some(p => p !== !under)) errors.push(`${mode}: in a ${width} box the buttons ${under ? "don't all go under the text" : "don't all stay beside it"}: ${places}`);
-      if (box.firstElementChild.scrollWidth > box.firstElementChild.clientWidth) errors.push(`${mode}: a ${width} box scrolls sideways`);
-      rows.forEach(row => { const a = rect(row.querySelector('.en-row__actions'));
-        if (under && a.top < rect(row.firstElementChild).bottom - 0.5) errors.push(`${mode}: in a ${width} box a row's buttons are over its text`); });
-      seen[under ? 'narrow' : 'wide']++;
+    // The message at the end on the Components page: beside the text in the wide example (at the
+    // normal text size; larger text may send it under), under it in the narrow one.
+    for (const [caption, under] of [['Message at the end, focused', false], ['Narrow box, message under the text', true]]) {
+      const row = example(caption) && example(caption).closest('figure').querySelector('.en-row');
+      if (!row) continue;
+      const beside = rect(row.querySelector('.en-row__message--trailing')).top < rect(row.firstElementChild).bottom - 0.5;
+      if (under ? beside : (!beside && parseFloat(cs(root).fontSize) === 16))
+        errors.push(`${mode}: in "${caption}" the message is ${beside ? 'beside' : 'under'} the text`);
+    }
+
+    // A list in a narrow box and in a wide one: the buttons, or the message, go under the text on
+    // every row alike, or stay beside it.
+    for (const [list, what] of [[args.list, 'buttons'], [args.messages, 'messages']]) {
+      for (const [width, under] of [['20rem', true], ['24rem', true], ['60rem', false]]) {
+        box.innerHTML = `<div style="width: ${width}">${list}</div>`; await settle();
+        const rows = [...box.querySelectorAll('.en-row')];
+        for (const on of [true, false]) {
+          rows.forEach(row => setFocus(row, on)); await settle();
+          const places = rows.map(row => checkRow(row, say(row, ` in a ${width} box${on ? ', focused' : ''}`)));
+          if (places.some(p => p !== !under)) errors.push(`${mode}: in a ${width} box the ${what} ${under ? "don't all go under the text" : "don't all stay beside it"}: ${places}`);
+        }
+        if (box.firstElementChild.scrollWidth > box.firstElementChild.clientWidth) errors.push(`${mode}: a ${width} box scrolls sideways`);
+        rows.forEach(row => { const a = rect(row.querySelector(TRAILING));
+          if (under && a.top < rect(row.firstElementChild).bottom - 0.5) errors.push(`${mode}: in a ${width} box a row's ${what} are over its text`); });
+        seen[under ? 'narrow' : 'wide']++;
+      }
     }
     // One button, two buttons and the message, focused and not, in the smallest supported box.
     box.innerHTML = `<div style="width: 20rem">${args.mixed}</div>`; await settle();
@@ -368,9 +396,12 @@ class RowActions(unittest.TestCase):
             "mixed": cp.rows(cp.action_row("SD card › Films", "62 videos", cp.ONE_BUTTON, focused=True),
                              cp.action_row("Orchard Weather", "2 videos in 2 folders", two),
                              cp.trailing_row(*cp.USED_FOLDER)),
+            "messages": cp.rows(cp.trailing_row(*cp.USED_FOLDER),
+                                cp.trailing_row("SD card › Films", "62 videos", "Folders can only be used once")),
             "captions": "|".join(["One button, focused", "One button, not focused", "Two buttons, focused",
                                   "Two buttons, not focused", "Message at the end, focused",
-                                  "Message at the end, not focused", "Long title next to the buttons"]),
+                                  "Message at the end, not focused", "Narrow box, message under the text",
+                                  "Long title next to the buttons"]),
         }
         for font_px in (None, browser_check.LARGE_FONT_PX):
             with self.subTest(font=font_px or "normal"):
@@ -381,7 +412,7 @@ class RowActions(unittest.TestCase):
                 self.assertEqual(errors, [], "\n".join(errors[:60]))
                 self.assertEqual(seen["rem"], font_px or 16)
                 self.assertGreaterEqual(seen["toggled"], 4 * 12)
-                self.assertEqual((seen["narrow"], seen["wide"]), (8, 4))
+                self.assertEqual((seen["narrow"], seen["wide"]), (16, 8))
                 self.assertGreater(seen["messages"], 0)
                 self.assertGreater(seen["taps"], 0)
                 print(f"Rows with actions or a message at the end, {seen['rem']:g}px per rem: {seen['rows']} measured, "
