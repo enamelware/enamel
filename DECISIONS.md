@@ -6,13 +6,15 @@ Kettle is the family of apps Enamel was built for; Kettle Video is the first of 
 
 ## 2026-12-22, the content column and the section band (0.24.0, #92)
 
-**The names are the ones the issue suggests: `.en-column`, `.en-sectionband`, `--en-size-column`, `--en-surface-sunken` and `--en-grey-8`.** The band's class is far from `.en-band`, the old group band, so the two are never confused. "Sunken" puts the band's surface where it sits among the surfaces, one step below the page, as "raised" is one above it.
+**The names are the ones the issue suggests: `.en-column`, `.en-sectionband`, `--en-size-column`, `--en-surface-sunken` and `--en-grey-8`.** The section band's class is far from `.en-band`, the old group band, so the two are never confused. "Sunken" puts the section band's surface where it sits among the surfaces, one step below the page, as "raised" is one above it.
 
 **`--en-grey-8` is labelled Enamel, in Group B, not Steam baseline.** Its value, `#0B0F12`, comes from the design, which draws the darker band Gaming Mode shows in a game's controller settings; it was never measured there. Group A holds only values matched to Gaming Mode, so the step goes with Enamel's own colours, and the token reference says so.
 
-**The column is two thirds of its space until that would be narrower than 30rem (`--en-c-column-min`), then the space less a gutter at each side.** 30rem holds a list row's title and a button side by side. It is in rem, so with larger text the column fills its space sooner: at twice the text size a space 40rem wide still gives a row the whole width less the gutters. The switch is worked out from the column's own space with `min()` and `max()`, with no container query, so the column and the band need nothing set on the element around them.
+**The column is two thirds of its space until that would be narrower than 30rem (`--en-c-column-min`), then the space less a gutter at each side.** 30rem holds a list row's title and a button side by side. It is in rem, so with larger text the column fills its space sooner: at twice the text size a space 40rem wide still gives a row the whole width less the gutters. The switch is worked out from the column's own space with `min()` and `max()`, with no container query, so the column and the section band need nothing set on the element around them.
 
-**The band keeps its content in the column with its own side padding,** worked out from the same width, so its content lines up with a column next to it and needs no `.en-column` inside it. A column inside the band would be two thirds of two thirds.
+**The section band keeps its content in the column with its own side padding,** worked out from the same width, so its content lines up with a column next to it and needs no `.en-column` inside it. A column inside the section band would be two thirds of two thirds.
+
+**#91's check that nothing of the old group band is left lets the word through only as part of "section band".** The two changes passed on their own and clashed only once both were on `main`. The old classes, their parts, the old title and the word on its own still fail the check, so this layout part is always called the section band, never just the band.
 
 **Version 0.24.0.** It was built as 0.23.0, alongside #90 and #91; #91 merged first and took 0.23.0, so this takes the next number.
 

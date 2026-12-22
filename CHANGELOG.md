@@ -4,7 +4,7 @@ Each version of Enamel, newest first. Apps copy a version and re-sync after a ne
 
 ## 0.24.0, 2026-12-22 (feature)
 
-A centred content column and a darker section band (#92), the first two layout parts, a level above the components. The column keeps a screen's content in the middle two thirds of its space, as Gaming Mode's browser of controller layouts does, and the band sets the top part of a screen on a surface a step darker than the page. Kettle Video draws its onboarding and its folder navigation this way. Nothing that already exists looks different.
+A centred content column and a darker section band (#92), the first two layout parts, a level above the components. The column keeps a screen's content in the middle two thirds of its space, as Gaming Mode's browser of controller layouts does, and the section band sets the top part of a screen on a surface a step darker than the page. Kettle Video draws its onboarding and its folder navigation this way. Nothing that already exists looks different.
 
 **Renamed or removed: none.** Three tokens, two component variables and two component classes are new; no token, component class, component variable, state attribute, or script function or event was renamed or removed, and no state attribute or script function or event was added.
 
@@ -22,13 +22,13 @@ Added:
 - `--en-size-column` (`66.667%`): the content column's width, two thirds of the space it sits in.
 - `.en-column`: the content column. It is `--en-size-column` wide and centred; where that would be narrower than `--en-c-column-min` (30rem, so it grows with larger text), too narrow for a list row with its title and a button, it fills the space less `--en-space-gutter` at each side.
 - `.en-sectionband`: the section band, across the full width of its space on `--en-surface-sunken`, with no edge, shadow or satin, the same in both looks and with the lighter fallback. Its content stays in the content column, with `--en-space-inset` above and below, and it grows with its content.
-- `--en-c-column-min` and `--en-c-column-width`: the narrowest the column is at two thirds, and the width the column and the band's content take.
+- `--en-c-column-min` and `--en-c-column-width`: the narrowest the column is at two thirds, and the width the column and the section band's content take.
 
 Changed:
 - The getting-started guide and the example page load 0.23.0, the newest release, from jsDelivr.
 
 Style guide:
-- The Components page has a Layout section: a section band above list rows, all in the column, in a wide and a narrow space and in both looks, and the band on its own. The Resize page has them in a frame resized by hand and at each fixed width. The Token reference shows the three new tokens, and its contrast table the band's surface.
+- The Components page has a Layout section: a section band above list rows, all in the column, in a wide and a narrow space and in both looks, and the section band on its own. The Resize page has them in a frame resized by hand and at each fixed width. The Token reference shows the three new tokens, and its contrast table the section band's surface.
 
 ## 0.23.0, 2026-12-22 (breaking)
 
