@@ -1174,6 +1174,8 @@ input, textarea, [contenteditable]:not([contenteditable="false"]), [data-en-sele
   padding: var(--en-space-inset) calc((100% - var(--en-c-column-width)) / 2);
   background: var(--en-surface-sunken);
 }
+.en-sectionband > :first-child { margin-top: 0; }
+.en-sectionband > :last-child { margin-bottom: 0; }
 
 /*
  * Reduced motion. No pulse, no scale, no sliding or growing: those changes
