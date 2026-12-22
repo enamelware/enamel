@@ -110,13 +110,18 @@ def message_row(title, meta, message=None, focused=False):
             f'<span class="en-row__message" role="status" aria-live="polite">{inner}</span></button>')
 
 
-def action_row(title, meta, buttons, focused=False):
+def action_row(title, meta, buttons, focused=False, describe=None):
     """A list row with buttons at its end. The title and meta share one plain
-    element, then the actions; on a focused row the first button is focused."""
+    element, then the actions; on a focused row the first button is focused.
+    With `describe` (an id unique on the page), a one-button row is described
+    by its button, as DESIGN.md recommends."""
     f = ' data-focused="true"' if focused else ""
+    d = f' aria-describedby="{describe}"' if describe else ""
     marks = [' data-focused="true"' if focused and i == 0 else "" for i in range(len(buttons))]
+    if describe:
+        marks[0] = f' id="{describe}"' + marks[0]
     actions = "".join(f'<button class="en-button"{m}>{html.escape(b)}</button>' for m, b in zip(marks, buttons))
-    return (f'<li class="en-row" tabindex="-1"{f}><span>{html.escape(title)} '
+    return (f'<li class="en-row" tabindex="-1"{d}{f}><span>{html.escape(title)} '
             f'<span class="en-row__meta">{html.escape(meta)}</span></span>'
             f'<span class="en-row__actions">{actions}</span></li>')
 
@@ -442,8 +447,10 @@ SECTIONS = [
               <li><button class="en-row" data-focused="true">Copper Tide Rising <span class="en-row__meta">1995</span></button></li>
               <li><button class="en-row">Driftwood <span class="en-row__meta">Episode 5</span></button></li>
             </ul>''', wide=True, copy=True),
-        ex("One button, focused", rows(action_row("SD card › Films", "62 videos", ONE_BUTTON, focused=True)), wide=True),
-        ex("One button, not focused", rows(action_row("SD card › Films", "62 videos", ONE_BUTTON)), wide=True),
+        ex("One button, focused", rows(action_row("SD card › Films", "62 videos", ONE_BUTTON, focused=True,
+                                                  describe="row-one-button-focused")), wide=True),
+        ex("One button, not focused", rows(action_row("SD card › Films", "62 videos", ONE_BUTTON,
+                                                      describe="row-one-button")), wide=True),
         ex("Two buttons, focused", rows(action_row("Orchard Weather", "2 videos in 2 folders", TWO_BUTTONS, focused=True)),
            wide=True),
         ex("Two buttons, not focused", rows(action_row("Orchard Weather", "2 videos in 2 folders", TWO_BUTTONS)), wide=True),

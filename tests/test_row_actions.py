@@ -156,10 +156,23 @@ class ComponentsPage(unittest.TestCase):
                     row = self.example(caption)
                     self.assertEqual(row.count('class="en-button"'), buttons)
                     self.assertIn('class="en-row__actions"', row)
-                    self.assertEqual('<li class="en-row" tabindex="-1" data-focused="true">' in row, focused)
+                    self.assertEqual(bool(re.search(r'<li class="en-row" tabindex="-1"[^>]* data-focused="true">', row)),
+                                     focused)
                     # On a focused row only the first button is focused; on another, none.
-                    marks = re.findall(r'<button class="en-button"( data-focused="true")?>', row)
+                    marks = re.findall(r'<button class="en-button"(?: id="[^"]+")?( data-focused="true")?>', row)
                     self.assertEqual(marks, [' data-focused="true"' if focused else ""] + [""] * (buttons - 1))
+
+    def test_a_one_button_row_is_described_by_its_button(self):
+        ids = []
+        for focused in (True, False):
+            row = self.example(f"One button, {'focused' if focused else 'not focused'}")
+            described = re.search(r'<li class="en-row" tabindex="-1" aria-describedby="([^"]+)"', row).group(1)
+            self.assertIn(f'<button class="en-button" id="{described}"', row)
+            ids.append(described)
+        self.assertEqual(len(set(ids)), 2, "each id is used once on the page")
+        page = read("docs/components.html")
+        for ident in ids:
+            self.assertEqual(page.count(f'id="{ident}"'), 1, "each id is used once on the page")
 
     def test_the_message_has_the_mark_and_no_buttons(self):
         for focused in (True, False):
