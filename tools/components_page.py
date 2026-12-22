@@ -526,7 +526,7 @@ SECTIONS = [
            '  <li><button class="en-row" data-focused="true">Internal storage › Videos › Series <span class="en-row__meta">31 videos in 4 folders</span></button></li>\n'
            '  <li><button class="en-row">Internal storage › Videos › Films <span class="en-row__meta">62 videos</span></button></li>\n'
            '</ul>\n' + section_header("SD card", "1 suggested folder", CARD_ICON) + '\n<ul class="en-rows">\n'
-           '  <li><button class="en-row">SD card › Holidays <span class="en-row__meta">8 videos</span></button></li>\n'
+           '  <li><button class="en-row">SD card › Films <span class="en-row__meta">8 videos</span></button></li>\n'
            '</ul>\n</div>', wide=True, copy=True),
         ex("Long name, detail on its own line",
            section_header("SD card in the second slot", "12 suggested folders", CARD_ICON)),
