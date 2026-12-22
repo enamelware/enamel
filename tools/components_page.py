@@ -513,21 +513,23 @@ SECTIONS = [
      "It never takes focus and has no fill, outline or shadow. Use a heading element. When storage on the device "
      "itself and storage that can be taken out are listed together, the icon and the name tell them apart, never "
      "colour alone: the drive and the card below are Enamel's own. The detail is written as typed and ends where a "
-     "row's text ends; when the name and the detail don't fit side by side, the detail moves onto its own line.", [
+     "row's text ends; when the name and the detail don't fit side by side, the detail moves onto its own line. Its "
+     "spacing above and below is its own margin, so put the headers and their lists in a plain box, as below: a box "
+     "with a gap of its own adds to it.", [
         ex("Name only", section_header("Other places"), wide=True),
         ex("With an icon", section_header("Internal storage", icon=STORAGE_ICON), wide=True),
         ex("With a detail", section_header("Other places", "2 folders"), wide=True),
         ex("With an icon and a detail", section_header("SD card", "1 suggested folder", CARD_ICON), wide=True,
            copy=True),
-        ex("Above list rows", section_header("Internal storage", "2 suggested folders", STORAGE_ICON)
+        ex("Above list rows", '<div>\n' + section_header("Internal storage", "2 suggested folders", STORAGE_ICON)
            + '\n<ul class="en-rows">\n'
            '  <li><button class="en-row" data-focused="true">Internal storage › Videos › Series <span class="en-row__meta">31 videos in 4 folders</span></button></li>\n'
            '  <li><button class="en-row">Internal storage › Videos › Films <span class="en-row__meta">62 videos</span></button></li>\n'
            '</ul>\n' + section_header("SD card", "1 suggested folder", CARD_ICON) + '\n<ul class="en-rows">\n'
            '  <li><button class="en-row">SD card › Holidays <span class="en-row__meta">8 videos</span></button></li>\n'
-           '</ul>', wide=True, copy=True),
+           '</ul>\n</div>', wide=True, copy=True),
         ex("Long name, detail on its own line",
-           section_header("Internal storage on this device", "12 suggested folders", STORAGE_ICON)),
+           section_header("SD card in the second slot", "12 suggested folders", CARD_ICON)),
      ]),
     ("badge", "Badge",
      "A small, muted tag: a label on a row, such as the folder already chosen, or after a tab's label.",

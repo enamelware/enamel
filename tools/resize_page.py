@@ -50,12 +50,12 @@ TABS = ('<div class="en-tabs" role="tablist" aria-label="Library">\n'
 
 FLOW = (cp.steplabel("Step 3 of 3", "No videos found yet") + "\n" + cp.steps(*cp.STEPS_THREE))
 
-GROUPS = (cp.section_header("SD card", "2 folders", cp.CARD_ICON) + '\n<ul class="en-rows">\n'
+GROUPS = ('<div>\n' + cp.section_header("SD card", "2 folders", cp.CARD_ICON) + '\n<ul class="en-rows">\n'
           f'  <li>{cp.badged_row("SD card › Films", "Movies")}</li>\n'
           f'  <li>{cp.message_row("SD card › Films › Old", "4 videos", "This folder is inside your movies folder, so pick a different one.", focused=True)}</li>\n'
           '</ul>\n' + cp.section_header("Internal storage", "1 folder", cp.STORAGE_ICON) + '\n<ul class="en-rows">\n'
           f'  <li>{cp.message_row("Videos", "8 videos")}</li>\n'
-          '</ul>')
+          '</ul>\n</div>')
 
 RESULT = (cp.stat_pair(cp.STATS_MOVIES, cp.STATS_SHOWS) + "\n" + cp.stat_pair(cp.stat_panel(None, "Movies"), cp.STATS_SHOWS)
           + "\n" + cp.NOTES_TWO)

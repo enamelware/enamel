@@ -939,6 +939,7 @@ input, textarea, [contenteditable]:not([contenteditable="false"]), [data-en-sele
 }
 .en-sectionheader__detail {
   margin-left: auto;
+  text-align: right;
   color: var(--en-text-muted);
   font-size: var(--en-text-small);
   font-weight: var(--en-weight-regular);
