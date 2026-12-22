@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Mario Carabotta
 # SPDX-License-Identifier: MIT
 """Issue #90: the Top bar, a pinned bar of centred tabs with L1 and R1 at its
-ends and an optional title strip (0.23.0).
+ends and an optional title strip (0.24.0).
 
 Reads the files directly:
   - the bar is styled only from tokens and its two component variables; its
@@ -18,7 +18,7 @@ Reads the files directly:
   - the guide check knows its classes and states and checks its colour pairs
     in every stage, over white content too;
   - DESIGN.md, the changelog and the migration list say what is new;
-  - between v0.22.0 and 0.23.0 nothing is renamed or removed.
+  - between v0.23.0 and 0.24.0 nothing is renamed or removed.
 
 How it really behaves (the stages while scrolling, the glyphs, contrast, the
 tab functions, the scroll padding) is checked in Firefox by
@@ -266,13 +266,13 @@ class Docs(unittest.TestCase):
 
     def test_the_release_entry(self):
         self.assertGreaterEqual(tuple(map(int, read("VERSION").strip().split("."))), (0, 23, 0))
-        entry = read("CHANGELOG.md").split("## 0.23.0, ", 1)[1].split("\n## ", 1)[0]
+        entry = read("CHANGELOG.md").split("## 0.24.0, ", 1)[1].split("\n## ", 1)[0]
         self.assertTrue(entry.split("\n", 1)[0].endswith("(feature)"))
         for words in ("**Renamed or removed: none.**", "`.en-topbar`", "`data-stage`", "`data-glyphs-fit`",
                       "`--en-c-topbar-strength`", "`EnamelUI.tabs.previous(scope, press)`", "Kettle Video",
                       "Re-sync the three main files."):
             self.assertIn(words, entry)
-        self.assertEqual(build_migration.ADDED_SINCE["0.23.0"],
+        self.assertEqual(build_migration.ADDED_SINCE["0.24.0"],
                          ["en-topbar", "en-topbar__title", "en-topbar__tabs", "--en-c-topbar-strength",
                           "--en-c-topbar-blur"])
         self.assertNotIn("en-topbar", read("MIGRATION.md"))
@@ -287,16 +287,16 @@ def at(ref, path):
 
 
 class NothingElseChanges(unittest.TestCase):
-    """Compares 0.23.0 with v0.22.0: the v0.23.0 tag once it exists, this
-    branch's files while VERSION is still 0.23.0."""
+    """Compares 0.24.0 with v0.23.0: the v0.24.0 tag once it exists, this
+    branch's files while VERSION is still 0.24.0."""
 
     def files(self, path):
-        old, new = at("v0.22.0", path), at("v0.23.0", path)
+        old, new = at("v0.23.0", path), at("v0.24.0", path)
         if old is None:
-            self.skipTest("the v0.22.0 tag can't be read here")
+            self.skipTest("the v0.23.0 tag can't be read here")
         if new is None:
-            if read("VERSION").strip() != "0.23.0":
-                self.skipTest("VERSION has moved past 0.23.0 before its tag was read")
+            if read("VERSION").strip() != "0.24.0":
+                self.skipTest("VERSION has moved past 0.24.0 before its tag was read")
             new = read(*path.split("/"))
         return old, new
 

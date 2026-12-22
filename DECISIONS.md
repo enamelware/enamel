@@ -4,7 +4,7 @@ A dated log of design decisions for the Enamel design system. Newest first.
 
 Kettle is the family of apps Enamel was built for; Kettle Video is the first of them and the first app built on Enamel.
 
-## 2026-12-22, the Top bar (0.23.0, #90)
+## 2026-12-22, the Top bar (0.24.0, #90)
 
 **The names are `.en-topbar`, `.en-topbar__title` and `.en-topbar__tabs`, after the action bar's `.en-actionbar`.** The stages are one attribute, `data-stage`, with `"pinned"` and `"under"` and none at rest, so a bar is in exactly one stage. Whether L1 and R1 fit is `data-glyphs-fit`, the name Kettle Video's Home already uses; only `"false"` changes the look, so a bar without the script keeps its glyphs.
 
@@ -17,6 +17,18 @@ Kettle is the family of apps Enamel was built for; Kettle Video is the first of 
 **The script keeps the scroll padding under the bar.** Home sets it in its own stylesheet from a measured height; in Enamel the bar's height changes with the title, the tabs that wrap and the text size, so the script measures it, as it measures the hint bar.
 
 **"Previous tab" and "next tab" take the key event that asked.** Kettle Video ignores a held key's repeats in its own handler; with the event, Enamel does it for every app, and an app that reads buttons some other way calls them once per press.
+
+**Version 0.24.0, a feature.** The top bar was built for 0.23.0, but the section header (#91) was released as 0.23.0 while the bar was being tested, so the bar comes in the next version. It renames and removes nothing.
+
+## 2026-12-22, the section header (0.23.0, #91)
+
+**The classes are `.en-sectionheader`, `.en-sectionheader__name` and `.en-sectionheader__detail`.** A component's name of two words is written as one in its class, as in `.en-steplabel`, `.en-statpanel` and `.en-hintbar`. The name keeps the icon inside it, as the group band's did, so the two stay together when the detail moves onto its own line.
+
+**After other content, a header has `--en-space-inset` above it; under it, `--en-space-gap`.** The design asks for more space above a header than below, so each header stays with its own rows, without naming a size. Without a box of its own, a header right under a row would sit as close to that row as to its own. The inset keeps about the proportion the design draws.
+
+**What replaces each removed class is listed in the changelog, not in MIGRATION.md.** MIGRATION.md is the table of the old "kt" names and their "en" names, and never listed the band's classes, which came after that rename.
+
+**Version 0.23.0, marked breaking.** The group band and its classes are removed, as the issue asks, so apps that use it must change.
 
 ## 2026-12-21, a tab's icon and second line (0.22.0, #87)
 

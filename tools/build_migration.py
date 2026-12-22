@@ -51,8 +51,7 @@ the files by their new names."""
 ADDED_SINCE = {
     "0.8.0": ["--en-root-size", "--en-size-button", "--en-size-row-control", "--en-size-tile-portrait",
               "--en-space-gutter-grid", "--en-space-icon", "--en-c-menu-width", "--en-c-shelf-gap"],
-    "0.9.0": ["en-steplabel", "en-band", "en-band--outline", "en-band__name", "en-band__count", "en-badge",
-              "en-row__message", "en-steps"],
+    "0.9.0": ["en-steplabel", "en-badge", "en-row__message", "en-steps"],
     "0.10.0": ["--en-c-statpanel-min", "--en-c-note-gap", "en-statpair", "en-statpanel", "en-statpanel__counts",
                "en-statpanel__count", "en-statpanel__number", "en-statpanel__path", "en-statpanel__notset", "en-note"],
     "0.11.0": ["--en-radius-face", "--en-radius-panel", "--en-cream", "--en-cream-pressed", "--en-satin-light",
@@ -68,7 +67,8 @@ ADDED_SINCE = {
     "0.20.0": ["--en-weight-regular", "--en-weight-bold", "--en-weight-heavy", "--en-line-height-tight"],
     "0.21.0": ["--en-c-button-fill", "--en-c-button-fill-disabled"],
     "0.22.0": ["en-tab__meta"],
-    "0.23.0": ["en-topbar", "en-topbar__title", "en-topbar__tabs", "--en-c-topbar-strength", "--en-c-topbar-blur"],
+    "0.23.0": ["--en-weight-semibold", "en-sectionheader", "en-sectionheader__name", "en-sectionheader__detail"],
+    "0.24.0": ["en-topbar", "en-topbar__title", "en-topbar__tabs", "--en-c-topbar-strength", "--en-c-topbar-blur"],
 }
 ADDED = {name for names in ADDED_SINCE.values() for name in names}
 
