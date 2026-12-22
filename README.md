@@ -43,7 +43,7 @@ Every released version has an annotated git tag named `v` plus the version, for 
 
 ## Components
 
-`components/enamel-components.css` has eleven components, in plain CSS: hint bar, tabs, list row, tile, button, toggle, progress, side menu, action bar, picker dialog and toast. The picker and the toast get their behaviour from `components/enamel-components.js`. Class names start with `en-`. State comes from standard attributes (`aria-selected`, `aria-pressed`, `aria-current`, `disabled`), and focus shows on keyboard focus or on `data-focused="true"`. DESIGN.md Part 3 lists each one's classes and states.
+`components/enamel-components.css` has twelve components, in plain CSS: hint bar, tabs, list row, tile, button, toggle, progress, side menu, action bar, top bar, picker dialog and toast. The picker, the toast and the top bar get their behaviour from `components/enamel-components.js`. Class names start with `en-`. State comes from standard attributes (`aria-selected`, `aria-pressed`, `aria-current`, `disabled`), and focus shows on keyboard focus or on `data-focused="true"`. DESIGN.md Part 3 lists each one's classes and states.
 
 Components move on their own (focus, state changes) and honour reduced motion; see the Motion section of `DESIGN.md`.
 
