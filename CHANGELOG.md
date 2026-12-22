@@ -24,6 +24,9 @@ Added:
 - `.en-sectionband`: the section band, across the full width of its space on `--en-surface-sunken`, with no edge, shadow or satin, the same in both looks and with the lighter fallback. Its content stays in the content column, with `--en-space-inset` above and below, and it grows with its content.
 - `--en-c-column-min` and `--en-c-column-width`: the narrowest the column is at two thirds, and the width the column and the section band's content take.
 
+Changed:
+- The getting-started guide and the example page load 0.24.0, the newest release, from jsDelivr.
+
 Style guide:
 - The Components page has a Layout section: a section band above list rows, all in the column, in a wide and a narrow space and in both looks, and the section band on its own. The Resize page has them in a frame resized by hand and at each fixed width. The Token reference shows the three new tokens, and its contrast table the section band's surface.
 
