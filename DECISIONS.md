@@ -4,6 +4,18 @@ A dated log of design decisions for the Enamel design system. Newest first.
 
 Kettle is the family of apps Enamel was built for; Kettle Video is the first of them and the first app built on Enamel.
 
+## 2026-12-22, the content column and the section band (0.23.0, #92)
+
+**The names are the ones the issue suggests: `.en-column`, `.en-sectionband`, `--en-size-column`, `--en-surface-sunken` and `--en-grey-8`.** The band's class is far from `.en-band`, the old group band, so the two are never confused. "Sunken" puts the band's surface where it sits among the surfaces, one step below the page, as "raised" is one above it.
+
+**`--en-grey-8` is labelled Enamel, in Group B, not Steam baseline.** Its value, `#0B0F12`, comes from the design, which draws the darker band Gaming Mode shows in a game's controller settings; it was never measured there. Group A holds only values matched to Gaming Mode, so the step goes with Enamel's own colours, and the token reference says so.
+
+**The column is two thirds of its space until that would be narrower than 30rem (`--en-c-column-min`), then the space less a gutter at each side.** 30rem holds a list row's title and a button side by side. It is in rem, so with larger text the column fills its space sooner: at twice the text size a space 40rem wide still gives a row the whole width less the gutters. The switch is worked out from the column's own space with `min()` and `max()`, with no container query, so the column and the band need nothing set on the element around them.
+
+**The band keeps its content in the column with its own side padding,** worked out from the same width, so its content lines up with a column next to it and needs no `.en-column` inside it. A column inside the band would be two thirds of two thirds.
+
+**Version 0.23.0.** #90 and #91, which wait for testing, also take 0.23.0; whichever merges later takes the next number in its merge step.
+
 ## 2026-12-21, a tab's icon and second line (0.22.0, #87)
 
 **The second line's class is `.en-tab__meta`, after a list row's `.en-row__meta`.** It holds the same kind of text, such as a number of videos, in the same size, and turns from muted to soft the same way. The icon needs no class of its own: `.en-icon` already has the size and takes the colour of the text around it.

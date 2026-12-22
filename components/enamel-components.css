@@ -1,5 +1,5 @@
 /*
- * Enamel components, version 0.22.0.
+ * Enamel components, version 0.23.0.
  * Copyright (c) 2026 Mario Carabotta
  * SPDX-License-Identifier: MIT
  * Plain CSS. Link tokens/enamel.css first, then this file.
@@ -1154,7 +1154,7 @@ input, textarea, [contenteditable]:not([contenteditable="false"]), [data-en-sele
    such as the hint bar and the action bar, run the full width and never use
    either.
    t) Content column: content centred in two thirds of the space it sits in,
-   as Gaming Mode's own lists are, with room on both sides. Where two thirds
+   as Gaming Mode's browser of controller layouts does, with room on both sides. Where two thirds
    would be narrower than --en-c-column-min, it fills the space less a gutter
    at each side. It follows its own space, never the screen. */
 .en-column {

@@ -204,13 +204,13 @@ def layout(rows, hints=True):
     bar = ('\n<footer class="en-hintbar">\n  <span class="en-hint"><span class="en-glyph">A</span>Use this folder</span>\n'
            '  <span class="en-hint"><span class="en-glyph">B</span>Back</span>\n</footer>') if hints else ""
     return ('<header class="en-sectionband">\n'
-            f'  {steplabel("Step 2 of 3", "Which folder has your TV shows?")}\n'
-            '  <p>It can be in a different place from your movies. Inside it, each show should have its own folder.</p>\n'
+            f'  {steplabel("Step 1 of 3", "Which folder has your movies?")}\n'
+            '  <p>Kettle looks for movies in it and in every folder inside it.</p>\n'
             '</header>\n<div class="en-column">\n  <ul class="en-rows">\n' + items + '\n  </ul>\n</div>' + bar)
 
 
-LAYOUT_ROWS = [("Internal storage › Videos › TV shows", "3 videos in 1 folder", True),
-               ("Internal storage › Videos › Movies", "7 videos in 5 folders", False),
+LAYOUT_ROWS = [("Internal storage › Videos › Films", "7 videos in 5 folders", True),
+               ("SD card › Films", "62 videos", False),
                ("SD card › Series", "31 videos in 4 folders", False)]
 
 STEPS_THREE = ("Make one folder for movies and one for TV shows, on this device or on a card.",
@@ -687,7 +687,7 @@ SECTIONS = [
         ex("Section band above list rows, in the column", layout(LAYOUT_ROWS), "flush", wide=True, copy=True),
         ex("Narrow space", layout(LAYOUT_ROWS[:2], hints=False), "flush"),
         ex("Section band on its own", '<header class="en-sectionband">\n'
-           f'  {steplabel("Step 1 of 3", "Which folder has your movies?")}\n</header>', "flush", wide=True, copy=True),
+           f'  {steplabel("Step 3 of 3", "No videos found yet")}\n</header>', "flush", wide=True, copy=True),
      ]),
     ("lighter", "Lighter fallback",
      "One switch for devices that stutter: data-en-lighter=\"true\" on the page's root drops the soft shadows and the "
