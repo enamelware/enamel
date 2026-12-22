@@ -196,10 +196,10 @@ ROW_WITH_BUTTONS = '''
 def layout(rows, hints=True):
     """A screen laid out with the section band and the content column: the band
     across the top, list rows in the column, and the hint bar, which runs the
-    full width and never uses the column. rows is a list of (title, meta, focused)."""
+    full width and never uses the column. rows is a list of (title, meta or None, focused)."""
     focus = ' data-focused="true"'
-    items = "\n".join(f'    <li><button class="en-row"{focus if focused else ""}>{html.escape(title)} '
-                      f'<span class="en-row__meta">{html.escape(meta)}</span></button></li>'
+    items = "\n".join(f'    <li><button class="en-row"{focus if focused else ""}>{html.escape(title)}'
+                      + (f' <span class="en-row__meta">{html.escape(meta)}</span>' if meta else "") + '</button></li>'
                       for title, meta, focused in rows)
     bar = ('\n<footer class="en-hintbar">\n  <span class="en-hint"><span class="en-glyph">A</span>Use this folder</span>\n'
            '  <span class="en-hint"><span class="en-glyph">B</span>Back</span>\n</footer>') if hints else ""
@@ -685,7 +685,7 @@ SECTIONS = [
      "own space, never the screen, and neither takes focus. The band is a plain surface, with no edge or shadow, so "
      "it never groups content on its own: its text keeps the contrast it has on the page.", [
         ex("Section band above list rows, in the column", layout(LAYOUT_ROWS), "flush", wide=True, copy=True),
-        ex("Narrow space", layout(LAYOUT_ROWS[:2], hints=False), "flush"),
+        ex("Narrow space", layout([("SD card › Films", None, True), ("Videos", None, False)], hints=False), "flush"),
         ex("Section band on its own", '<header class="en-sectionband">\n'
            f'  {steplabel("Step 3 of 3", "No videos found yet")}\n</header>', "flush", wide=True, copy=True),
      ]),
