@@ -200,7 +200,7 @@ class Pages(unittest.TestCase):
             with self.subTest(caption=caption):
                 self.assertEqual(components_page.POSTER in x["html"], not x["copy"])
                 if not x["copy"]:
-                    self.assertLess(x["html"].index("site-poster"), x["html"].index('class="en-row"'))
+                    self.assertLess(x["html"].index("site-poster"), x["html"].index("<li><button"))
         self.assertEqual(components_page.TOPBAR_TRY.count(components_page.POSTER), 2)
         css = rules(read("docs", "site.css"))
         poster = [d for s, d in css if s == ".site-poster"][0]
