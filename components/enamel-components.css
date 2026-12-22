@@ -305,7 +305,8 @@ input, textarea, [contenteditable]:not([contenteditable="false"]), [data-en-sele
 }
 
 /* c) List row. At least --en-size-row tall, and --en-size-row-control with a
-   toggle or a button at its end; a long title wraps. */
+   toggle, a button or actions at its end; a long title wraps. A row with
+   actions looks focused while it, or one of its buttons, has the focus. */
 .en-rows {
   display: flex;
   flex-direction: column;
@@ -338,14 +339,18 @@ input, textarea, [contenteditable]:not([contenteditable="false"]), [data-en-sele
   color: var(--en-text-muted);
   transition: color var(--en-motion-fast) var(--en-ease-standard);
 }
-.en-row:has(> .en-toggle, > .en-button) { min-height: var(--en-size-row-control); }
+.en-row:has(> .en-toggle, > .en-button, > .en-row__actions) { min-height: var(--en-size-row-control); }
 .en-row > .en-toggle, .en-row > .en-button { margin-left: auto; }
-.en-row:is(:focus-visible, [data-focused="true"]) {
+.en-row:is(:focus-visible, [data-focused="true"]),
+.en-row:has(> .en-row__actions :is(:focus-visible, [data-focused="true"])),
+.en-row:has(> .en-row__actions :focus) {
   outline: none;
   background-color: var(--en-surface-control);
   color: var(--en-text-strong);
 }
-.en-row:is(:focus-visible, [data-focused="true"]) .en-row__meta { color: var(--en-text-soft); }
+.en-row:is(:focus-visible, [data-focused="true"]) .en-row__meta,
+.en-row:has(> .en-row__actions :is(:focus-visible, [data-focused="true"])) .en-row__meta,
+.en-row:has(> .en-row__actions :focus) .en-row__meta { color: var(--en-text-soft); }
 /* A message inside a row: a line of its own under the row's content, in the
    error style (white text after a red disc with a dark mark, since red text
    is too faint on the greys). Keep it in the row, empty, so screen readers
@@ -372,6 +377,56 @@ input, textarea, [contenteditable]:not([contenteditable="false"]), [data-en-sele
 .en-row__message .en-icon {
   color: var(--en-danger);
   stroke: var(--en-focus-fill-ink);
+}
+
+/* Actions and a message at a row's end. The row's text (its title, any badge
+   and its meta) is one plain element, then the actions: buttons side by side,
+   centred on the row's height. The text keeps at least half the row, and wraps
+   before the buttons; when the buttons don't fit in the other half they go on
+   a line of their own under the text, still at the right. A row with a message
+   at its end has no buttons: the message comes after the meta, on its line at
+   the right end, or on a line of its own at the right when it doesn't fit.
+   Both are laid out on every row that has them and shown only on the focused
+   row, so nothing moves when they appear. Hidden, they are out of reach for
+   screen readers, taps and the focus alike. */
+.en-row:has(> .en-row__actions) {
+  flex-wrap: wrap;
+  padding-block: var(--en-space-gap);
+}
+.en-row > :has(~ .en-row__actions) {
+  display: flex;
+  flex: 1 1 50%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--en-space-gap);
+  min-width: 0;
+}
+.en-row__actions {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--en-space-gap);
+  min-width: 0;
+  margin-left: auto;
+}
+.en-row__actions,
+.en-row__message--trailing {
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity var(--en-motion-fast) var(--en-ease-standard),
+              visibility var(--en-motion-fast);
+}
+.en-row__message--trailing {
+  flex: 0 1 auto;
+  margin-left: auto;
+  animation: none;
+}
+.en-row:is(:focus-visible, [data-focused="true"]) > :is(.en-row__actions, .en-row__message--trailing),
+.en-row:has(> .en-row__actions :is(:focus-visible, [data-focused="true"])) > .en-row__actions,
+.en-row:has(> .en-row__actions :focus) > .en-row__actions {
+  visibility: visible;
+  opacity: 1;
 }
 
 /* d) Tile. The ring is drawn by ::after, which spans the frame and track.
@@ -973,6 +1028,8 @@ input, textarea, [contenteditable]:not([contenteditable="false"]), [data-en-sele
               color var(--en-motion-fast) var(--en-ease-standard);
 }
 .en-row:is(:focus-visible, [data-focused="true"]) .en-badge,
+.en-row:has(> .en-row__actions :is(:focus-visible, [data-focused="true"])) .en-badge,
+.en-row:has(> .en-row__actions :focus) .en-badge,
 .en-picker__row:is(:focus-visible, [data-focused="true"]) .en-badge,
 .en-tab[aria-selected="true"] .en-badge { background: var(--en-surface-page); }
 /* A tab whose label and badge don't fit side by side puts the badge under
@@ -1190,6 +1247,8 @@ input, textarea, [contenteditable]:not([contenteditable="false"]), [data-en-sele
   :root:not([data-en-motion="full"]) .en-dialog .en-picker { animation: none; }
   :root:not([data-en-motion="full"]) .en-toast { animation: none; }
   :root:not([data-en-motion="full"]) .en-row__message { animation: none; }
+  :root:not([data-en-motion="full"]) .en-row__actions { transition: none; }
+  :root:not([data-en-motion="full"]) .en-row__message--trailing { transition: none; }
 }
 [data-en-motion="reduced"] .en-tile { transform: none; }
 [data-en-motion="reduced"] .en-tile::after { animation: none; }
@@ -1225,3 +1284,5 @@ input, textarea, [contenteditable]:not([contenteditable="false"]), [data-en-sele
 [data-en-motion="reduced"] .en-dialog .en-picker { animation: none; }
 [data-en-motion="reduced"] .en-toast { animation: none; }
 [data-en-motion="reduced"] .en-row__message { animation: none; }
+[data-en-motion="reduced"] .en-row__actions { transition: none; }
+[data-en-motion="reduced"] .en-row__message--trailing { transition: none; }

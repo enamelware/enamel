@@ -331,6 +331,7 @@ it is shown in both, side by side; the Look switch at the bottom of the menu cha
 <h2>List row</h2>
 <p>One item in a vertical list, such as a film or a setting, with optional details after the title.</p>
 <p class="site-note site-motion-note">Motion: on focus the background and text colours fade over --en-motion-fast, and back again when focus leaves.</p>
+<p class="site-note">A row can have buttons at its end, such as Open and Use folder, or in their place a short message that says why it can&#x27;t be chosen. They show only on the focused row, and their space is kept on every row, so nothing moves when they appear. Put the row&#x27;s title, badge and meta in one plain &lt;span&gt;, then the buttons. With one button the row is one stop for the focus, and the button is drawn focused with it; with several, the first is focused when the row gets the focus, Left and Right move between them, and Up and Down go to the next row&#x27;s first button. The app moves the focus; Enamel draws it.</p>
 <div class="site-states">
 <figure class="site-state"><div class="site-stage">
 <div class="en-rows"><button class="en-row">Copper Tide Rising <span class="en-row__meta">1995</span></button></div>
@@ -345,6 +346,54 @@ it is shown in both, side by side; the Look switch at the bottom of the menu cha
   <li><button class="en-row">Driftwood <span class="en-row__meta">Episode 5</span></button></li>
 </ul>
 </div><figcaption>Stacked <a class="site-term" href="how-to-read.html#term-row">rows</a></figcaption></figure>
+<figure class="site-state site-state--wide"><div class="site-stage">
+<ul class="en-rows">
+  <li class="en-row" tabindex="-1" data-focused="true"><span>SD card › Films <span class="en-row__meta">62 videos</span></span><span class="en-row__actions"><button class="en-button" data-focused="true">Use this folder</button></span></li>
+</ul>
+</div><figcaption>One button, focused</figcaption></figure>
+<figure class="site-state site-state--wide"><div class="site-stage">
+<ul class="en-rows">
+  <li class="en-row" tabindex="-1"><span>SD card › Films <span class="en-row__meta">62 videos</span></span><span class="en-row__actions"><button class="en-button">Use this folder</button></span></li>
+</ul>
+</div><figcaption>One button, not focused</figcaption></figure>
+<figure class="site-state site-state--wide"><div class="site-stage">
+<ul class="en-rows">
+  <li class="en-row" tabindex="-1" data-focused="true"><span>Orchard Weather <span class="en-row__meta">2 videos in 2 folders</span></span><span class="en-row__actions"><button class="en-button" data-focused="true">Open</button><button class="en-button">Use folder</button></span></li>
+</ul>
+</div><figcaption>Two buttons, focused</figcaption></figure>
+<figure class="site-state site-state--wide"><div class="site-stage">
+<ul class="en-rows">
+  <li class="en-row" tabindex="-1"><span>Orchard Weather <span class="en-row__meta">2 videos in 2 folders</span></span><span class="en-row__actions"><button class="en-button">Open</button><button class="en-button">Use folder</button></span></li>
+</ul>
+</div><figcaption>Two buttons, not focused</figcaption></figure>
+<figure class="site-state site-state--wide"><div class="site-stage">
+<ul class="en-rows">
+  <li class="en-row" tabindex="-1" data-focused="true">Internal storage › Videos › Films <span class="en-badge">Used for movies</span> <span class="en-row__meta">7 videos in 5 folders · Copper Tide Rising, Driftwood</span><span class="en-row__message en-row__message--trailing" role="status" aria-live="polite"><svg class="en-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor" stroke="none"/><path d="M12 7v6"/><path d="M12 16.5v.5"/></svg>Folders can only be used once</span></li>
+</ul>
+</div><figcaption>Message at the end, focused</figcaption></figure>
+<figure class="site-state site-state--wide"><div class="site-stage">
+<ul class="en-rows">
+  <li class="en-row" tabindex="-1">Internal storage › Videos › Films <span class="en-badge">Used for movies</span> <span class="en-row__meta">7 videos in 5 folders · Copper Tide Rising, Driftwood</span><span class="en-row__message en-row__message--trailing" role="status" aria-live="polite"><svg class="en-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor" stroke="none"/><path d="M12 7v6"/><path d="M12 16.5v.5"/></svg>Folders can only be used once</span></li>
+</ul>
+</div><figcaption>Message at the end, not focused</figcaption></figure>
+<figure class="site-state site-state--wide"><div class="site-stage">
+<ul class="en-rows">
+  <li class="en-row" tabindex="-1" data-focused="true"><span>Lighthouse Keepers of the Long Winter, with the extra scenes from the festival screening <span class="en-row__meta">2 videos in 2 folders</span></span><span class="en-row__actions"><button class="en-button" data-focused="true">Open</button><button class="en-button">Use folder</button></span></li>
+</ul>
+</div><figcaption>Long title next to the buttons</figcaption></figure>
+<figure class="site-state"><div class="site-stage">
+<ul class="en-rows">
+  <li class="en-row" tabindex="-1"><span>Copper Tide Rising <span class="en-row__meta">1 video</span></span><span class="en-row__actions"><button class="en-button">Open</button><button class="en-button">Use folder</button></span></li>
+  <li class="en-row" tabindex="-1" data-focused="true"><span>Orchard Weather <span class="en-row__meta">2 videos in 2 folders</span></span><span class="en-row__actions"><button class="en-button" data-focused="true">Open</button><button class="en-button">Use folder</button></span></li>
+</ul>
+</div><figcaption>Narrow box, buttons under the text</figcaption></figure>
+<figure class="site-state site-state--wide"><div class="site-stage">
+<ul class="en-rows">
+  <li class="en-row" tabindex="-1"><span>Copper Tide Rising <span class="en-row__meta">1 video</span></span><span class="en-row__actions"><button class="en-button">Open</button><button class="en-button">Use folder</button></span></li>
+  <li class="en-row" tabindex="-1" data-focused="true"><span>Orchard Weather <span class="en-row__meta">2 videos in 2 folders</span></span><span class="en-row__actions"><button class="en-button" data-focused="true">Open</button><button class="en-button">Use folder</button></span></li>
+  <li class="en-row" tabindex="-1"><span>Driftwood <span class="en-row__meta">5 videos in 1 folder</span></span><span class="en-row__actions"><button class="en-button">Open</button><button class="en-button">Use folder</button></span></li>
+</ul>
+</div><figcaption>Rows with buttons</figcaption></figure>
 </div>
 <p class="site-note">In both looks:</p>
 <div class="site-looks">
@@ -362,11 +411,45 @@ it is shown in both, side by side; the Look switch at the bottom of the menu cha
   <li><button class="en-row">Driftwood <span class="en-row__meta">Episode 5</span></button></li>
 </ul>
 </div><figcaption>Stacked rows, Baseline</figcaption></figure>
+<figure class="site-state" data-en-look="enamel"><div class="site-stage">
+<ul class="en-rows">
+  <li class="en-row" tabindex="-1"><span>Copper Tide Rising <span class="en-row__meta">1 video</span></span><span class="en-row__actions"><button class="en-button">Open</button><button class="en-button">Use folder</button></span></li>
+  <li class="en-row" tabindex="-1" data-focused="true"><span>Orchard Weather <span class="en-row__meta">2 videos in 2 folders</span></span><span class="en-row__actions"><button class="en-button" data-focused="true">Open</button><button class="en-button">Use folder</button></span></li>
+  <li class="en-row" tabindex="-1"><span>Driftwood <span class="en-row__meta">5 videos in 1 folder</span></span><span class="en-row__actions"><button class="en-button">Open</button><button class="en-button">Use folder</button></span></li>
+</ul>
+</div><figcaption>Rows with buttons, Enamel</figcaption></figure>
+<figure class="site-state" data-en-look="baseline"><div class="site-stage">
+<ul class="en-rows">
+  <li class="en-row" tabindex="-1"><span>Copper Tide Rising <span class="en-row__meta">1 video</span></span><span class="en-row__actions"><button class="en-button">Open</button><button class="en-button">Use folder</button></span></li>
+  <li class="en-row" tabindex="-1" data-focused="true"><span>Orchard Weather <span class="en-row__meta">2 videos in 2 folders</span></span><span class="en-row__actions"><button class="en-button" data-focused="true">Open</button><button class="en-button">Use folder</button></span></li>
+  <li class="en-row" tabindex="-1"><span>Driftwood <span class="en-row__meta">5 videos in 1 folder</span></span><span class="en-row__actions"><button class="en-button">Open</button><button class="en-button">Use folder</button></span></li>
+</ul>
+</div><figcaption>Rows with buttons, Baseline</figcaption></figure>
+<figure class="site-state" data-en-look="enamel"><div class="site-stage">
+<ul class="en-rows">
+  <li class="en-row" tabindex="-1" data-focused="true">Internal storage › Videos › Films <span class="en-badge">Used for movies</span> <span class="en-row__meta">7 videos in 5 folders · Copper Tide Rising, Driftwood</span><span class="en-row__message en-row__message--trailing" role="status" aria-live="polite"><svg class="en-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor" stroke="none"/><path d="M12 7v6"/><path d="M12 16.5v.5"/></svg>Folders can only be used once</span></li>
+</ul>
+</div><figcaption>Message at the end, focused, Enamel</figcaption></figure>
+<figure class="site-state" data-en-look="baseline"><div class="site-stage">
+<ul class="en-rows">
+  <li class="en-row" tabindex="-1" data-focused="true">Internal storage › Videos › Films <span class="en-badge">Used for movies</span> <span class="en-row__meta">7 videos in 5 folders · Copper Tide Rising, Driftwood</span><span class="en-row__message en-row__message--trailing" role="status" aria-live="polite"><svg class="en-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor" stroke="none"/><path d="M12 7v6"/><path d="M12 16.5v.5"/></svg>Folders can only be used once</span></li>
+</ul>
+</div><figcaption>Message at the end, focused, Baseline</figcaption></figure>
 </div>
 <pre class="site-code"><code>&lt;ul class=&quot;en-rows&quot;&gt;
   &lt;li&gt;&lt;button class=&quot;en-row&quot;&gt;Orchard Weather &lt;span class=&quot;en-row__meta&quot;&gt;2 parts&lt;/span&gt;&lt;/button&gt;&lt;/li&gt;
   &lt;li&gt;&lt;button class=&quot;en-row&quot; data-focused=&quot;true&quot;&gt;Copper Tide Rising &lt;span class=&quot;en-row__meta&quot;&gt;1995&lt;/span&gt;&lt;/button&gt;&lt;/li&gt;
   &lt;li&gt;&lt;button class=&quot;en-row&quot;&gt;Driftwood &lt;span class=&quot;en-row__meta&quot;&gt;Episode 5&lt;/span&gt;&lt;/button&gt;&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;ul class=&quot;en-rows&quot;&gt;
+  &lt;li class=&quot;en-row&quot; tabindex=&quot;-1&quot; data-focused=&quot;true&quot;&gt;Internal storage › Videos › Films &lt;span class=&quot;en-badge&quot;&gt;Used for movies&lt;/span&gt; &lt;span class=&quot;en-row__meta&quot;&gt;7 videos in 5 folders · Copper Tide Rising, Driftwood&lt;/span&gt;&lt;span class=&quot;en-row__message en-row__message--trailing&quot; role=&quot;status&quot; aria-live=&quot;polite&quot;&gt;&lt;svg class=&quot;en-icon&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; aria-hidden=&quot;true&quot;&gt;&lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;10&quot; fill=&quot;currentColor&quot; stroke=&quot;none&quot;/&gt;&lt;path d=&quot;M12 7v6&quot;/&gt;&lt;path d=&quot;M12 16.5v.5&quot;/&gt;&lt;/svg&gt;Folders can only be used once&lt;/span&gt;&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;ul class=&quot;en-rows&quot;&gt;
+  &lt;li class=&quot;en-row&quot; tabindex=&quot;-1&quot;&gt;&lt;span&gt;Copper Tide Rising &lt;span class=&quot;en-row__meta&quot;&gt;1 video&lt;/span&gt;&lt;/span&gt;&lt;span class=&quot;en-row__actions&quot;&gt;&lt;button class=&quot;en-button&quot;&gt;Open&lt;/button&gt;&lt;button class=&quot;en-button&quot;&gt;Use folder&lt;/button&gt;&lt;/span&gt;&lt;/li&gt;
+  &lt;li class=&quot;en-row&quot; tabindex=&quot;-1&quot; data-focused=&quot;true&quot;&gt;&lt;span&gt;Orchard Weather &lt;span class=&quot;en-row__meta&quot;&gt;2 videos in 2 folders&lt;/span&gt;&lt;/span&gt;&lt;span class=&quot;en-row__actions&quot;&gt;&lt;button class=&quot;en-button&quot; data-focused=&quot;true&quot;&gt;Open&lt;/button&gt;&lt;button class=&quot;en-button&quot;&gt;Use folder&lt;/button&gt;&lt;/span&gt;&lt;/li&gt;
+  &lt;li class=&quot;en-row&quot; tabindex=&quot;-1&quot;&gt;&lt;span&gt;Driftwood &lt;span class=&quot;en-row__meta&quot;&gt;5 videos in 1 folder&lt;/span&gt;&lt;/span&gt;&lt;span class=&quot;en-row__actions&quot;&gt;&lt;button class=&quot;en-button&quot;&gt;Open&lt;/button&gt;&lt;button class=&quot;en-button&quot;&gt;Use folder&lt;/button&gt;&lt;/span&gt;&lt;/li&gt;
 &lt;/ul&gt;</code></pre>
 </section>
 <section id="tile">
