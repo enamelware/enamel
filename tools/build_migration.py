@@ -72,6 +72,7 @@ ADDED_SINCE = {
     "0.25.0": ["--en-grey-8", "--en-surface-sunken", "--en-size-column", "--en-c-column-min", "--en-c-column-width",
                "en-column", "en-sectionband"],
     "0.26.0": ["en-row__actions", "en-row__message--trailing"],
+    "0.27.0": ["en-button--on-row"],
 }
 ADDED = {name for names in ADDED_SINCE.values() for name in names}
 

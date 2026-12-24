@@ -107,6 +107,7 @@ STATES = [
     ("en-button", "disabled", "button, disabled"), ("en-button--primary", None, "primary button"),
     ("en-button--primary", 'data-focused="true"', "primary button, focused"),
     ("en-button--icon", None, "icon button"), ("en-button--icon", 'data-focused="true"', "icon button, focused"),
+    ("en-button--on-row", None, "On row button"),
     ("en-toggle", 'aria-pressed="false"', "toggle, off"), ("en-toggle", 'aria-pressed="true"', "toggle, on"),
     ("en-toggle", 'data-focused="true"', "toggle, focused"),
     ("en-progress", "style", "progress with --value"), ("en-progress__fill", None, "progress fill"),
@@ -163,7 +164,9 @@ DISABLED = 3.8
 # ("fleck", colour) is the page with its strongest speckle fleck in that colour;
 # one of ("fill", variable, base) is a component's see-through fill over base;
 # one of ("topbar", base) is the top bar's see-through black over base.
-# A button's label is checked on every background the style guide shows one on.
+# A button's label is checked on every background the style guide shows one on:
+# a resting Default on its solid control grey, an On row button (REST) on a row
+# and a focused row, and a disabled one (OFF) on what is behind it.
 REST, OFF = "--en-c-button-fill", "--en-c-button-fill-disabled"
 # What can be under a top bar: the page when it is pinned (and the solid bar of
 # the lighter fallback, which is that same colour and keeps the pinned bar's
@@ -195,9 +198,9 @@ PAIRS = [
     ("Tile", "frame label", "--en-text-muted", "--en-surface-raised", "text"),
     ("Tile", "title", "--en-text-soft", "--en-surface-page", "text"),
     ("Tile", "focus ring", "--en-focus-ring", "--en-surface-page", "graphic"),
-    ("Button", "label, on the page", "--en-text", ("fill", REST, "--en-surface-page"), "text"),
-    ("Button", "label, on a row", "--en-text", ("fill", REST, "--en-surface-raised"), "text"),
-    ("Button", "label, on a focused row", "--en-text", ("fill", REST, "--en-surface-control"), "text"),
+    ("Button", "label", "--en-text", "--en-surface-control", "text"),
+    ("Button", "On row label, on a row", "--en-text", ("fill", REST, "--en-surface-raised"), "text"),
+    ("Button", "On row label, on a focused row", "--en-text", ("fill", REST, "--en-surface-control"), "text"),
     ("Button", "focused label", "--en-focus-fill-ink", "--en-focus-fill", "text"),
     ("Button", "primary label", "--en-accent-ink", "--en-accent", "text"),
     ("Button", "pressed label", "--en-focus-fill-ink", "--en-focus-fill-pressed", "text"),
@@ -219,7 +222,7 @@ PAIRS = [
     ("Side menu", "current item, on the page", "--en-text-strong", ("glow", "--en-surface-page"), "text"),
     ("Side menu", "focused item", "--en-text-strong", "--en-surface-control", "text"),
     ("Side menu", "focus bar", "--en-accent", "--en-surface-control", "graphic"),
-    ("Action bar", "button label", "--en-text", ("fill", REST, "--en-surface-bar"), "text"),
+    ("Action bar", "button label", "--en-text", "--en-surface-control", "text"),
     ("Action bar", "disabled button label", "--en-text-muted", ("fill", OFF, "--en-surface-bar"), "text"),
     ("Action bar", "focused button on the bar", "--en-focus-fill", "--en-surface-bar", "graphic"),
     ("Top bar", "title, pinned", "--en-text-strong", BAR_PINNED, "text"),

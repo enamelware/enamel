@@ -260,17 +260,14 @@ def above_list(*messages):
 MESSAGE_ABOVE_LIST = above_list(
     message("Couldn't search Internal storage for folders. Showing the folders found before.", error=True))
 
-# A row pushes each button in it to its end, so the second one's margin is taken
-# away here to keep the two side by side, and in a narrow space the row wraps;
-# that is the app's own layout.
-ROW_WITH_BUTTONS = '''
-    <div class="en-rows">
-      <div class="en-row" data-focused="true" style="flex-wrap: wrap; padding-block: var(--en-space-gap)">
-        SD card › Films
-        <button class="en-button" data-focused="true">Open</button>
-        <button class="en-button" style="margin-left: 0">Use folder</button>
-      </div>
-    </div>'''
+# A resting row's actions are hidden, so On row on a resting row is shown with
+# the variant's class on a button at the row's end.
+ON_RESTING_ROW = ('<div class="en-rows">\n  <div class="en-row">SD card › Films '
+                  '<button class="en-button en-button--on-row">Use folder</button></div>\n</div>')
+# A bright picture, the guide's own, with a button over it, as a menu button
+# sits over a large picture at the top of a screen.
+OVER_PICTURE = ('<div class="site-poster" style="display: flex; align-items: center; padding-inline: var(--en-space-inset)">'
+                '<button class="en-button">Menu</button></div>')
 
 
 def layout(rows, hints=True):
@@ -546,11 +543,13 @@ SECTIONS = [
      ]),
     ("button", "Button",
      "Something to press for an action. The primary button is the main action on a screen.",
-     "Buttons sit on a row. At rest a button is a step lighter than whatever is behind it, a focused row included, "
-     "and a disabled one is a step darker. The primary button is the accent colour until it is focused; focused, "
+     "At rest a button is the solid control grey, on the page, in the action bar, in dialogs and pickers and over a "
+     "picture, and a disabled one is a step darker than what is behind it. The buttons in a row's actions take the On "
+     "row variant by themselves: see-through white, so they stay a step lighter than the row, focused or not; "
+     "focused, they look like any other button. The primary button is the accent colour until it is focused; focused, "
      "every button is cream on its accent underside. On a controller, set data-pressed=\"true\" while A is held, since a stylesheet "
      "can't see a controller's press; without it, only that movement is missing.", [
-        ex("Default", '<button class="en-button">Rescan library</button>', "raised start", copy=True),
+        ex("Default", '<button class="en-button">Rescan library</button>', "start", copy=True),
         ex("Focused", '<button class="en-button" data-focused="true">Rescan library</button>', "raised start"),
         ex("Primary", '<button class="en-button en-button--primary">Scan my folders</button>', "raised start", copy=True),
         ex("Primary, focused", '<button class="en-button en-button--primary" data-focused="true">Scan my folders</button>', "raised start"),
@@ -558,7 +557,11 @@ SECTIONS = [
         ex("Icon, focused", '<button class="en-button en-button--icon" aria-label="More" data-focused="true">&#8943;</button>', "raised start"),
         ex("Pressed", '<button class="en-button" data-focused="true" data-pressed="true">Rescan library</button>', "raised start"),
         ex("Disabled", '<button class="en-button" disabled>Remove</button>', "raised start", copy=True),
-        ex("On a focused row, the first button focused", ROW_WITH_BUTTONS, wide=True),
+        ex("Default, in the action bar", actionbar(), "flush", wide=True),
+        ex("Default, over a picture", OVER_PICTURE, "flush", wide=True),
+        ex("On row, on a focused row, the first button focused",
+           rows(action_row("SD card › Films", "62 videos", TWO_BUTTONS, focused=True)), wide=True, copy=True),
+        ex("On row, on a resting row", ON_RESTING_ROW, wide=True),
      ]),
     ("toggle", "Toggle",
      "An on or off switch for a setting. It is a button that says whether it is pressed.", "", [
