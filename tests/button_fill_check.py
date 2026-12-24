@@ -1,14 +1,16 @@
 # Copyright (c) 2026 Mario Carabotta
 # SPDX-License-Identifier: MIT
 """Issue #86, a button's see-through fills in the device's Firefox (headless, its
-own temporary profile), in both looks, with and without the lighter fallback:
+own temporary profile), in both looks, with and without the lighter fallback, as
+#99 left them (tests/on_row_check.py has the rest of #99):
 
   - on every style guide page that shows buttons, each resting button is lighter
     than what is really behind it and its label has at least 4.5:1; each disabled
     one is never lighter, and its label has 3.8:1 on a focused row, 4.5:1 elsewhere;
-  - a resting, icon, disabled and disabled primary button on a focused row, a row,
-    the page and the action bar have the colours the issue lists; on both kinds of
-    row the disabled fill is darker than the row;
+  - a resting, icon, disabled and disabled primary button on a focused row and a
+    row (On row buttons there), the page and the action bar have the colours #86
+    lists, a resting one on the page and the action bar the solid control grey;
+    on both kinds of row the disabled fill is darker than the row;
   - focused and pressed buttons keep their solid fill and dark text there;
   - the Components page's focused row shows its two buttons side by side at its end.
 
@@ -70,24 +72,31 @@ async (args) => {
     '<button class="en-button en-button--primary" data-k="off" disabled>Scan</button>' +
     '<button class="en-button" data-k="focus" data-focused="true">Open</button>' +
     '<button class="en-button" data-k="press" data-focused="true" data-pressed="true">Open</button>';
+  // On rows they are On row buttons (#99): in a focused row's actions, and with
+  // the variant's class on a row at rest, whose actions would be hidden.
   const box = document.createElement('div');
   box.style.backgroundColor = 'var(--en-surface-page)';
-  box.innerHTML = `<div class="en-row" data-focused="true" data-on="a focused row">${kinds}</div>` +
-    `<div class="en-row" data-on="a row">${kinds}</div><div data-on="the page">${kinds}</div>` +
+  box.innerHTML = `<div class="en-row" data-focused="true" data-on="a focused row"><span>Films</span><span class="en-row__actions">${kinds}</span></div>` +
+    `<div class="en-row" data-on="a row">${kinds.replaceAll('class="en-button', 'class="en-button en-button--on-row')}</div>` +
+    `<div data-on="the page">${kinds}</div>` +
     `<header class="en-actionbar" style="position: static" data-on="the action bar">${kinds}</header>`;
   document.querySelector('main').append(box);
+  // A resting Default is the solid control grey (null here) since #99; On row
+  // and disabled buttons have the colours #86 lists.
   const WANT = { 'a focused row': ['#5A606A', '#313640'], 'a row': ['#44474D', '#1C1E25'],
-                 'the page': ['#32373D', '#0B1016'], 'the action bar': ['#262626', '#000000'] };
+                 'the page': [null, '#0B1016'], 'the action bar': [null, '#000000'] };
   const near = (a, b) => [1, 3, 5].every(i => Math.abs(parseInt(a.slice(i, i + 2), 16) - parseInt(b.slice(i, i + 2), 16)) <= 1);
 
   for (const look of ['enamel', 'baseline']) for (const lighter of ['false', 'true']) {
     root.setAttribute('data-en-look', look); root.setAttribute('data-en-lighter', lighter); await settle();
     const mode = `${look}${lighter === 'true' ? ', lighter' : ''}`, fail = m => errors.push(`${mode}: ${m}`);
     const FOCUS = token('var(--en-focus-fill)'), PRESS = token('var(--en-focus-fill-pressed)'), INK = token('var(--en-focus-fill-ink)');
-    for (const [where, [rest, off]] of Object.entries(WANT)) for (const el of box.querySelectorAll(`[data-on="${where}"] > .en-button`)) {
+    const GREY = token('var(--en-surface-control)');
+    for (const [where, [rest, off]] of Object.entries(WANT)) for (const el of box.querySelectorAll(`[data-on="${where}"] .en-button`)) {
       const k = el.dataset.k, got = drawn(el), text = parse(cs(el).color), name = `${el.className} (${k}) on ${where}`;
       if (hex(behind(el)) !== hex(BASES[where])) fail(`${name}: behind it is ${hex(behind(el))}`);
-      if (k === 'rest' && !near(hex(got), rest)) fail(`${name} is ${hex(got)}, not ${rest}`);
+      if (k === 'rest' && rest && !near(hex(got), rest)) fail(`${name} is ${hex(got)}, not ${rest}`);
+      if (k === 'rest' && !rest && (hex(got) !== hex(GREY) || parse(cs(el).backgroundColor)[3] !== 1)) fail(`${name} is ${cs(el).backgroundColor}, not the solid control grey`);
       if (k === 'off' && !near(hex(got), off)) fail(`${name} is ${hex(got)}, not ${off}`);
       if (k === 'off' && where.endsWith('row') && !(light(got) < light(behind(el)))) fail(`${name} is not darker than the row`);
       if (k === 'focus' && (hex(got) !== hex(FOCUS) || parse(cs(el).backgroundColor)[3] !== 1 || hex(text) !== hex(INK))) fail(`${name} is ${hex(got)} with ${hex(text)} text`);
@@ -111,7 +120,7 @@ async (args) => {
   await settle();
 
   if (args.example) {
-    const row = document.querySelector('#button .en-row[data-focused="true"]'), [open, use] = row.querySelectorAll('.en-button');
+    const row = document.querySelector('#button .en-row[data-focused="true"]'), [open, use] = row.querySelectorAll('.en-row__actions .en-button');
     const a = open.getBoundingClientRect(), b = use.getBoundingClientRect(), r = row.getBoundingClientRect();
     const px = v => { const p = document.createElement('div'); p.style.width = v; document.body.append(p); const w = p.getBoundingClientRect().width; p.remove(); return w; };
     if (Math.abs(b.left - a.right - px('var(--en-space-gap)')) > 0.5) errors.push(`the example's buttons are ${b.left - a.right}px apart`);

@@ -561,8 +561,8 @@ input, textarea, [contenteditable]:not([contenteditable="false"]), [data-en-sele
   transition: transform var(--en-motion-fast) var(--en-ease-standard),
               box-shadow var(--en-motion-fast) var(--en-ease-standard);
 }
-.en-button--on-row,
-.en-row__actions .en-button { background-color: var(--en-c-button-fill); }
+.en-button--on-row { background-color: var(--en-c-button-fill); }
+.en-row__actions .en-button { background-color: var(--en-c-button-fill); } /* the row picks On row */
 .en-button--primary:not(:disabled) {
   background-color: var(--en-accent);
   color: var(--en-accent-ink);
