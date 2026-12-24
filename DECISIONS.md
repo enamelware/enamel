@@ -4,6 +4,22 @@ A dated log of design decisions for the Enamel design system. Newest first.
 
 Kettle is the family of apps Enamel was built for; Kettle Video is the first of them and the first app built on Enamel.
 
+## 2026-12-22, a row's actions and its message at the end (0.26.0, #93)
+
+**The classes are `.en-row__actions` and `.en-row__message--trailing`.** The message is a variant of the message in a row, as the issue allows, so it keeps that message's error style, its mark, its colours on a destructive row and its announcement, and only its place changes.
+
+**With actions, the row's title, badge and meta share one plain `<span>`,** as a tab's label and second line do. Left loose in the row, a long title would push the buttons onto the next line instead of wrapping beside them. A plain element needs no third class.
+
+**The text keeps at least half the row; when the buttons don't fit in the other half, they go under it.** So the switch comes from the buttons themselves, and grows with larger text. Rows with the same buttons in one list switch together, since rows in a list are equally wide. A switch for the whole list at once would need a fixed width, which can't be written with tokens and wouldn't know how wide the buttons are.
+
+**With the message at the end, the text shares one plain `<span>` too, and the message is centred in the row's whole height.** Testing asked for it beside the row's text and in the middle of the row's height, and, when the row is too narrow, under the text, starting where the text starts. That needs the text as one block beside it, as with buttons; an earlier build kept the message in the row's own flow, on the meta's line, with no `<span>`. The text keeps at least half the row, as with buttons, and grows to fill the rest, so the message beside it is at the end and, alone on a line of its own, at the start. Centring in the row's height, rather than against the text, was the correction to the first feedback; the two differ only when the row is taller than its text.
+
+**Both are hidden with `visibility`, not removed,** so their space is kept on every row and a hidden button can't be focused, tapped or read. A row with actions also lifts while one of its buttons has the focus, a tap's included, so a shown button stays shown while it is pressed.
+
+**The title and meta keep the row's own layout:** the meta sits beside the title when there is room, as on every other row. Both designs draw every row's meta under its title, rows without buttons included; that would change every list row, and isn't part of this issue.
+
+**Version 0.26.0, marked feature.** It was built as 0.23.0, then as 0.24.0; the section header (#91) took 0.23.0 and the top bar (#90) 0.24.0, both released first. It was then to share 0.25.0 with the content column and the section band (#92), but needed another fix once brought up to date, so 0.25.0 was released without it. It ships alone in 0.26.0, and its merge tags that version.
+
 ## 2026-12-22, the content column and the section band (0.25.0, #92)
 
 **The names are the ones the issue suggests: `.en-column`, `.en-sectionband`, `--en-size-column`, `--en-surface-sunken` and `--en-grey-8`.** The section band's class is far from `.en-band`, the old group band, so the two are never confused. "Sunken" puts the section band's surface where it sits among the surfaces, one step below the page, as "raised" is one above it.

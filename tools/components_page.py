@@ -152,6 +152,43 @@ def message_row(title, meta, message=None, focused=False):
             f'<span class="en-row__message" role="status" aria-live="polite">{inner}</span></button>')
 
 
+def action_row(title, meta, buttons, focused=False, describe=None):
+    """A list row with buttons at its end. The title and meta share one plain
+    element, then the actions; on a focused row the first button is focused.
+    With `describe` (an id unique on the page), a one-button row is described
+    by its button, as DESIGN.md recommends."""
+    f = ' data-focused="true"' if focused else ""
+    d = f' aria-describedby="{describe}"' if describe else ""
+    marks = [' data-focused="true"' if focused and i == 0 else "" for i in range(len(buttons))]
+    if describe:
+        marks[0] = f' id="{describe}"' + marks[0]
+    actions = "".join(f'<button class="en-button"{m}>{html.escape(b)}</button>' for m, b in zip(marks, buttons))
+    return (f'<li class="en-row" tabindex="-1"{d}{f}><span>{html.escape(title)} '
+            f'<span class="en-row__meta">{html.escape(meta)}</span></span>'
+            f'<span class="en-row__actions">{actions}</span></li>')
+
+
+def trailing_row(title, meta, message, badge=None, focused=False):
+    """A list row with a message at its end and no buttons. The title, badge and
+    meta share one plain element, then the message, as with buttons."""
+    f = ' data-focused="true"' if focused else ""
+    badge = f' <span class="en-badge">{html.escape(badge)}</span>' if badge else ""
+    return (f'<li class="en-row" tabindex="-1"{f}><span>{html.escape(title)}{badge} '
+            f'<span class="en-row__meta">{html.escape(meta)}</span></span>'
+            f'<span class="en-row__message en-row__message--trailing" role="status" aria-live="polite">'
+            f'{ERROR_ICON}{html.escape(message)}</span></li>')
+
+
+def rows(*items):
+    return '<ul class="en-rows">\n' + "\n".join(f"  {r}" for r in items) + "\n</ul>"
+
+
+ONE_BUTTON = ("Use this folder",)
+TWO_BUTTONS = ("Open", "Use folder")
+USED_FOLDER = ("Internal storage › Videos › Films", "7 videos in 5 folders · Copper Tide Rising, Driftwood",
+               "Folders can only be used once", "Used for movies")
+
+
 def destructive_row(title, meta=None, icon="", focused=False, pressed=False):
     attrs = (' data-focused="true"' if focused else "") + (' data-pressed="true"' if pressed else "")
     meta = f' <span class="en-row__meta">{html.escape(meta)}</span>' if meta else ""
@@ -461,7 +498,14 @@ SECTIONS = [
             </div>''', "center", wide=True, copy=True),
      ]),
     ("row", "List row",
-     "One item in a vertical list, such as a film or a setting, with optional details after the title.", "", [
+     "One item in a vertical list, such as a film or a setting, with optional details after the title.",
+     "A row can have buttons at its end, such as Open and Use folder, or in their place a short message that says "
+     "why it can't be chosen. They show only on the focused row, and their space is kept on every row, so nothing "
+     "moves when they appear. Put the row's title, badge and meta in one plain <span>, then the buttons or the "
+     "message. With one "
+     "button the row is one stop for the focus, and the button is drawn focused with it; with several, the first "
+     "is focused when the row gets the focus, Left and Right move between them, and Up and Down go to the next "
+     "row's first button. The app moves the focus; Enamel draws it.", [
         ex("Default", '<div class="en-rows"><button class="en-row">Copper Tide Rising <span class="en-row__meta">1995</span></button></div>'),
         ex("Focused", '<div class="en-rows"><button class="en-row" data-focused="true">Copper Tide Rising <span class="en-row__meta">1995</span></button></div>'),
         ex("Stacked rows", '''
@@ -470,6 +514,26 @@ SECTIONS = [
               <li><button class="en-row" data-focused="true">Copper Tide Rising <span class="en-row__meta">1995</span></button></li>
               <li><button class="en-row">Driftwood <span class="en-row__meta">Episode 5</span></button></li>
             </ul>''', wide=True, copy=True),
+        ex("One button, focused", rows(action_row("SD card › Films", "62 videos", ONE_BUTTON, focused=True,
+                                                  describe="row-one-button-focused")), wide=True),
+        ex("One button, not focused", rows(action_row("SD card › Films", "62 videos", ONE_BUTTON,
+                                                      describe="row-one-button")), wide=True),
+        ex("Two buttons, focused", rows(action_row("Orchard Weather", "2 videos in 2 folders", TWO_BUTTONS, focused=True)),
+           wide=True),
+        ex("Two buttons, not focused", rows(action_row("Orchard Weather", "2 videos in 2 folders", TWO_BUTTONS)), wide=True),
+        ex("Message at the end, focused", rows(trailing_row(*USED_FOLDER, focused=True)), wide=True, copy=True),
+        ex("Message at the end, not focused", rows(trailing_row(*USED_FOLDER)), wide=True),
+        ex("Narrow box, message under the text", rows(trailing_row(*USED_FOLDER[:3], focused=True))),
+        ex("Long title next to the buttons", rows(action_row(
+            "Lighthouse Keepers of the Long Winter, with the extra scenes from the festival screening",
+            "2 videos in 2 folders", TWO_BUTTONS, focused=True)), wide=True),
+        ex("Narrow box, buttons under the text", rows(
+            action_row("Copper Tide Rising", "1 video", TWO_BUTTONS),
+            action_row("Orchard Weather", "2 videos in 2 folders", TWO_BUTTONS, focused=True))),
+        ex("Rows with buttons", rows(
+            action_row("Copper Tide Rising", "1 video", TWO_BUTTONS),
+            action_row("Orchard Weather", "2 videos in 2 folders", TWO_BUTTONS, focused=True),
+            action_row("Driftwood", "5 videos in 1 folder", TWO_BUTTONS)), wide=True, copy=True),
      ]),
     ("tile", "Tile",
      "A video on a shelf: a paused frame, how much has been watched, and its title.", "", [
@@ -805,7 +869,7 @@ EXTRA = {
 BOTH_LOOKS = {
     "hintbar": ["Default"],
     "tabs": ["Row of tabs", "Row of drives"],
-    "row": ["Stacked rows"],
+    "row": ["Stacked rows", "Rows with buttons", "Message at the end, focused"],
     "tile": ["Focused", "Shelf, large tile focused"],
     "button": ["Default", "Focused", "Primary", "Pressed"],
     "toggle": ["Off", "On, focused"],
