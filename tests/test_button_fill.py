@@ -1,16 +1,19 @@
 # Copyright (c) 2026 Mario Carabotta
 # SPDX-License-Identifier: MIT
-"""Issue #86, a resting button stays visible on a focused row:
+"""Issue #86, a resting button stays visible on a focused row, as #99 left it
+(a resting Default is solid again; the see-through white is the On row fill,
+which a row's buttons take; tests/test_on_row.py has the rest of #99):
 
-  - the resting fill is see-through white at 15% and the disabled one see-through
+  - the On row fill is see-through white at 15% and the disabled one see-through
     black at 20%, each a component variable no look and no fallback changes;
   - mixed over a focused row, a row, the page and the action bar, in both looks,
-    they give the colours the issue lists, lighter or darker than what is behind,
+    they give the colours #86 lists, lighter or darker than what is behind,
     and the labels reach their contrast minimums;
   - focused, pressed and primary buttons, and everything else on the control grey,
     keep their colours;
   - the contrast check mixes the colours itself and fails when a label is too faint;
-  - the Components page shows a resting button by a focused one on a focused row;
+  - the Components page shows a resting On row button by a focused one on a
+    focused row;
   - the 0.21.0 entry is marked visual, and against the v0.20.0 tag (local git
     history only) the two variables are the only names added.
 
@@ -69,11 +72,13 @@ class Fills(unittest.TestCase):
         for name in (REST, OFF):
             self.assertEqual(len(re.findall(rf"{name}\s*:", CSS)), 1, name)
 
-    def test_the_button_uses_them_at_rest_and_disabled_and_nothing_else_does(self):
-        self.assertEqual(RULES[".en-button"]["background-color"], f"var({REST})")
+    def test_on_row_uses_them_at_rest_and_every_button_disabled_and_nothing_else_does(self):
+        self.assertEqual(RULES[".en-button"]["background-color"], "var(--en-surface-control)")
+        for rule in (".en-button--on-row", ".en-row__actions .en-button"):
+            self.assertEqual(RULES[rule], {"background-color": f"var({REST})"}, rule)
         self.assertEqual(RULES[".en-button:disabled"]["background-color"], f"var({OFF})")
-        for name in (REST, OFF):
-            self.assertEqual(CSS.count(f"var({name})"), 1, name)
+        self.assertEqual(CSS.count(f"var({REST})"), 2)
+        self.assertEqual(CSS.count(f"var({OFF})"), 1)
 
     def test_a_disabled_primary_button_takes_the_disabled_fill(self):
         self.assertNotIn(".en-button--primary", RULES)
@@ -91,7 +96,7 @@ class Fills(unittest.TestCase):
         light = lambda c: en.luminance(en.hex_rgb(c))
         for look, groups in LOOKS.items():
             behind = lambda base: light(en.resolve(groups, f"var({base})"))
-            for base in (FOCUSED_ROW, ROW, PAGE, BAR):
+            for base in (FOCUSED_ROW, ROW):
                 with self.subTest(look=look, base=base):
                     self.assertGreater(light(mixed(REST, base, groups)), behind(base))
             for base in (FOCUSED_ROW, ROW, PAGE):
@@ -132,8 +137,10 @@ class ContrastCheck(unittest.TestCase):
 
     def test_every_background_is_checked_at_its_minimum(self):
         pairs = {(fg, bg, kind) for _, _, fg, bg, kind in cg.PAIRS}
-        for base in (PAGE, ROW, FOCUSED_ROW, BAR):
+        self.assertIn(("--en-text", FOCUSED_ROW, "text"), pairs)  # a resting Default, on its solid grey
+        for base in (ROW, FOCUSED_ROW):
             self.assertIn(("--en-text", ("fill", REST, base), "text"), pairs)
+        for base in (PAGE, ROW, FOCUSED_ROW, BAR):
             self.assertIn(("--en-text-muted", ("fill", OFF, base), "disabled" if base == FOCUSED_ROW else "text"), pairs)
         self.assertEqual(cg.DISABLED, 3.8)
         self.assertEqual(len([p for p in cg.PAIRS if p[4] == "disabled"]), 1)
@@ -159,15 +166,15 @@ class ContrastCheck(unittest.TestCase):
 class Page(unittest.TestCase):
     def test_a_resting_button_by_a_focused_one_on_a_focused_row(self):
         section = read("docs", "components.html").split('<section id="button">', 1)[1].split("</section>", 1)[0]
-        rows = section.split('<div class="{}" data-focused="true"'.format("en-row"))[1:]
+        rows = section.split('<li class="en-row" tabindex="-1" data-focused="true">')[1:]
         self.assertEqual(len(rows), 1)
-        self.assertEqual(re.findall(r"<button ([^>]*)>([^<]*)<", rows[0].split("</div>", 1)[0]),
-                         [('class="en-button" data-focused="true"', "Open"),
-                          ('class="en-button" style="margin-left: 0"', "Use folder")])
+        actions = rows[0].split('<span class="en-row__actions">', 1)[1].split("</span>", 1)[0]
+        self.assertEqual(re.findall(r"<button ([^>]*)>([^<]*)<", actions),
+                         [('class="en-button" data-focused="true"', "Open"), ('class="en-button"', "Use folder")])
 
     def test_design_md_says_what_the_fills_do(self):
         part = read("DESIGN.md").split("\n### Button\n", 1)[1].split("\n### ", 1)[0]
-        for words in (f"`{REST}`", f"`{OFF}`", "white at 15%", "black at 20%", "a focused row"):
+        for words in (f"`{REST}`", f"`{OFF}`", "white at 15%", "black at 20%", "focused or not", "`--en-surface-control`"):
             self.assertIn(words, part)
 
 

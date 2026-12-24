@@ -4,6 +4,12 @@ A dated log of design decisions for the Enamel design system. Newest first.
 
 Kettle is the family of apps Enamel was built for; Kettle Video is the first of them and the first app built on Enamel.
 
+## 2026-12-24, Button / Default solid again, its see-through fill as On row (0.27.0, #99)
+
+**The row picks the variant, by a rule of its own.** `.en-row__actions .en-button` takes the On row fill, so apps that already use a row's actions change nothing; `.en-button--on-row` is a separate rule with the same fill, kept apart so every rule naming a row's actions still needs them. Both come before the primary, focused, pressed and disabled rules, which therefore win, so an On row button looks like Default in every state but rest.
+
+**On a resting row, the Components page shows the variant by its class.** A resting row's actions are hidden, so a resting row with actions would show nothing; the example puts `.en-button--on-row` on a button at a resting row's end instead. Nothing in the components uses the class.
+
 ## 2026-12-22, a row's actions and its message at the end (0.26.0, #93)
 
 **The classes are `.en-row__actions` and `.en-row__message--trailing`.** The message is a variant of the message in a row, as the issue allows, so it keeps that message's error style, its mark, its colours on a destructive row and its announcement, and only its place changes.

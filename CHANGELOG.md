@@ -2,6 +2,32 @@
 
 Each version of Enamel, newest first. Apps copy a version and re-sync after a new one; check the entry before updating. A version is released only once its entry is written and its git tag (for example `v0.6.0`) is pushed; each entry says which apps should adopt it and when. "Visual" means things look or move differently; no existing name changed unless the entry says so.
 
+## 0.27.0, 2026-12-24 (visual)
+
+A resting Default button is solid again, and its see-through fill moves to a new variant, On row, which the buttons in a row's actions take by themselves (#99). Since 0.21.0 every resting button was see-through white, meant only for a focused list row, where the solid grey matched the row; everywhere else, on the page, in the action bar, in dialogs and pickers and over a picture, the button looked transparent. A row is built from buttons, so the row now picks the look it needs, and a button keeps its own everywhere else.
+
+**Renamed or removed: none.** One component class is new; no token, component class, component variable, state attribute, or script function or event was renamed or removed, and no token, component variable, state attribute, or script function or event was added.
+
+**Who should adopt it, and when:** Kettle Video and any other app, whenever it next re-syncs.
+
+**What each app must do to pick it up:**
+- Re-sync the three main files. No markup changes: the buttons in a row's `.en-row__actions` take the On row look by themselves.
+- The advice of 0.21.0 changes: `--en-c-button-fill` now matches only a button in a row. An app that fills something of its own with `--en-c-button-fill` to match a resting button outside a row switches it back to `--en-surface-control`.
+
+Changed (visual):
+- A resting Default button, an icon button included, is filled with the solid control grey (`--en-surface-control`) again, as before 0.21.0, on the page, in the action bar, in dialogs and pickers and over a picture, in both looks and with the lighter fallback. Its focused, pressed and disabled looks don't change.
+- The buttons in a row's actions keep the see-through white at 15% (`--en-c-button-fill`), so they stay a step lighter than the row, focused or not. Focused, they look like any other button.
+- A disabled button keeps its see-through black, in rows and elsewhere.
+
+Added:
+- `.en-button--on-row`: Button's On row variant, see-through white at rest, used only inside a row. The buttons in a row's actions take it with no class of their own; the class gives the same look on its own.
+
+Changed:
+- The getting-started guide and the example page load 0.26.0, the newest release, from jsDelivr.
+
+Style guide:
+- The Components page shows Default on the page, in the action bar and over a picture, and On row on a focused row, its first button focused, and on a resting row.
+
 ## 0.26.0, 2026-12-22 (feature)
 
 A list row can have buttons at its end, and in their place a message at its end (#93), as SteamOS's own settings do. Kettle Video needs both for its folder step and its folder navigation: "Use this folder" on a suggested folder, "Open" and "Use folder" on a folder that holds others, and "Folders can only be used once" on a folder that can't be chosen. Both show only on the focused row. Rows without them look exactly as before.
